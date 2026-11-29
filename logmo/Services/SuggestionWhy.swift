@@ -45,8 +45,11 @@ extension SuggestionRules {
         }
         if let g = s.targetGapKg, s.kind != .maintenance {
             if abs(g) < 0.1 { out.append(.init(kind: .good, text: "You're at your target weight.")) }
-            else if s.kind == .cut && g > 0 { out.append(.init(kind: .info, text: "You're \(weight(g)) above your target, so a steady pace gets you there.")) }
-            else if s.kind == .bulk && g < 0 { out.append(.init(kind: .info, text: "You're \(weight(-g)) below your target, so a steady gain gets you there.")) }
+            else if s.kind == .cut && g > 0 { out.append(.init(kind: .info, text: "You're \(weight(g)) above your target.")) }
+            else if s.kind == .bulk && g < 0 { out.append(.init(kind: .info, text: "You're \(weight(-g)) below your target.")) }
+            if let t = s.targetKg, let p = s.targetProjection, p.state != .reached {
+                out.append(.init(kind: p.state == .onCourse ? .good : .warn, text: p.sentence(targetKg: t, wt: weight)))
+            }
         }
 
         // Intake against the plan.

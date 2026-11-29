@@ -110,7 +110,12 @@ enum ReviewRules {
             if let g = c.targetWeightKg, let now = trend.last(where: { cal.startOfDay(for: $0.date) <= to }) {
                 let gap = now.trendKg - g
                 if abs(gap) < 0.1 { text += " You're at your target weight." }
-                else if (c.kind == .cut && gap > 0) || (c.kind == .bulk && gap < 0) { text += " Trend now \(wt1(now.trendKg)), \(wt1(abs(gap))) \(gap > 0 ? "above" : "below") your \(wt1(g)) target." }
+                else if (c.kind == .cut && gap > 0) || (c.kind == .bulk && gap < 0) {
+                    text += " Trend now \(wt1(now.trendKg)), \(wt1(abs(gap))) \(gap > 0 ? "above" : "below") your \(wt1(g)) target."
+                    if let p = TargetProjection.make(kind: c.kind, gapKg: gap, ratePerWeek: ch, weeksLeft: TargetProjection.weeksLeft(c, after: to, calendar: cal)), !soFar {
+                        text += " " + p.sentence(targetKg: g, wt: wt1)
+                    }
+                }
             }
             metrics.append(ReviewMetric(id: "weight", title: "Weight trend", value: String(format: "%+.2f %@", useLb ? ch * 2.20462 : ch, useLb ? "lb" : "kg"),
                                         previous: pRow?.changeKg.map { String(format: "last week %+.2f", useLb ? $0 * 2.20462 : $0) },

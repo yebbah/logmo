@@ -48,6 +48,7 @@ enum CampaignError: Error, Equatable {
     case startsBeforeCurrent      // would overlap the previous campaign
     case notEditable              // only a campaign that hasn't started can have its dates changed
     case invalidStartWeight       // a real campaign needs a starting weight
+    case invalidTarget            // a cut or bulk needs a target weight on the right side of the starting weight
 }
 
 /// What a store must do to start a campaign.
@@ -105,6 +106,17 @@ enum CampaignRules {
 
     /// A starting weight that could be a person's, in kg.
     static let plausibleStartWeightKg = 20.0...400.0
+    /// Why a target weight can't be used, nil when it is fine. A cut or bulk needs one, below (cut) or above (bulk) the starting
+    /// weight; for maintenance it is optional.
+    static func targetProblem(kind: CampaignKind, targetKg: Double?, startKg: Double?) -> String? {
+        guard let t = targetKg else { return kind == .maintenance ? nil : "Enter a target weight. The weekly suggestion and review measure progress against it." }
+        guard plausibleStartWeightKg.contains(t) else { return "Enter a target weight that makes sense." }
+        if let s = startKg {
+            if kind == .cut && t >= s { return "A cut's target weight must be below your starting weight." }
+            if kind == .bulk && t <= s { return "A bulk's target weight must be above your starting weight." }
+        }
+        return nil
+    }
     static func isPlausibleStartWeight(_ kg: Double?) -> Bool { kg.map { plausibleStartWeightKg.contains($0) } ?? false }
 
     static func isOpen(_ c: CampaignInfo) -> Bool { c.end == nil }

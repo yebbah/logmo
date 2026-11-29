@@ -55,6 +55,18 @@ enum AIAdvisor {
         if let m = s.estimatedMaintenance {
             l.append("estimated maintenance kcal per day: \(m) (from \(s.maintenanceSource == .trend ? "weight trend and intake" : "a height, age, sex and activity formula"); status \(s.maintenanceStatus == .updating ? "updating" : "holding"))")
         }
+        if let t = s.targetKg, let g = s.targetGapKg, s.kind != .maintenance {
+            var line = String(format: "target weight: %.1f kg; trend now %.1f kg (%.1f kg %@)", t, t + g, abs(g), g > 0 ? "above it" : "below it")
+            if let p = s.targetProjection {
+                switch p.state {
+                case .reached: line += "; at the target"
+                case .onCourse: line += "; at the current trend it is reached in about \(p.weeksToTarget ?? 0) weeks" + (p.weeksLeft.map { ", with \($0) weeks of the campaign left" } ?? "")
+                case .short: line += String(format: "; at the current trend it would still be %.1f kg away when the campaign ends", p.kgShortAtEnd ?? 0)
+                case .wrongWay: line += "; the trend is not moving toward it"
+                }
+            }
+            l.append(line)
+        }
         l.append("pace being suggested: \(s.pace.rawValue)" + (a.aggressiveDelta != nil ? "; a faster option exists" : ""))
         if let m = s.measures {
             l.append("body measurements over \(m.spanDays) days, change in cm: " + MeasureSite.allCases.compactMap { site in m.changes[site].map { "\(site.short) \(String(format: "%+.1f", $0))" } }.joined(separator: ", "))

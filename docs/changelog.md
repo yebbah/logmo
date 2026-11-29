@@ -1,6 +1,15 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (8)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (9)". The PRD version each build was made to is given next to it.
+
+## Build 9 (version 1.0.0), PRD v21.6, 29 November 2026
+
+**Changed**
+- **A target weight is required when you set up a cut or a bulk** (below your starting weight for a cut, above it for a bulk; still optional for maintenance). You can change it on an upcoming campaign's edit screen, and set or change it on a running campaign with the new **Target** button (or **Set target** for a campaign that has none).
+- **The weekly suggestion and review use it more.** Besides the distance from the target, they now say whether your current weekly trend reaches it before the campaign ends ("in about 9 weeks, before the campaign ends", or "still about 2.1 kg away when it ends"), and the assistant is given the same facts. It is context only and never moves a goal.
+
+**Documentation**
+- PRD v21.6 (decision D161).
 
 ## Build 8 (version 1.0.0), PRD v21.5, 29 November 2026
 

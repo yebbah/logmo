@@ -19,7 +19,7 @@ When the app opens you'll see the logo for a moment. Tap it to skip.
 ## 2. Getting started
 
 On the Dashboard a **Get set up** card walks you through three steps:
-1. **Start a campaign:** choose cut, bulk or maintenance, a target weight if you have one, a start date and how many weeks.
+1. **Start a campaign:** choose cut, bulk or maintenance, a **target weight** (required for a cut or a bulk: below your starting weight for a cut, above it for a bulk), a start date and how many weeks.
 2. **Set your weekly goals** for it.
 3. **Log your first day.**
 
@@ -147,7 +147,7 @@ Neither counts against your compliance or streaks. Turning one off hides the que
 
 ## 10. The Dashboard
 
-Choose what to look at with **Showing**: your current campaign, **Overall (all time)**, or any past campaign. From the top: the week you're in, **Recent performance** (with your target weight and how far you are from it), **Estimated maintenance**, **Weigh-ins and trend**, the **Weekly rate of change** as a bar graph (one bar per week), **Body measurements**, steps and calories, and how you feel (biofeedback). Tap the expand button on a chart to open it full screen in landscape.
+Choose what to look at with **Showing**: your current campaign, **Overall (all time)**, or any past campaign. From the top: the week you're in, **Recent performance** (with your target weight and how far you are from it; the weekly suggestion and review also say whether your current pace reaches it before the campaign ends), **Estimated maintenance**, **Weigh-ins and trend**, the **Weekly rate of change** as a bar graph (one bar per week), **Body measurements**, steps and calories, and how you feel (biofeedback). Tap the expand button on a chart to open it full screen in landscape.
 
 - Change how smooth the trend line is in **Settings → Trend → Weight smoothing**.
 - Turn the biofeedback lines on or off with **Show biofeedback** on the chart.

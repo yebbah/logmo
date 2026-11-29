@@ -21,6 +21,7 @@ struct CampaignsView: View {
     @State private var showNew = false
     @State private var editUpcoming: Campaign?
     @State private var startWeightTarget: Campaign?
+    @State private var targetSheet: Campaign?
     @State private var extendBlocked = false
     @State private var confirmEnd = false
     @State private var confirmCancel = false
@@ -97,6 +98,7 @@ struct CampaignsView: View {
             .onChange(of: nav.openNewCampaign) { _, _ in openNewIfAsked() }
             .sheet(isPresented: $showNew) { NewCampaignForm(minStart: newMinStart) }
             .sheet(item: $startWeightTarget) { StartWeightSheet(campaign: $0) }
+            .sheet(item: $targetSheet) { TargetWeightSheet(campaign: $0) }
             .sheet(item: $editUpcoming) { m in
                 EditUpcomingForm(campaign: m, earliest: CampaignRules.earliestUpcomingStart(existing: infos, excluding: m.id, today: today))
             }
@@ -158,6 +160,7 @@ struct CampaignsView: View {
                 if real {
                     actionButton("Weekly plan") { planCampaign = c }
                     actionButton("Rename") { renameText = c.label ?? ""; renameTarget = m }
+                    actionButton(c.targetWeightKg == nil && c.kind != .maintenance ? "Set target" : "Target") { targetSheet = m }
                 }
             }
             if real {
@@ -606,14 +609,15 @@ struct NewCampaignForm: View {
 
                 Section {
                     LabeledContent("Target weight (\(unit.rawValue))") {
-                        TextField(kind == .maintenance ? "optional" : "e.g. 70", text: $target)
+                        TextField(kind == .maintenance ? "optional" : "required", text: $target)
                             .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                     }
                     DatePicker("Start date", selection: $start, in: minStart...max(farthest, minStart), displayedComponents: .date)
                     Stepper("Length: \(weeks) week\(weeks == 1 ? "" : "s")", value: $weeks, in: 1...104)
                     MeasureCadencePicker(everyDays: $measureEvery, photos: $photoPrompt, start: start, weeks: weeks)
                 } footer: {
-                    Text((start > today ? "Starts in the future: until then the current campaign carries on. " : "")
+                    Text((kind == .maintenance ? "" : "The target weight is what the weekly suggestion and review measure your progress against. ")
+                         + (start > today ? "Starts in the future: until then the current campaign carries on. " : "")
                          + "The label is shown with the dates, which follow the start and length (\(CampaignRules.cleanLabel(label) ?? "Campaign") · \(periodPreview)). "
                          + "Ends \(plannedEnd.formatted(date: .abbreviated, time: .omitted)). You can end it early at any time; it stays in your history.")
                 }
@@ -657,6 +661,7 @@ struct NewCampaignForm: View {
         if !target.isEmpty && kg == nil { error = "Enter the target weight as a number."; return }
         let sw = Double(startWeight.replacingOccurrences(of: ",", with: ".")).map(unit.toKg)
         guard CampaignRules.isPlausibleStartWeight(sw) else { error = "Enter your starting weight. The trend needs a starting point."; return }
+        if let p = CampaignRules.targetProblem(kind: kind, targetKg: kg, startKg: sw) { error = p; return }
         switch CampaignStore.start(context, kind: kind, targetKg: kg, start: start, weeks: weeks, label: label, startWeightKg: sw, measureEveryDays: measureEvery, photoPrompt: photoPrompt) {
         case .success: dismiss()
         case .failure(.campaignRunning): error = "A campaign is already planned. Change or cancel it first."
@@ -664,6 +669,7 @@ struct NewCampaignForm: View {
         case .failure(.notEditable): error = "This campaign can't be changed."
         case .failure(.invalidWeeks): error = "Length must be at least 1 week."
         case .failure(.invalidStartWeight): error = "Enter your starting weight. The trend needs a starting point."
+        case .failure(.invalidTarget): error = "Enter a target weight on the right side of your starting weight."
         }
     }
 }
@@ -728,6 +734,59 @@ struct StartWeightSheet: View {
     }
 }
 
+// MARK: - Target weight
+
+/// Set or change the target weight of a campaign that is running (or hasn't ended).
+struct TargetWeightSheet: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(SettingsKey.unit) private var unitRaw = WeightUnit.kg.rawValue
+    let campaign: Campaign
+
+    @State private var text = ""
+    @State private var error: String?
+    private var unit: WeightUnit { WeightUnit(rawValue: unitRaw) ?? .kg }
+    private var kind: CampaignKind { campaign.info.kind }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    LabeledContent("Target weight (\(unit.rawValue))") {
+                        TextField(kind == .maintenance ? "optional" : "required", text: $text).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                    }
+                } footer: {
+                    Text("The weight this campaign is working toward. The weekly suggestion and the weekly review measure your progress against it: how far the trend is from it, and whether the current pace reaches it before the campaign ends.")
+                }
+                .listRowBackground(theme.card)
+                if let error { Text(error).foregroundStyle(theme.bad).listRowBackground(theme.card) }
+            }
+            .scrollContentBackground(.hidden)
+            .keyboardDismissible()
+            .background(theme.bg)
+            .navigationTitle("Target weight")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Save") { save() } }
+            }
+            .onAppear { if text.isEmpty, let kg = campaign.targetWeightKg { text = String(format: "%.1f", unit.fromKg(kg)) } }
+        }
+        .presentationDetents([.medium])
+    }
+
+    private func save() {
+        let kg = Double(text.replacingOccurrences(of: ",", with: ".")).map(unit.toKg)
+        if !text.isEmpty && kg == nil { error = "Enter the target weight as a number."; return }
+        if let p = CampaignRules.targetProblem(kind: kind, targetKg: kg, startKg: campaign.startWeightKg) { error = p; return }
+        switch CampaignStore.setTarget(context, campaign, kg: kg) {
+        case .success: dismiss()
+        case .failure: error = "This campaign has ended, so its target can't change."
+        }
+    }
+}
+
 // MARK: - Edit an upcoming campaign
 
 /// Change when a campaign that hasn't started begins, and how long it runs. Past and running campaigns can't use this.
@@ -742,6 +801,7 @@ struct EditUpcomingForm: View {
     @State private var start = Date()
     @State private var weeks = 8
     @State private var startWeight = ""
+    @State private var target = ""
     @State private var measureEvery = 0
     @State private var photoPrompt = false
     @State private var error: String?
@@ -759,6 +819,9 @@ struct EditUpcomingForm: View {
                     Stepper("Length: \(weeks) week\(weeks == 1 ? "" : "s")", value: $weeks, in: 1...104)
                     LabeledContent("Starting weight (\(WeightUnit(rawValue: unitRaw)?.rawValue ?? "kg"))") {
                         TextField("required", text: $startWeight).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                    }
+                    LabeledContent("Target weight (\(WeightUnit(rawValue: unitRaw)?.rawValue ?? "kg"))") {
+                        TextField(campaign.info.kind == .maintenance ? "optional" : "required", text: $target).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                     }
                     MeasureCadencePicker(everyDays: $measureEvery, photos: $photoPrompt, start: start, weeks: weeks)
                 } footer: {
@@ -781,6 +844,7 @@ struct EditUpcomingForm: View {
                 start = max(campaign.start, earliest); weeks = campaign.plannedWeeks ?? 8; measureEvery = campaign.measureEveryDays; photoPrompt = campaign.photoPrompt
                 let u = WeightUnit(rawValue: unitRaw) ?? .kg
                 if let kg = campaign.startWeightKg { startWeight = String(format: "%.1f", u.fromKg(kg)) }
+                if let kg = campaign.targetWeightKg { target = String(format: "%.1f", u.fromKg(kg)) }
             }
         }
         .presentationDetents([.medium, .large])
@@ -790,9 +854,13 @@ struct EditUpcomingForm: View {
         let u = WeightUnit(rawValue: unitRaw) ?? .kg
         let sw = Double(startWeight.replacingOccurrences(of: ",", with: ".")).map(u.toKg)
         guard CampaignRules.isPlausibleStartWeight(sw) else { error = "Enter the starting weight. The trend needs a starting point."; return }
-        switch CampaignStore.reschedule(context, campaign, start: start, weeks: weeks, startWeightKg: sw, measureEveryDays: measureEvery, photoPrompt: photoPrompt) {
+        let tk = Double(target.replacingOccurrences(of: ",", with: ".")).map(u.toKg)
+        if !target.isEmpty && tk == nil { error = "Enter the target weight as a number."; return }
+        if let p = CampaignRules.targetProblem(kind: campaign.info.kind, targetKg: tk, startKg: sw) { error = p; return }
+        switch CampaignStore.reschedule(context, campaign, start: start, weeks: weeks, startWeightKg: sw, targetKg: tk, measureEveryDays: measureEvery, photoPrompt: photoPrompt) {
         case .success: dismiss()
         case .failure(.invalidStartWeight): error = "Enter a starting weight that makes sense."
+        case .failure(.invalidTarget): error = "Enter a target weight on the right side of your starting weight."
 
         case .failure(.startsBeforeCurrent): error = "It can't start before \(earliest.formatted(date: .abbreviated, time: .omitted))."
         case .failure(.invalidWeeks): error = "Length must be at least 1 week."
