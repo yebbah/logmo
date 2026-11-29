@@ -15,12 +15,13 @@ struct DayDraft: Equatable {
     var onPeriod: Bool?                // "on your period today?" nil = not answered
     var isSick: Bool?                  // "are you sick today?" nil = not answered
     var measures: [MeasureSite: String] = [:]   // body measurements in cm, as typed
+    var remarks = ""                   // the person's note about the day
     var photosTaken = false            // progress photos: answered yes
 
     var isEmpty: Bool {
         weight.isEmpty && calories.isEmpty && protein.isEmpty && fat.isEmpty && carbs.isEmpty
             && water.isEmpty && steps.isEmpty && ratings.isEmpty && !performanceNA && onPeriod == nil && isSick == nil
-            && measures.values.allSatisfy { $0.isEmpty } && !photosTaken
+            && measures.values.allSatisfy { $0.isEmpty } && !photosTaken && RemarkRules.clean(remarks) == nil
     }
 
     init() {}
@@ -57,6 +58,7 @@ struct DayDraft: Equatable {
         isSick = log.isSick
         measures = Dictionary(uniqueKeysWithValues: log.measures.values.map { ($0.key, String(format: "%.1f", $0.value)) })
         photosTaken = log.photosTaken == true
+        remarks = log.remarks ?? ""
     }
 
     func apply(to log: DayLog, unit: WeightUnit) {
@@ -82,6 +84,7 @@ struct DayDraft: Equatable {
         for (s, t) in measures { if let d = Double(t.replacingOccurrences(of: ",", with: ".")), BodyMeasures.isPlausible(d) { typed[s] = d } }
         log.measures = BodyMeasures(values: typed)
         log.photosTaken = photosTaken ? true : nil
+        log.remarks = RemarkRules.clean(remarks)
         var imp = log.imported, over = log.overridden                       // a Health value the user changed or cleared is now theirs
         HealthMerge.markEdits(old: before, new: log.healthValues, imported: &imp, overridden: &over)
         log.imported = imp; log.overridden = over
@@ -365,6 +368,8 @@ struct LogView: View {
                     }
                 }
                 .listRowBackground(theme.card)
+
+                remarksSection
             }
             .scrollContentBackground(.hidden)
             .keyboardDismissible()
@@ -407,6 +412,44 @@ struct LogView: View {
             }
             }
         }
+    }
+
+
+    // MARK: Remarks
+
+    /// Why today's numbers stand out, worked out from the draft so the prompt follows what is typed.
+    private var outlierReasons: [String] {
+        let h = logs.filter { $0.day < date }.map(\.snapshot)
+        let wKg = Double(draft.weight.replacingOccurrences(of: ",", with: ".")).map(unit.toKg)
+        return RemarkRules.outliers(steps: Int(draft.steps), waterMl: Int(draft.water), calories: Int(draft.calories), weightKg: wKg,
+                                    isToday: date == today, history: h, goals: goals, day: date, useLb: unit == .lb)
+    }
+
+    /// An open note for the day. When a number stands out, the section says so and asks, until something is written.
+    private var remarksSection: some View {
+        let reasons = RemarkRules.clean(draft.remarks) == nil ? outlierReasons : []
+        return Section {
+            if !reasons.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label("Anything worth noting?", systemImage: "text.bubble").font(.subheadline.weight(.semibold)).foregroundStyle(theme.warn)
+                    ForEach(reasons, id: \.self) { Text($0).font(.caption).foregroundStyle(theme.muted) }
+                    Text("A short note helps your weekly review and suggestion read this day fairly.").font(.caption).foregroundStyle(theme.muted)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            TextField("Add a note about today", text: $draft.remarks, axis: .vertical)
+                .lineLimit(2...6)
+                .onChange(of: draft.remarks) { _, v in if v.count > RemarkRules.maxLength { draft.remarks = String(v.prefix(RemarkRules.maxLength)) } }
+            if draft.remarks.count > RemarkRules.maxLength - 60 {
+                Text("\(draft.remarks.count) of \(RemarkRules.maxLength)").font(.caption2).foregroundStyle(theme.muted)
+            }
+        } header: {
+            Text("Remarks")
+        } footer: {
+            Text("Used only as context for the weekly review and suggestion, on your iPhone. It never changes a goal.")
+        }
+        .listRowBackground(theme.card)
+        .id("remarks")
     }
 
     private var datePickerSheet: some View {

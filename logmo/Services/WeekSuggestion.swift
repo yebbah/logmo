@@ -42,8 +42,9 @@ struct WhyItem: Equatable {
     var text: String
 }
 
-/// What the assistant is allowed to see about one week: numbers only, all calculated on the phone. No name,
-/// email, campaign label, dates, notes or anything typed by the user. Shown to the user before anything runs.
+/// What the assistant is allowed to see about one week: numbers calculated on the phone, and the person's own remarks about the
+/// days (as context only, by weekday, never dates). No name, email or campaign label. All of it stays on the phone and is shown
+/// to the user before anything runs.
 struct WeekSummary: Equatable {
     var kind: CampaignKind
     var weekNumber: Int
@@ -90,6 +91,7 @@ struct WeekSummary: Equatable {
     var measures: MeasureFacts? = nil          // body measurements over the campaign; nil without two readings a week apart
     var targetGapKg: Double? = nil             // trend weight minus the campaign's target weight; nil without a target (used locally only)
     var useLb: Bool = false                    // how to word weights in the text (used locally only)
+    var remarks: [DayRemark] = []              // the person's notes on days in the assessed window, oldest first
 }
 
 enum RateStatus: Equatable { case unknown, onTrack, aboveBand, belowBand }
@@ -260,7 +262,8 @@ enum SuggestionRules {
                            sleepNights: inWindow.filter { $0.sleepMinutes != nil }.count, avgSleepMinutes: sleep.map { Int($0.rounded()) },
                            periodDays: includeCycle ? inWindow.filter(\.onPeriod).count : nil,
                            sickDays: includeSick ? inWindow.filter(\.isSick).count : nil, current: goals,
-                           pace: pace, measures: measureFacts, targetGapKg: gap, useLb: useLb)
+                           pace: pace, measures: measureFacts, targetGapKg: gap, useLb: useLb,
+                           remarks: RemarkRules.remarks(inWindow, from: start, to: end, calendar: cal))
     }
 
     private static func fit(_ pts: [(x: Double, y: Double)]) -> (slope: Double, mean: Double, scatter: Double?)? {

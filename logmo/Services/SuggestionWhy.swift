@@ -89,6 +89,11 @@ extension SuggestionRules {
         if steps < a.baseSteps { out.append(.init(kind: .info, text: "Your steps goal comes down to \(fmt(steps)) because your logged average has been well below it.")) }
         if let p = s.periodDays, p > 0 { out.append(.init(kind: .info, text: "\(p) period \(p == 1 ? "day" : "days") this week can hold water and blur the scale, so those weigh-ins weren't read as a stall.")) }
         if a.confidence.forCalories == .low, let more = a.needMoreData.first { out.append(.init(kind: .info, text: "I'm not very sure yet. \(more)")) }
+        // The person's own notes: kept as context, never a reason to change a goal.
+        if !s.remarks.isEmpty {
+            let shown = s.remarks.suffix(2).map { "\(RemarkRules.weekday($0.day)): “\(String($0.text.prefix(80)))”" }.joined(separator: "; ")
+            out.append(.init(kind: .info, text: "You noted \(shown). That helps explain those days, and it doesn't change your goals."))
+        }
         return out
     }
 

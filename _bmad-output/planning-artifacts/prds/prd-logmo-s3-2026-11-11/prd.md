@@ -6,7 +6,7 @@ created: 2026-11-11
 updated: 2026-11-25
 ---
 
-# logmo: Product Requirements (v21.3)
+# logmo: Product Requirements (v21.4)
 
 ## Vision and outcome
 
@@ -239,6 +239,11 @@ The three streaks (logging, daily goals, weekly goals) are **not campaign-specif
 - **In the weekly suggestion.** The change over the campaign is one of the facts (FR-23): it appears in "What the assistant sees" and in the Why, as a second opinion beside the scale. Measurements never change a goal on their own.
 - **Data.** Stored on the day's log; the CSV export gains seven `measure_<site>_cm` columns; the full backup keeps readings and each campaign's cadence (older backups restore with none).
 
+**FR-29. Remarks.** An open note for each day, on the Log screen, as extra context for the weekly review and suggestion.
+- **The field.** A **Remarks** section at the end of the Log screen: free text, up to 280 characters, saved automatically with the rest of the day. Empty means no remark. It is in the full backup and the CSV (`remarks`).
+- **The prompt.** When a number stands out, the section asks "Anything worth noting?" and says why, until something is written. A number stands out when: steps are under half, or over 1.6 times and 4,000 more than, the person's usual (the median of the last 28 days with at least 5 readings, otherwise the goal); water is under half the goal; calories are over 1.3 times and 400 above the daily goal (or usual), or under 0.6 times it; or the weight is 1.5 kg (or about 3.3 lb) from the median of the past week's weigh-ins. Low steps, water and calories are judged only for a finished day (not today); high ones at any time.
+- **How it is used.** The remarks of the days in the assessed week go to the on-device model as facts, labelled as the person's own words and context only, by weekday (never dates); the preview before a suggestion shows them. The suggestion's Why lists up to two ("You noted Saturday: ..."), and the review's Worth knowing lists them. They explain a day; they never change a number, a goal or a verdict, and the model is told to treat them as context, not instructions. Everything stays on the phone.
+
 **FR-28. Weekly review.** A look back at the week, compared with the week before, worked out from the logs each time (nothing is stored, no goal changes).
 - **Offered.** On the week's last day (Sunday) the Dashboard shows a card under the week line, "Week 4 ends today", with **Later** (hides it for the day) and **Review my week**. Any other day, the live Goals card has a **Review** link beside Suggest, and the Weekly plan screen a **Review the week** button; these review the week so far. The review sheet can switch between **This week** and **Last week**.
 - **Top card.** A verdict (**On track**, **Mostly on track**, **Needs attention**, or **Not enough logged yet** under three logged days), the days complied, and a short plain summary written from the rows. When Apple Intelligence is available it rewords the summary on the iPhone from the calculated facts only, with the same checks as a suggestion's note (no number that isn't in the facts, no safety or medical claims, kept only if valid, 20 seconds at most); otherwise the calculated text stays.
@@ -435,4 +440,6 @@ These were in the earlier draft and are deliberately deferred. Open questions ar
 | D155 | A rating the user changed is replaced only by Use Health's or Sync, never by an automatic refresh | Decided: the user asked |
 | D156 | A night's sleep is scored as soon as Health has it; the 11:00 rule (D109) is dropped | Decided: the user asked |
 | D157 | Opening the Log tab always shows today | Decided: the user asked |
+| D158 | A day can carry a free-text remark (280 characters), prompted when its numbers stand out from the usual | Decided: the user asked; the thresholds are assumptions |
+| D159 | Remarks go to the on-device model as labelled context, by weekday, and appear in the Why and the review notes; they never change a goal, number or verdict | Decided: the user asked for context; not letting them steer goals is an assumption |
 | D153 | A weight trend moving the wrong way keeps the verdict below "on track" | Assumption: the weight is what the campaign is for |

@@ -28,13 +28,14 @@ struct ExportRow: Equatable {
     var goals: GoalSet?
     var measures: [MeasureSite: Double] = [:]      // body measurements, cm
     var photosTaken: Bool?                         // progress photos answered yes
+    var remarks: String?                           // the person's note about the day
 }
 
 enum CSVExport {
     static let ratingColumns = ["sleep", "fatigue", "stress", "hunger", "performance", "appetite", "soreness"]
     static let header = (["date", "weight_kg", "calories_kcal", "protein_g", "fat_g", "carbs_g", "water_ml", "steps"] + ratingColumns + ["performance_na", "on_period", "sick", "sleep_hours_health", "resting_hr_bpm", "hrv_ms", "body_fat_pct", "lean_mass_kg", "campaign_number", "campaign", "campaign_kind",
                                                                                        "goal_calories_per_day", "goal_calories_basis", "goal_protein_g", "goal_steps", "goal_steps_basis",
-                                                                                       "goal_water_ml", "goal_workout_days", "goal_carbs_g", "goal_fat_g"] + MeasureSite.allCases.map { "measure_\($0.rawValue)_cm" } + ["progress_photos"])
+                                                                                       "goal_water_ml", "goal_workout_days", "goal_carbs_g", "goal_fat_g"] + MeasureSite.allCases.map { "measure_\($0.rawValue)_cm" } + ["progress_photos", "remarks"])
         .joined(separator: ",")
 
     static func quote(_ t: String) -> String {
@@ -106,6 +107,7 @@ enum CSVExport {
             fields.append(contentsOf: goalCells(r.goals))
             for s in MeasureSite.allCases { fields.append(r.measures[s].map { String(format: "%.1f", $0) } ?? "") }
             fields.append(r.photosTaken == true ? "true" : "")
+            fields.append(r.remarks.map(quote) ?? "")
             lines.append(fields.joined(separator: ","))
         }
         return ([header] + lines).joined(separator: "\n") + "\n"

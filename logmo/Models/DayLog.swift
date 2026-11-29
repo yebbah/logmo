@@ -84,6 +84,7 @@ final class DayLog {
     var healthBodyFat: Double?            // percent
     var healthLeanKg: Double?
     var measurementsRaw: String?          // body measurements typed that day, in cm (see BodyMeasures); nil = none taken
+    var remarks: String?                  // the person's own note about the day, context for the weekly review and suggestion; nil = none
     var photosTaken: Bool?                // "have you taken your progress photos?" answered yes that day (the photos themselves are not kept)
 
     init(day: Date) {
@@ -148,7 +149,7 @@ final class DayLog {
         return DaySnapshot(date: day, weightKg: weightKg, logged: loggedTrackers,
                            complete: completeTrackers, calories: calories, proteinG: proteinG,
                            carbsG: carbsG, fatG: fatG, waterMl: waterMl, steps: steps, ratings: r, performanceNA: performanceNA, onPeriod: onPeriod == true, isSick: isSick == true,
-                           restingHR: healthRestingHR, hrv: healthHRV, sleepMinutes: healthSleepMinutes, strengthMinutes: healthWorkoutMinutes)
+                           restingHR: healthRestingHR, hrv: healthHRV, sleepMinutes: healthSleepMinutes, strengthMinutes: healthWorkoutMinutes, remark: remarks)
     }
 
     var healthValues: HealthFieldValues {
@@ -174,6 +175,6 @@ final class DayLog {
                          fatG: fatG, carbsG: carbsG, waterMl: waterMl, steps: steps, ratings: r,
                          performanceNA: performanceNA, onPeriod: onPeriod, isSick: isSick, sleepMinutes: healthSleepMinutes,
                          restingHR: healthRestingHR, hrv: healthHRV, bodyFatPercent: healthBodyFat, leanKg: healthLeanKg,
-                         measures: measures.values, photosTaken: photosTaken)
+                         measures: measures.values, photosTaken: photosTaken, remarks: remarks)
     }
 }

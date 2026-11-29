@@ -38,6 +38,8 @@ Open the **Log** tab. The date at the top shows today; tap it to pick another da
 
 Everything saves by itself; the top right shows **Saved**. To put the keyboard away, tap **Done** above it or drag the screen down. A day with nothing entered isn't a record.
 
+- **Remarks:** an open note for the day, at the bottom of the Log screen. When something stands out (very few or very many steps, low water, a lot more or less food than usual, a sudden jump on the scale) it asks "Anything worth noting?" and says why. A line like "travel day" or "birthday dinner" helps your weekly review and suggestion read that day fairly. It is used only as context on your iPhone and never changes a goal. 280 characters at most.
+
 **Still to log:** under the date, a row of icons shows the trackers you've chosen as required (scale, fork and knife, drop, walking figure, checklist). Each icon has three colours: **green** with a tick when that tracker is done and the day's goal is reached, **amber** with a ring when something is logged but it isn't complete or the goal isn't reached yet (for example water under its goal, or food without every number), and **grey** when nothing is logged. Food needs all four numbers; the check-in needs all seven ratings. When your campaign asks for body measurements, **Measurements due** appears under the icons.
 
 Fields show a hint when you have a goal, for example "goal 150" for protein, and "guide 210" for carbs and fat.
@@ -107,7 +109,7 @@ Open it from the Campaigns tab or the Goals card. This week comes first, then **
 
 Tap **Suggest** on the Goals card, the sparkles button on the Weekly plan, or the button on the plan prompts. You can do this any day.
 
-1. **See what's shared.** A sheet lists exactly what the assistant sees: numbers only (your campaign type, weight trend, averages against goals, workouts, check-in averages, and period and sick days if you track them, each with an off switch). No name, dates or notes. Choose **This week so far** or **Last week**. The more days you've logged, the more confident it can be.
+1. **See what's shared.** A sheet lists exactly what the assistant sees: numbers, plus your remarks for the week (your campaign type, weight trend, averages against goals, workouts, check-in averages, and period and sick days if you track them, each with an off switch). No name or dates; your remarks appear by weekday, as context only. Choose **This week so far** or **Last week**. The more days you've logged, the more confident it can be.
 2. **Get a suggestion.** logmo works out the facts first: your weight trend over up to 3 weeks, what you actually ate and walked against your goals, how you've been following the plan, and your check-ins. It then proposes next week's calories, protein, carbs, fat, steps, lifting days and water.
 3. **If Apple Intelligence is slow,** logmo waits up to 25 seconds and then shows the suggestion it calculated itself, and says so.
 4. **Choose a pace.** When your data supports a faster option you see a **Conservative** and an **Aggressive** option side by side, each with its calories and the weight change it points to (tap one to compare). **Settings → Weekly suggestion → Preferred pace** decides which is selected first and which one Apple Intelligence writes about. Aggressive is only offered when your maintenance can be estimated, your logs are reliable, and nothing argues against it (illness, strained recovery, high hunger on a cut); otherwise you get one pace and the reason. Both keep the same safety limits.

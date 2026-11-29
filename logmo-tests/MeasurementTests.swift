@@ -134,8 +134,8 @@ final class MeasurementTests: XCTestCase {
         XCTAssertTrue(csv.hasPrefix(CSVExport.header))
         XCTAssertTrue(CSVExport.header.contains("measure_navel_cm") && CSVExport.header.contains("measure_biceps_cm"))
         XCTAssertTrue(csv.contains("83.5"))
-        XCTAssertTrue(CSVExport.header.hasSuffix("progress_photos"))
-        XCTAssertTrue(csv.split(separator: "\n")[1].hasSuffix(",true"))
+        XCTAssertTrue(CSVExport.header.hasSuffix("progress_photos,remarks"))
+        XCTAssertTrue(csv.split(separator: "\n")[1].hasSuffix(",true,"))
     }
 
     @MainActor

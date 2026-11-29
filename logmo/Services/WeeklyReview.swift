@@ -243,6 +243,9 @@ enum ReviewRules {
         if ratedDays < min(5, days.count), days.count >= 3 { notes.append(WhyItem(kind: .warn, text: "Check-ins were done on \(ratedDays) of \(days.count) days, so the recovery picture rests on fewer days than usual.")) }
         if cur.filter({ $0.weightKg != nil }).count < min(3, days.count) && days.count >= 3 { notes.append(WhyItem(kind: .warn, text: "Only \(cur.filter { $0.weightKg != nil }.count) weigh-ins this week, so the weight reading is less certain.")) }
         if includeCycle, case let p = cur.filter(\.onPeriod).count, p > 0 { notes.append(WhyItem(kind: .info, text: "\(p) period \(p == 1 ? "day" : "days") this week can hold water and blur the scale.")) }
+        for r in RemarkRules.remarks(cur, from: from, to: to, calendar: cal).suffix(7) {
+            notes.append(WhyItem(kind: .info, text: "Your note for \(RemarkRules.weekday(r.day, calendar: cal)): “\(String(r.text.prefix(120)))”"))
+        }
         if includeSick, case let s = cur.filter(\.isSick).count, s > 0 { notes.append(WhyItem(kind: .warn, text: "You were sick on \(s) \(s == 1 ? "day" : "days"), which can explain a weaker week.")) }
 
         // Verdict.

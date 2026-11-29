@@ -27,6 +27,7 @@ struct BackupFile: Codable, Equatable {
         var healthSleepMinutes, healthSleepAwakeMinutes, healthSleepDeepMinutes, healthSleepREMMinutes, healthRestingHR, healthHRV: Int?; var healthBodyFat, healthLeanKg: Double?
         var measurementsRaw: String?         // body measurements (absent in older backups)
         var photosTaken: Bool?               // progress photos answered yes (absent in older backups)
+        var remarks: String?                 // the day's note (absent in older backups)
     }
     struct GoalRecord: Codable, Equatable {
         var id: UUID; var campaignID: UUID?; var weekStart: Date; var updatedAt: Date
@@ -55,7 +56,7 @@ enum Backup {
                   importedFields: $0.importedFields, overriddenFields: $0.overriddenFields,
                   healthSleepMinutes: $0.healthSleepMinutes, healthSleepAwakeMinutes: $0.healthSleepAwakeMinutes,
                   healthSleepDeepMinutes: $0.healthSleepDeepMinutes, healthSleepREMMinutes: $0.healthSleepREMMinutes, healthRestingHR: $0.healthRestingHR, healthHRV: $0.healthHRV,
-                  healthBodyFat: $0.healthBodyFat, healthLeanKg: $0.healthLeanKg, measurementsRaw: $0.measurementsRaw, photosTaken: $0.photosTaken)
+                  healthBodyFat: $0.healthBodyFat, healthLeanKg: $0.healthLeanKg, measurementsRaw: $0.measurementsRaw, photosTaken: $0.photosTaken, remarks: $0.remarks)
         }
         f.goals = try context.fetch(FetchDescriptor<WeekGoal>(sortBy: [SortDescriptor(\.weekStart)])).map {
             .init(id: $0.id, campaignID: $0.campaignID, weekStart: $0.weekStart, updatedAt: $0.updatedAt,
@@ -100,7 +101,7 @@ enum Backup {
             l.importedFields = r.importedFields ?? ""; l.overriddenFields = r.overriddenFields ?? ""
             l.healthSleepAwakeMinutes = r.healthSleepAwakeMinutes; l.healthSleepDeepMinutes = r.healthSleepDeepMinutes; l.healthSleepREMMinutes = r.healthSleepREMMinutes
             l.healthSleepMinutes = r.healthSleepMinutes; l.healthRestingHR = r.healthRestingHR; l.healthHRV = r.healthHRV
-            l.healthBodyFat = r.healthBodyFat; l.healthLeanKg = r.healthLeanKg; l.measurementsRaw = r.measurementsRaw; l.photosTaken = r.photosTaken
+            l.healthBodyFat = r.healthBodyFat; l.healthLeanKg = r.healthLeanKg; l.measurementsRaw = r.measurementsRaw; l.photosTaken = r.photosTaken; l.remarks = r.remarks
             context.insert(l)
         }
         for r in f.goals {
