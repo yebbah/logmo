@@ -2,7 +2,7 @@ import Foundation
 
 /// The fields Apple Health can fill. Each can come from Health, from the user, or be a Health value the user typed over.
 enum HealthField: String, CaseIterable {
-    case weight, calories, protein, carbs, fat, water, steps, period, sleep      // sleep = the 1 to 5 rating scored from Health's hours
+    case weight, calories, protein, carbs, fat, water, steps, period, sleep, stress, fatigue      // sleep = the 1 to 5 rating scored from Health's hours
 }
 
 /// What the user can switch on in Settings → Apple Health.
@@ -33,7 +33,7 @@ enum HealthTopic: String, CaseIterable, Identifiable {
         case .workouts: "Suggests a lifting day; you decide what to rate"
         case .sleep: "Scored 1 to 5 from the hours you slept, and filled in as your sleep rating (you can change it)"
         case .cycle: "Menstrual flow fills \"on your period\". Needs cycle tracking switched on"
-        case .recovery: "Recovery context for the weekly suggestion"
+        case .recovery: "Recovery context for the weekly suggestion, and your stress and fatigue ratings, estimated from your HRV, resting heart rate and sleep against your own usual (you can change them)"
         case .body: "Shown on the Dashboard, to see whether a cut or bulk is fat or muscle"
         }
     }
@@ -43,7 +43,8 @@ enum HealthTopic: String, CaseIterable, Identifiable {
         case .steps: [.steps]
         case .water: [.water]
         case .food: [.calories, .protein, .carbs, .fat]
-        case .workouts, .recovery, .body: []
+        case .workouts, .body: []
+        case .recovery: [.stress, .fatigue]
         case .cycle: [.period]
         case .sleep: [.sleep]
         }
@@ -65,6 +66,8 @@ struct HealthDay: Equatable {
     var sleepAwakeMinutes: Int?
     var sleepDeepMinutes: Int?
     var sleepREMMinutes: Int?
+    var stressScore: Int?                      // 1 to 5 from HRV and resting heart rate against the person's own usual
+    var fatigueScore: Int?                     // the same, plus last night's sleep
     var sleepScore: Int?                       // the 1 to 5 rating worked out from the night; nil while the night may be unfinished
     var restingHR: Int?
     var hrv: Int?
@@ -74,7 +77,7 @@ struct HealthDay: Equatable {
 
     var isEmpty: Bool {
         weightKg == nil && steps == nil && waterMl == nil && calories == nil && proteinG == nil && carbsG == nil && fatG == nil && strengthMinutes == nil
-            && sleepMinutes == nil && sleepScore == nil && restingHR == nil && hrv == nil && bodyFatPercent == nil && leanKg == nil && periodDay != true
+            && sleepMinutes == nil && sleepScore == nil && stressScore == nil && fatigueScore == nil && restingHR == nil && hrv == nil && bodyFatPercent == nil && leanKg == nil && periodDay != true
     }
 }
 
@@ -89,6 +92,8 @@ struct HealthFieldValues: Equatable {
     var steps: Int?
     var onPeriod: Bool?
     var sleep: Int?
+    var stress: Int?
+    var fatigue: Int?
 
     mutating func clear(_ f: HealthField) {
         switch f {
@@ -101,6 +106,8 @@ struct HealthFieldValues: Equatable {
         case .steps: steps = nil
         case .period: onPeriod = nil
         case .sleep: sleep = nil
+        case .stress: stress = nil
+        case .fatigue: fatigue = nil
         }
     }
 
@@ -115,6 +122,8 @@ struct HealthFieldValues: Equatable {
         case .steps: steps != nil
         case .period: onPeriod != nil
         case .sleep: sleep != nil
+        case .stress: stress != nil
+        case .fatigue: fatigue != nil
         }
     }
 }
@@ -136,6 +145,8 @@ enum HealthMerge {
         case .steps: v = h.steps.map(Double.init)
         case .period: v = h.periodDay == true ? 1 : nil
         case .sleep: v = h.sleepScore.map(Double.init)
+        case .stress: v = h.stressScore.map(Double.init)
+        case .fatigue: v = h.fatigueScore.map(Double.init)
         }
         guard let v, v > 0 else { return nil }
         return v
@@ -165,6 +176,8 @@ enum HealthMerge {
             case .steps: v.steps = Int(hv.rounded())
             case .period: v.onPeriod = true
             case .sleep: v.sleep = Int(hv.rounded())
+            case .stress: v.stress = Int(hv.rounded())
+            case .fatigue: v.fatigue = Int(hv.rounded())
             }
             if v != before { changed = true }
             if !imported.contains(f) { imported.insert(f); changed = true }
@@ -186,6 +199,8 @@ enum HealthMerge {
             case .steps: same = old.steps == new.steps
             case .period: same = old.onPeriod == new.onPeriod
             case .sleep: same = old.sleep == new.sleep
+            case .stress: same = old.stress == new.stress
+            case .fatigue: same = old.fatigue == new.fatigue
             }
             if !same { imported.remove(f); overridden.insert(f) }
         }

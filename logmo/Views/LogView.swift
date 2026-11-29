@@ -37,6 +37,8 @@ struct DayDraft: Equatable {
         case .steps: steps
         case .period: onPeriod == true ? "yes" : ""
         case .sleep: ratings[.sleep].map(String.init) ?? ""
+        case .stress: ratings[.stress].map(String.init) ?? ""
+        case .fatigue: ratings[.fatigue].map(String.init) ?? ""
         }
     }
 
@@ -91,6 +93,7 @@ struct LogView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(AppNavigation.self) private var nav
     @AppStorage(SettingsKey.unit) private var unitRaw = WeightUnit.kg.rawValue
     @AppStorage(SettingsKey.trackCycle) private var trackCycle = false
     @AppStorage(SettingsKey.trackSick) private var trackSick = false
@@ -345,6 +348,7 @@ struct LogView: View {
 
                 Section("Check-in (1–5, tap again to clear)") {
                     sleepHealthNote
+                    recoveryHealthNote
                     // Training performance comes last: it is the one that can be "not a lifting day".
                     ForEach(checkInOrder) { r in
                         RatingRow(title: r.title, low: r.low, high: r.high, value: draft.ratings[r],
@@ -389,6 +393,10 @@ struct LogView: View {
             }
             .onChange(of: existing(date)?.updatedAt) { _, _ in if draft == baseline { load(date) } }     // a Health update arrived while viewing
             .onChange(of: date) { old, new in save(day: old); load(new); syncHealth(force: true) }      // an older day is filled from Health too
+            .onChange(of: nav.tab) { _, tab in           // opening the Log tab always starts on today
+                let t = Calendar.current.startOfDay(for: Date())
+                if tab == 2, date != t { date = t }
+            }
             .onChange(of: scenePhase) { _, phase in if phase != .active { save() } }
             .onDisappear { save() }
             // Autosave: shortly after the last change, so typing isn't interrupted.
@@ -457,7 +465,6 @@ struct LogView: View {
     @ViewBuilder private var sleepHealthNote: some View {
         if let log = existing(date), let m = log.healthSleepMinutes {
             let res = SleepScore.score(asleepMinutes: m, awakeMinutes: log.healthSleepAwakeMinutes, deepMinutes: log.healthSleepDeepMinutes, remMinutes: log.healthSleepREMMinutes)
-            let finished = SleepScore.isFinished(day: date, now: Date())
             VStack(alignment: .leading, spacing: 5) {
                 switch healthSource(.sleep) {
                 case .health:
@@ -468,12 +475,35 @@ struct LogView: View {
                         if healthConnected { Button("Use Health's") { useHealths(.sleep) }.font(.caption.weight(.semibold)).buttonStyle(.borderless) }
                     }
                 case .typed:
-                    Label(finished ? "Health recorded \(SleepScore.hm(m)) asleep, which would score \(res.score) of 5"
-                                   : "Health recorded \(SleepScore.hm(m)) asleep so far. It is scored after 11:00.",
+                    Label("Health recorded \(SleepScore.hm(m)) asleep, which would score \(res.score) of 5",
                           systemImage: "heart.fill").font(.caption.weight(.semibold)).foregroundStyle(Color.pink)
                 }
-                if finished { Text(res.detail).font(.caption).foregroundStyle(theme.muted) }
-                if finished, let c = res.caveat { Text(c).font(.caption).foregroundStyle(theme.warn) }
+                Text(res.detail).font(.caption).foregroundStyle(theme.muted)
+                if let c = res.caveat { Text(c).font(.caption).foregroundStyle(theme.warn) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Stress and fatigue estimated from Health's HRV, resting heart rate and sleep. They fill the ratings below until the
+    /// person changes them; after that only "Use Health's" (or Sync) brings Health's estimate back.
+    @ViewBuilder private var recoveryHealthNote: some View {
+        let items: [(HealthField, String)] = [(.stress, "Stress"), (.fatigue, "Fatigue")]
+        let shown = items.filter { healthSource($0.0) != .typed }
+        if !shown.isEmpty {
+            VStack(alignment: .leading, spacing: 5) {
+                ForEach(shown, id: \.0) { f, name in
+                    switch healthSource(f) {
+                    case .health:
+                        Label("Health · \(name) estimated from your HRV, resting heart rate\(f == .fatigue ? " and sleep" : "") against your usual", systemImage: "heart.fill")
+                            .font(.caption.weight(.semibold)).foregroundStyle(Color.pink)
+                    default:
+                        HStack(spacing: 6) {
+                            Text("\(name) edited by you").font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
+                            if healthConnected { Button("Use Health's") { useHealths(f) }.font(.caption.weight(.semibold)).buttonStyle(.borderless) }
+                        }
+                    }
+                }
             }
             .fixedSize(horizontal: false, vertical: true)
         }

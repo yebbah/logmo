@@ -72,15 +72,6 @@ final class SleepScoreTests: XCTestCase {
         XCTAssertEqual(SleepScore.stageQuality(asleep: 480, awake: nil, deep: 80, rem: 110), 1, accuracy: 1e-9)
         XCTAssertEqual(SleepScore.stageQuality(asleep: 480, awake: nil, deep: 20, rem: 110), 0.5, accuracy: 1e-9)
     }
-
-    func testANightIsScoredOnlyOnceTheMorningIsOver() {
-        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "UTC")!
-        let day = cal.date(from: DateComponents(year: 2026, month: 11, day: 25))!
-        let at = { (h: Int) in cal.date(from: DateComponents(year: 2026, month: 11, day: 25, hour: h))! }
-        XCTAssertFalse(SleepScore.isFinished(day: day, now: at(8), calendar: cal))
-        XCTAssertTrue(SleepScore.isFinished(day: day, now: at(11), calendar: cal))
-        XCTAssertTrue(SleepScore.isFinished(day: cal.date(byAdding: .day, value: -1, to: day)!, now: at(8), calendar: cal))
-    }
 }
 
 @MainActor

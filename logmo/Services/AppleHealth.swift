@@ -51,17 +51,38 @@ enum AppleHealth {
             for (d, v) in await latest(.bodyFatPercentage, .percent(), start, end) where v > 0 { edit(d) { $0.bodyFatPercent = v * 100 } }
             for (d, v) in await latest(.leanBodyMass, .gramUnit(with: .kilo), start, end) { edit(d) { $0.leanKg = v } }
         }
+        var strains: [Date: Double] = [:]
         if topics.contains(.recovery) {
-            for (d, v) in await averages(.restingHeartRate, HKUnit.count().unitDivided(by: .minute()), start, end) { edit(d) { $0.restingHR = Int(v.rounded()) } }
-            for (d, v) in await averages(.heartRateVariabilitySDNN, .secondUnit(with: .milli), start, end) { edit(d) { $0.hrv = Int(v.rounded()) } }
+            // A longer look back gives the person's own usual, which stress and fatigue are measured against.
+            let from = Calendar.current.date(byAdding: .day, value: -RecoveryScore.baselineDays, to: Calendar.current.startOfDay(for: start))!
+            let rhr = await averages(.restingHeartRate, HKUnit.count().unitDivided(by: .minute()), from, end)
+            let hrv = await averages(.heartRateVariabilitySDNN, .secondUnit(with: .milli), from, end)
+            let startDay = cal.startOfDay(for: start)
+            for day in Set(rhr.keys).union(hrv.keys) where day >= startDay {
+                edit(day) {
+                    $0.restingHR = rhr[day].map { Int($0.rounded()) }
+                    $0.hrv = hrv[day].map { Int($0.rounded()) }
+                }
+            }
+            for day in Set(rhr.keys).union(hrv.keys) where day >= startDay {
+                strains[day] = RecoveryScore.strain(hrv: hrv[day], hrvBaseline: RecoveryScore.baseline(hrv, before: day),
+                                                    restingHR: rhr[day], restingBaseline: RecoveryScore.baseline(rhr, before: day))
+            }
         }
         if topics.contains(.sleep) {
-            let now = Date()
             for (d, n) in await sleepNights(start, end) {
                 edit(d) {
                     $0.sleepMinutes = n.asleep; $0.sleepAwakeMinutes = n.awake; $0.sleepDeepMinutes = n.deep; $0.sleepREMMinutes = n.rem
-                    // Scored once the morning is over; until then only the hours are shown.
-                    $0.sleepScore = SleepScore.isFinished(day: d, now: now) ? SleepScore.score(asleepMinutes: n.asleep, awakeMinutes: n.awake, deepMinutes: n.deep, remMinutes: n.rem).score : nil
+                    $0.sleepScore = SleepScore.score(asleepMinutes: n.asleep, awakeMinutes: n.awake, deepMinutes: n.deep, remMinutes: n.rem).score
+                }
+            }
+        }
+        if topics.contains(.recovery) {          // after sleep, which fatigue also draws on
+            for day in Set(strains.keys).union(byDay.keys) {
+                let sleep = byDay[day]?.sleepScore
+                edit(day) {
+                    $0.stressScore = RecoveryScore.stress(strain: strains[day])
+                    $0.fatigueScore = RecoveryScore.fatigue(strain: strains[day], sleepScore: sleep)
                 }
             }
         }

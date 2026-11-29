@@ -90,13 +90,6 @@ enum SleepScore {
                            stageAdjustment: applied)
     }
 
-    /// A night is scored once the morning is over. Earlier, Health may still be adding to it, so only the hours are shown.
-    static func isFinished(day: Date, now: Date, calendar cal: Calendar = .current) -> Bool {
-        let today = cal.startOfDay(for: now)
-        if cal.startOfDay(for: day) < today { return true }
-        return cal.component(.hour, from: now) >= 11
-    }
-
     static func hm(_ minutes: Int) -> String {
         minutes >= 60 ? "\(minutes / 60) h \(minutes % 60) min" : "\(minutes) min"
     }

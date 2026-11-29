@@ -153,10 +153,10 @@ final class DayLog {
 
     var healthValues: HealthFieldValues {
         get { HealthFieldValues(weightKg: weightKg, calories: calories, proteinG: proteinG, carbsG: carbsG, fatG: fatG, waterMl: waterMl, steps: steps,
-                                onPeriod: onPeriod, sleep: sleep) }          // a typed "No" counts as typed: Health doesn't overwrite it
+                                onPeriod: onPeriod, sleep: sleep, stress: stress, fatigue: fatigue) }          // a typed "No" counts as typed: Health doesn't overwrite it
         set { weightKg = newValue.weightKg; calories = newValue.calories; proteinG = newValue.proteinG; carbsG = newValue.carbsG
               fatG = newValue.fatG; waterMl = newValue.waterMl; steps = newValue.steps
-              onPeriod = newValue.onPeriod; sleep = newValue.sleep }
+              onPeriod = newValue.onPeriod; sleep = newValue.sleep; stress = newValue.stress; fatigue = newValue.fatigue }
     }
     var imported: Set<HealthField> {
         get { HealthMerge.decode(importedFields) }

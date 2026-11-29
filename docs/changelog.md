@@ -1,6 +1,18 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (6)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (7)". The PRD version each build was made to is given next to it.
+
+## Build 7 (version 1.0.0), PRD v21.3, 29 November 2026
+
+**New**
+- **Stress and fatigue from Apple Health.** With "Resting heart rate and HRV" on, your Stress and Fatigue ratings are estimated from your HRV and resting heart rate against your own last four weeks (fatigue also counts last night's sleep) and filled in as Health values. If you change one, it stays yours: automatic updates won't replace it. Only **Use Health's** under that rating, or **Sync** on the Log screen, brings Health's estimate back. It needs about five days of readings first.
+
+**Changed**
+- **Sleep is scored at any time of day.** The wait until 11:00 is gone.
+- **The Log tab opens on today** every time you switch to it, even if you had been looking at an earlier day.
+
+**Documentation**
+- PRD v21.3 (FR-25 updated, decisions D154 to D157); user guide, release notes and production guide updated.
 
 ## Build 6 (version 1.0.0), PRD v21.2, 27 November 2026
 
