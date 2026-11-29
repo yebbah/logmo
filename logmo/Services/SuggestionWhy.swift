@@ -14,7 +14,7 @@ extension SuggestionRules {
         var sc = s; sc.pace = .conservative
         var sa = s; sa.pace = .aggressive
         let ac = assess(sa)
-        return PaceOptions(conservative: baseline(sc), aggressive: ac.aggressiveDelta != nil ? baseline(sa) : nil, aggressiveNote: ac.aggressiveNote)
+        return PaceOptions(conservative: baseline(sc), aggressive: (ac.aggressiveDelta != nil || ac.stepsRaiseAggressive?.target != ac.stepsRaiseConservative?.target) ? baseline(sa) : nil, aggressiveNote: ac.aggressiveNote)
     }
 
     // MARK: Why
@@ -92,6 +92,7 @@ extension SuggestionRules {
         if steps < a.baseSteps { out.append(.init(kind: .info, text: "Your steps goal comes down to \(fmt(steps)) because your logged average has been well below it.")) }
         if let p = s.periodDays, p > 0 { out.append(.init(kind: .info, text: "\(p) period \(p == 1 ? "day" : "days") this week can hold water and blur the scale, so those weigh-ins weren't read as a stall.")) }
         if a.confidence.forCalories == .low, let more = a.needMoreData.first { out.append(.init(kind: .info, text: "I'm not very sure yet. \(more)")) }
+        if steps > a.baseSteps, let why = a.stepsReason { out.append(.init(kind: .info, text: "Steps go up from \(a.baseSteps.formatted()) to \(steps.formatted()) a day. \(why)")) }
         if let p = s.priority { out.append(.init(kind: .info, text: "Your priority for next week: “\(String(p.prefix(160)))”. The goals are set inside safe limits, and this guides how they are explained and which way to lean when there is a choice.")) }
         if let n = s.weekNote { out.append(.init(kind: .info, text: "You wrote about the week: “\(String(n.prefix(120)))”. That is kept in mind, and it doesn't change your goals.")) }
         // The person's own notes: kept as context, never a reason to change a goal.

@@ -325,7 +325,7 @@ struct SuggestSheet: View {
                         Label { Text(r).font(.subheadline) } icon: { Image(systemName: "plus.circle").foregroundStyle(theme.accent) }
                     }
                 } header: { Text("To firm this up") } footer: {
-                    Text("Held to limits: a change needs a reliable trend and calorie logs, calories never go below 1,200 or lower when a target is already low, and steps and lifting days are never raised automatically. A suggestion, not medical advice.")
+                    Text("Held to limits: a change needs a reliable trend and calorie logs, calories never go below 1,200 or lower when a target is already low, steps are raised only when you're already meeting the goal and recovery allows it, and lifting days are never raised automatically. A suggestion, not medical advice.")
                 }
                 .listRowBackground(theme.card)
             }
@@ -371,6 +371,7 @@ struct SuggestSheet: View {
             Text(p.pace.title).font(.caption).foregroundStyle(theme.muted)
             Text(p.expectedKgPerWeek.map { String(format: "%+.1f %@/wk", u.fromKg($0) - u.fromKg(0), u.rawValue) } ?? "—").font(.headline)
             Text("about \(p.caloriesPerDay.formatted()) kcal/day").font(.caption).foregroundStyle(theme.muted)
+            Text("\(p.steps.formatted()) steps/day").font(.caption).foregroundStyle(theme.muted)
         }
         .padding(10).frame(maxWidth: .infinity, alignment: .leading)
         .background(selected ? theme.accent.opacity(0.1) : theme.track.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))

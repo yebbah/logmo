@@ -1,6 +1,14 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (12)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (13)". The PRD version each build was made to is given next to it.
+
+## Build 13 (version 1.0.0), PRD v21.10, 30 November 2026
+
+**New**
+- **The steps goal can go up.** On a cut that is behind its pace, or wouldn't reach your target weight before the campaign ends, the weekly suggestion can raise your steps goal when calories can't come down any further (or hunger is high), or when you pick the faster pace. It adds 500 a day (1,000 at the faster pace), up to 15,000, only when you've been meeting your current goal and your check-ins, sleep and illness say recovery allows it. The Why says why, the pace tiles show each pace's steps, and held-back raises are listed under the safety limits. Apple Intelligence is given your remarks and priority and may keep the current steps goal (for example if you mention an injury or travel) but can't go past the raise. With the limits off, the raise is bigger and the ceiling is 25,000. Lifting days are still never raised automatically.
+
+**Documentation**
+- PRD v21.10 (FR-24 updated, decision D169).
 
 ## Build 12 (version 1.0.0), PRD v21.9, 30 November 2026
 

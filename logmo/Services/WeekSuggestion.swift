@@ -99,6 +99,12 @@ struct WeekSummary: Equatable {
     var remarks: [DayRemark] = []              // the person's notes on days in the assessed window, oldest first
 }
 
+/// A supported rise in the daily steps goal, and why. The suggestion's steps may sit anywhere from the current goal up to `target`.
+struct StepsRaise: Equatable {
+    var target: Int
+    var reason: String
+}
+
 /// Where a safety limit shaped the suggestion, in plain words. `overridden`: the limit would have applied but the person turned the
 /// limits off in Settings, so it is only mentioned. `pace`: which pace it belongs to (nil = both).
 struct LimitNote: Equatable, Identifiable {
@@ -137,6 +143,9 @@ struct Assessment: Equatable {
     var aggressiveDelta: Int? = nil            // the calorie move at the aggressive pace; nil when it isn't offered
     var aggressiveNote: String? = nil          // why it isn't offered (or what it means)
     var limits: [LimitNote] = []               // where a safety limit shaped this week's suggestion
+    var stepsRaiseConservative: StepsRaise? = nil   // a supported rise in the steps goal at each pace (nil = none)
+    var stepsRaiseAggressive: StepsRaise? = nil
+    var stepsReason: String? = nil             // why the steps goal rises in this assessment's chosen pace
 }
 
 /// Next week's proposed goals with the evidence behind them. Every text in it is written from calculated facts.
@@ -184,6 +193,9 @@ enum SuggestionRules {
     static let hardCalorieFloor = 1200
     /// With the safety limits turned off the usual floor and caps no longer apply, but nothing is ever suggested below this.
     static let absoluteCalorieFloor = 800
+    static let stepsRaiseConservative = 500          // steps a day: the most a week's raise adds at each pace
+    static let stepsRaiseAggressive = 1000
+    static let stepsCeiling = 15_000                 // the highest steps goal the suggestion sets (25,000 with the limits off)
     static let maxDeficitFromMaintenance = 0.25
     static let aggressiveStepLimit = 250                 // kcal a day: the most the aggressive pace moves the target in one week (conservative moves by 100 to 150)
 
@@ -540,10 +552,54 @@ enum SuggestionRules {
             needMore.append("Weigh in on at least four days a week for two weeks so the trend can be trusted.")
         }
 
-        // Training: never raised on a self-report, lowered when recovery is strained or illness took days.
+        // Training (lifting days): never raised on a self-report, lowered when recovery is strained or illness took days.
         var workoutsDelta = 0
         if (sick >= 2 || strain) && baseWork > 1 { workoutsDelta = -1 }
-        let steps: Int? = sick > 0 ? nil : stepsTarget                    // illness is no moment to rework the steps goal
+        let steps: Int? = sick > 0 ? nil : stepsTarget                    // illness is no moment to lower the steps goal
+
+        // Steps can also go up. On a cut that is behind its pace or its target, steps are the other lever beside calories: they are
+        // raised when calories can't or shouldn't come down any further, or when the faster pace is chosen, and only when the goal is
+        // already being met, the trend is reliable and recovery (check-ins, illness) allows it. Remarks and the priority don't move the
+        // number; they go to the assistant, which may keep the current goal inside the range given.
+        let conservativeDeltaForSteps = delta
+        func stepsRaise(for pace: SuggestionPace) -> StepsRaise? {
+            guard s.kind == .cut, steps == nil, let gs = s.current.stepsDaily, let avg = s.avgSteps,
+                  conf.weight >= .medium, conf.activity >= .medium, Double(avg) >= 0.9 * Double(gs) else { return nil }
+            let behind = rate == .aboveBand
+            let proj = s.targetProjection?.state
+            let projectionShort = proj == .short || proj == .wrongWay
+            guard behind || projectionShort else { return nil }
+            let caloriesCantMove = lowTarget || conservativeDeltaForSteps == 0 || (hunger ?? 0) >= 4
+            guard pace == .aggressive || caloriesCantMove || projectionShort else { return nil }
+            let tired = (fatigue ?? 0) >= 3.5 || (sleep.map { $0 <= 2.5 } ?? false) || (r["stress"] ?? 0) >= 4
+            if sick > 0 || strain || tired {
+                let why = sick > 0 ? "you were sick" : (strain ? "recovery looks strained" : "fatigue, sleep or stress points to a hard week")
+                if off { limits.append(LimitNote(text: "Steps would normally not be raised because \(why).", overridden: true, pace: pace)) }
+                else { limits.append(LimitNote(text: "The steps goal isn't raised because \(why).", pace: pace)); return nil }
+            }
+            let ceiling = off ? 25_000 : stepsCeiling
+            let size = (pace == .aggressive ? stepsRaiseAggressive : stepsRaiseConservative) * (off ? 2 : 1)
+            var target = roundTo(gs + size, 500)
+            if target > ceiling {
+                target = ceiling
+                limits.append(LimitNote(text: "The steps goal is held to \(fmt(ceiling)) a day.", overridden: false, pace: pace))
+            }
+            guard target > gs else { return nil }
+            var parts: [String] = []
+            if behind { parts.append("your weight is moving slower than a cut aims for") }
+            if projectionShort, s.targetKg != nil { parts.append("at this pace you wouldn't reach your target weight before the campaign ends") }
+            if lowTarget { parts.append("your calorie target is already low, so calories are not the lever to pull") }
+            else if conservativeDeltaForSteps == 0 && behind { parts.append("calories aren't being lowered this week") }
+            if (hunger ?? 0) >= 4 { parts.append("hunger is high, so moving more is kinder than eating less") }
+            parts.append("you've been averaging \(fmt(avg)) a day against a goal of \(fmt(gs))")
+            let tail = pace == .aggressive ? "The faster pace adds more." : "A modest rise keeps it sustainable."
+            let joined = parts.joined(separator: "; ")
+            return StepsRaise(target: target, reason: joined.prefix(1).uppercased() + joined.dropFirst() + ". " + tail)
+        }
+        let raiseConservative = stepsRaise(for: .conservative)
+        let raiseAggressive = stepsRaise(for: .aggressive)
+        let chosenRaise = s.pace == .aggressive ? (raiseAggressive ?? raiseConservative) : raiseConservative
+        let stepsFinal: Int? = steps ?? chosenRaise?.target
 
         // Pace. The conservative move is the one worked out above. The aggressive pace aims for the faster end of what the campaign allows,
         // sized from estimated maintenance, held to the same rails (calorie floor, no more than a quarter below maintenance) and offered only
@@ -592,12 +648,13 @@ enum SuggestionRules {
         let chosen = s.pace == .aggressive ? (aggressiveDelta ?? conservativeDelta) : conservativeDelta
         let lo = min(baseCal, baseCal + chosen), hi = max(baseCal, baseCal + chosen)
         return Assessment(confidence: conf, rate: rate, intake: intake, adherence: adherence, recovery: recovery,
-                          baseCalories: baseCal, baseSteps: baseSteps, baseWorkouts: baseWork, caloriesDelta: chosen, stepsTarget: steps,
+                          baseCalories: baseCal, baseSteps: baseSteps, baseWorkouts: baseWork, caloriesDelta: chosen, stepsTarget: stepsFinal,
                           workoutsDelta: workoutsDelta, allowedCalories: lo...hi,
-                          allowedSteps: min(baseSteps, steps ?? baseSteps)...baseSteps,
+                          allowedSteps: min(baseSteps, stepsFinal ?? baseSteps)...max(baseSteps, stepsFinal ?? baseSteps),
                           allowedWorkouts: max(baseWork + workoutsDelta, 0)...baseWork,
                           evidence: evidence, cautions: cautions, needMoreData: needMore,
-                          conservativeDelta: conservativeDelta, aggressiveDelta: aggressiveDelta, aggressiveNote: aggressiveNote, limits: limits)
+                          conservativeDelta: conservativeDelta, aggressiveDelta: aggressiveDelta, aggressiveNote: aggressiveNote, limits: limits,
+                          stepsRaiseConservative: raiseConservative, stepsRaiseAggressive: raiseAggressive, stepsReason: chosenRaise?.reason)
     }
 
     /// Size of a calorie move, by campaign. Raising a cut or a bulk is always the larger of the two when the
@@ -638,6 +695,7 @@ enum SuggestionRules {
         } else {
             evidence.append("Lifting stays at \(wk) days. Check-in scores are self-reports, so they don't show whether pushing harder is wise.")
         }
+        if st > a.baseSteps, let why = a.stepsReason { evidence.append("The steps goal goes up from \(fmt(a.baseSteps)) to \(fmt(st)): \(why)") }
         if st < a.baseSteps { evidence.append("The steps goal comes down to \(fmt(st)) because your logged average has been well below it.") }
         var p = PlanSuggestion(caloriesPerDay: cal, proteinG: m.protein, carbsG: m.carbs, fatG: m.fat, steps: st, workoutDays: wk,
                                waterMl: s.current.waterDailyMl, confidence: overall, metricConfidence: a.confidence, headline: head,
@@ -670,7 +728,7 @@ enum SuggestionRules {
     }
 
     /// Whatever proposed the numbers (rules or the assistant), they are held to what the evidence supports and to
-    /// the hard rails: never below the calorie floor, never raised past the current goal in steps or lifting.
+    /// the hard rails: never below the calorie floor, never raised past the supported steps or the current goal in lifting.
     static func clamp(_ p: PlanSuggestion, around s: WeekSummary) -> PlanSuggestion {
         let a = assess(s)
         var q = compose(s, a, calories: p.caloriesPerDay, steps: p.steps, workouts: p.workoutDays, source: p.source, note: p.note)

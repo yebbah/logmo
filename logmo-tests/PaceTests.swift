@@ -119,3 +119,64 @@ extension WeekSuggestionTests {
         XCTAssertTrue(AIAdvisor.facts(s2, SuggestionRules.assess(s2)).contains("safety limits: on"))
     }
 }
+
+// MARK: - Steps can be raised
+
+extension WeekSuggestionTests {
+    private func stepsCase(_ kind: CampaignKind = .cut, off: Bool = false, calories: Int = 1400, goalCalories: Int = 1400, steps: Int = 10_000, goalSteps: Int = 10_000,
+                           ratings: [String: Int]? = nil, sick: Set<Int> = [], weightPerDay: Double = 0, pace: SuggestionPace = .conservative) -> WeekSummary {
+        var g = goals; g.caloriesWeekly = goalCalories * 7; g.stepsDaily = goalSteps
+        let c = CampaignInfo(number: 1, kind: kind, targetWeightKg: kind == .cut ? 76 : nil, start: day(2), plannedWeeks: 12)
+        return SuggestionRules.summary(campaign: c, snaps: data(weightPerDay: weightPerDay, calories: calories, steps: steps, ratings: ratings, sick: sick), current: g,
+                                       window: .thisWeekSoFar, includeCycle: true, includeSick: true, today: day(22), pace: pace, limitsOff: off, calendar: cal)
+    }
+
+    func testACutBehindItsPaceWithALowCalorieTargetRaisesStepsAndSaysWhy() {
+        let s = stepsCase()
+        let p = SuggestionRules.baseline(s)
+        XCTAssertEqual(p.steps, 10_500)
+        XCTAssertEqual(p.caloriesPerDay, 1400)                                    // calories stay: they are already low
+        let why = p.why.map(\.text).joined(separator: " ")
+        XCTAssertTrue(why.contains("Steps go up from 10,000 to 10,500"), why)
+        XCTAssertTrue(why.contains("slower than a cut aims for") && why.contains("already low"), why)
+        XCTAssertTrue(p.evidence.contains { $0.contains("steps goal goes up") })
+        let facts = AIAdvisor.facts(s, SuggestionRules.assess(s))
+        XCTAssertTrue(facts.contains("steps goal can be raised from 10000 to 10500"))
+    }
+
+    func testTheFasterPaceRaisesStepsByMoreAndTheModelMayKeepTheCurrentGoal() {
+        let a = SuggestionRules.assess(stepsCase(pace: .aggressive))
+        XCTAssertEqual(a.stepsRaiseConservative?.target, 10_500)
+        XCTAssertEqual(a.stepsRaiseAggressive?.target, 11_000)
+        XCTAssertEqual(a.allowedSteps, 10_000...11_000)                           // keep, or up to the supported raise
+        let kept = SuggestionRules.compose(stepsCase(pace: .aggressive), a, calories: a.baseCalories, steps: 10_000, workouts: a.baseWorkouts)
+        XCTAssertEqual(kept.steps, 10_000)                                        // the assistant may keep it when a remark argues against more walking
+        let tooMuch = SuggestionRules.compose(stepsCase(pace: .aggressive), a, calories: a.baseCalories, steps: 20_000, workouts: a.baseWorkouts)
+        XCTAssertEqual(tooMuch.steps, 11_000)                                     // and can never go past it
+    }
+
+    func testStepsAreHeldBackWhenRecoveryIsStrainedUnlessTheLimitsAreOff() {
+        let strained = ["sleep": 2, "fatigue": 5, "soreness": 4, "performance": 2, "hunger": 3, "stress": 4, "appetite": 3]
+        let on = SuggestionRules.baseline(stepsCase(ratings: strained))
+        XCTAssertEqual(on.steps, 10_000)
+        XCTAssertTrue(on.limits.contains { $0.text.contains("steps goal isn't raised because recovery looks strained") })
+        let off = SuggestionRules.baseline(stepsCase(off: true, ratings: strained))
+        XCTAssertGreaterThan(off.steps, 10_000)
+        XCTAssertTrue(off.limits.contains { $0.overridden && $0.text.contains("Steps would normally not be raised") })
+    }
+
+    func testStepsAreNotRaisedWhenTheGoalIsntBeingMetOrTheCampaignIsntACut() {
+        XCTAssertLessThanOrEqual(SuggestionRules.baseline(stepsCase(steps: 7_000)).steps, 10_000)       // not meeting it: no raise
+        XCTAssertNil(SuggestionRules.assess(stepsCase(steps: 7_000)).stepsRaiseConservative)
+        XCTAssertNil(SuggestionRules.assess(stepsCase(.bulk)).stepsRaiseConservative)
+        XCTAssertNil(SuggestionRules.assess(stepsCase(.maintenance, weightPerDay: 0.07)).stepsRaiseConservative)
+        XCTAssertNil(SuggestionRules.assess(stepsCase(weightPerDay: -0.07)).stepsRaiseConservative)      // on pace: nothing to push
+    }
+
+    func testTheStepsCeilingHolds() {
+        let a = SuggestionRules.assess(stepsCase(steps: 14_900, goalSteps: 14_800))
+        XCTAssertEqual(a.stepsRaiseConservative?.target, 15_000)
+        XCTAssertTrue(a.limits.contains { $0.text.contains("held to 15,000") })
+        XCTAssertEqual(SuggestionRules.assess(stepsCase(off: true, steps: 14_900, goalSteps: 14_800)).stepsRaiseConservative?.target, 16_000)
+    }
+}

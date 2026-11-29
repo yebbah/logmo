@@ -1,6 +1,6 @@
 # logmo: Release notes
 
-**Current version: 1.0.0 (build 12)**, built to PRD v21.9, 29 November 2026. Build 1 was the first version, installed on the owner's iPhone. See the change log (docs/changelog.md) for what changed in each build. Everything below is in it. The version number has not been bumped since the first build, so these notes describe the whole app as it stands; the PRD tags (`prd-v1` to `prd-v14.0`) record how it grew.
+**Current version: 1.0.0 (build 13)**, built to PRD v21.10, 29 November 2026. Build 1 was the first version, installed on the owner's iPhone. See the change log (docs/changelog.md) for what changed in each build. Everything below is in it. The version number has not been bumped since the first build, so these notes describe the whole app as it stands; the PRD tags (`prd-v1` to `prd-v14.0`) record how it grew.
 
 ---
 
@@ -74,7 +74,7 @@ logmo is a personal iPhone app to log weight, food, water, steps and a daily che
 - **Suggest next week**, on demand any day, from the Goals card, the Weekly plan or the plan prompts.
 - Shows exactly what the assistant will see (numbers only), lets you assess this week so far or last week, and switch cycle and sick data off for the suggestion.
 - logmo **calculates the facts and the decision**: weight trend over up to 21 days, adherence, logging coverage, recovery signals, per-metric **confidence**. Apple Intelligence (iOS 26+, on the phone) can only choose within the supported range and add a short note that passes a check for invented numbers and safety claims. Otherwise a calculated, rule-based suggestion is used.
-- **Safety:** small calorie steps, a calorie floor and low-target protection, no harder cut when sick, strained or hungry, steps and lifting never raised automatically.
+- **Safety:** small calorie steps, a calorie floor and low-target protection, no harder cut when sick, strained or hungry, lifting days never raised automatically (steps can be raised on a cut that is behind, with the reasons given).
 - You approve before anything is saved: **Use**, **Edit first**, or **Not now**.
 
 ### Reminders
