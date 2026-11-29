@@ -38,6 +38,7 @@ struct BackupFile: Codable, Equatable {
     }
     struct WeekNoteRecord: Codable, Equatable {
         var id: UUID; var campaignID: UUID?; var weekStart: Date; var text: String; var updatedAt: Date
+        var priority: String?                // what matters most next week (absent in older backups)
     }
     struct CampaignRecord: Codable, Equatable {
         var id: UUID; var number: Int; var kindRaw: String; var isDefault: Bool
@@ -69,7 +70,7 @@ enum Backup {
                   confirmed: $0.confirmed, waterDailyMl: $0.waterDailyMl, carbsDaily: $0.carbsDaily, fatDaily: $0.fatDaily)
         }
         f.weekNotes = try context.fetch(FetchDescriptor<WeekNote>(sortBy: [SortDescriptor(\.weekStart)])).map {
-            .init(id: $0.id, campaignID: $0.campaignID, weekStart: $0.weekStart, text: $0.text, updatedAt: $0.updatedAt)
+            .init(id: $0.id, campaignID: $0.campaignID, weekStart: $0.weekStart, text: $0.text, updatedAt: $0.updatedAt, priority: $0.priority)
         }
         f.campaigns = try context.fetch(FetchDescriptor<Campaign>(sortBy: [SortDescriptor(\.number)])).map {
             .init(id: $0.id, number: $0.number, kindRaw: $0.kindRaw, isDefault: $0.isDefault, targetWeightKg: $0.targetWeightKg,
@@ -120,7 +121,7 @@ enum Backup {
             context.insert(g)
         }
         for r in f.weekNotes ?? [] {
-            let n = WeekNote(weekStart: r.weekStart, campaignID: r.campaignID, text: r.text); n.id = r.id; n.updatedAt = r.updatedAt
+            let n = WeekNote(weekStart: r.weekStart, campaignID: r.campaignID, text: r.text, priority: r.priority ?? ""); n.id = r.id; n.updatedAt = r.updatedAt
             context.insert(n)
         }
         for r in f.campaigns {

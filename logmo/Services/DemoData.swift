@@ -85,6 +85,11 @@ enum DemoData {
             if w == 0 && CommandLine.arguments.contains("-demo-carried") { g.confirmed = false }   // this week only carried over
             context.insert(g)
         }
+        // Debug aid: `-demo-notes` adds the person's notes on this week, with a priority, so the flow into the suggestion can be seen.
+        if CommandLine.arguments.contains("-demo-notes"), let c = infos.first(where: { $0.id == GoalRules.assignedCampaign(for: thisWeek, in: infos)?.id }) {
+            context.insert(WeekNote(weekStart: thisWeek, campaignID: c.id, text: "Travelled for work on Wednesday and Thursday, so I ate out and missed two workouts.",
+                                    priority: "Get back to four lifting days and keep protein up."))
+        }
         try? context.save()
     }
 }

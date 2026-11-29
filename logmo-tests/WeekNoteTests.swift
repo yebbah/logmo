@@ -80,4 +80,45 @@ final class WeekNoteStoreTests: XCTestCase {
         XCTAssertTrue(AIAdvisor.facts(s, SuggestionRules.assess(s)).contains("Ate out three times"))
         XCTAssertTrue(SuggestionRules.why(s, SuggestionRules.assess(s), calories: 2000, steps: 8000, workouts: 3).contains { $0.text.contains("Ate out three times") })
     }
+
+    func testPriorityIsStoredBesideTheNoteAndRowGoesWhenBothAreEmpty() throws {
+        let c = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, WeekNote.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let ctx = c.mainContext, id = UUID(), week = Metrics.weekStart(of: Date())
+        WeekNoteStore.save(ctx, campaignID: id, week: week, text: "Busy week")
+        WeekNoteStore.save(ctx, campaignID: id, week: week, priority: "Four lifting days")
+        var all = try ctx.fetch(FetchDescriptor<WeekNote>())
+        XCTAssertEqual(all.count, 1); XCTAssertEqual(all[0].text, "Busy week"); XCTAssertEqual(all[0].priority, "Four lifting days")
+        WeekNoteStore.save(ctx, campaignID: id, week: week, text: "")
+        all = try ctx.fetch(FetchDescriptor<WeekNote>())
+        XCTAssertEqual(all.count, 1); XCTAssertEqual(all[0].priority, "Four lifting days")       // the priority alone keeps the row
+        WeekNoteStore.save(ctx, campaignID: id, week: week, priority: "  ")
+        XCTAssertTrue(try ctx.fetch(FetchDescriptor<WeekNote>()).isEmpty)
+    }
+
+    func testAMondayReviewOfThisWeekStillReachesAPlanAssessedOnLastWeek() {
+        let id = UUID(), cal = Calendar.current
+        let thisWeek = Metrics.weekStart(of: Date()), lastWeek = cal.date(byAdding: .day, value: -7, to: thisWeek)!
+        let notes = [WeekNoteInfo(campaignID: id, weekStart: lastWeek, text: "Sunday's note", priority: "old priority"),
+                     WeekNoteInfo(campaignID: id, weekStart: thisWeek, text: "", priority: "new priority")]
+        let r = WeekNoteRules.forPlanning(notes, campaignID: id, window: lastWeek, current: thisWeek)
+        XCTAssertEqual(r.note, "Sunday's note")              // this week's is empty, so the assessed week's stands
+        XCTAssertEqual(r.priority, "new priority")           // the later one wins
+        let same = WeekNoteRules.forPlanning(notes, campaignID: id, window: thisWeek, current: thisWeek)
+        XCTAssertEqual(same.priority, "new priority"); XCTAssertNil(same.note)
+    }
+
+    func testPriorityReachesTheFactsTheWhyAndTheInstructions() {
+        let cal = Calendar.current, today = cal.startOfDay(for: Date()), thisWeek = Metrics.weekStart(of: today)
+        let c = CampaignInfo(number: 2, kind: .cut, targetWeightKg: 70, start: cal.date(byAdding: .day, value: -30, to: thisWeek)!, plannedWeeks: 8, startWeightKg: 80)
+        let n = WeekNoteInfo(campaignID: c.id, weekStart: thisWeek, text: "Ate out three times", priority: "Get back to four lifting days")
+        let s = SuggestionRules.summary(campaign: c, snaps: [], current: GoalSet(), window: .thisWeekSoFar, includeCycle: false, includeSick: false, today: today, weekNotes: [n])
+        let a = SuggestionRules.assess(s)
+        XCTAssertEqual(s.priority, "Get back to four lifting days")
+        XCTAssertTrue(AIAdvisor.facts(s, a).contains("priority for next week (their own words): \"Get back to four lifting days\""))
+        XCTAssertTrue(AIAdvisor.prompt(for: s, assessment: a).contains("Ate out three times"))
+        XCTAssertTrue(SuggestionRules.why(s, a, calories: 2000, steps: 8000, workouts: 3).contains { $0.text.contains("Your priority for next week") })
+        XCTAssertTrue(AIAdvisor.instructions.contains("priority for next week"))
+        let p = SuggestionRules.compose(s, a, calories: 2000, steps: 8000, workouts: 3)
+        XCTAssertTrue(p.why.contains { $0.text.contains("Ate out three times") })
+    }
 }

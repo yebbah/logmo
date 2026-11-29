@@ -29,6 +29,7 @@ struct WeeklyReviewSheet: View {
     @State private var polished: [Which: String] = [:]
     @State private var polishing = false
     @State private var noteText = ""
+    @State private var priorityText = ""
     @State private var noteWeek: Date?
 
     private var cal: Calendar { .current }
@@ -37,6 +38,7 @@ struct WeeklyReviewSheet: View {
     private var lastWeek: Date { cal.date(byAdding: .day, value: -7, to: thisWeek)! }
     private var hasLastWeek: Bool { cal.date(byAdding: .day, value: 6, to: lastWeek)! >= campaign.start }
     private var weekStart: Date { fixedWeek.map { Metrics.weekStart(of: $0) } ?? (which == .thisWeek ? thisWeek : lastWeek) }
+    private var savedPriority: String? { WeekNoteRules.priority(weekNotes.map(\.info), campaignID: campaign.id, week: weekStart) }
     private var savedNote: String? { WeekNoteRules.note(weekNotes.map(\.info), campaignID: campaign.id, week: weekStart) }
     private var unit: WeightUnit { WeightUnit(rawValue: unitRaw) ?? .kg }
     private var canPlan: Bool { fixedWeek == nil && onPlan != nil && PlanRules.bounds(campaign, today: today).editable != nil }
@@ -84,7 +86,8 @@ struct WeeklyReviewSheet: View {
             .task(id: which) { await polish(review) }
             .onAppear { loadNote() }
             .onChange(of: which) { _, _ in loadNote() }
-            .onChange(of: noteText) { _, v in saveNote(v) }
+            .onChange(of: noteText) { _, v in saveNote(v, priority: false) }
+            .onChange(of: priorityText) { _, v in saveNote(v, priority: true) }
         }
         .presentationDetents([.large])
     }
@@ -172,16 +175,21 @@ struct WeeklyReviewSheet: View {
     }
 
 
-    /// The person's own words on how the week went. Saved as they type; the next suggestion and the campaign's summary read it.
+    /// The person's own words: how the week went, and what matters most next week. Saved as they type; the next suggestion
+    /// (which gives both to Apple Intelligence on the phone) and the campaign's summary read them.
     private var noteCard: some View {
-        Card(title: "Your notes on the week") {
-            TextField("How did the week go? Anything that explains it, or that next week should account for.", text: $noteText, axis: .vertical)
-                .lineLimit(3...8)
+        Card(title: "Your notes") {
+            Text("How did the week go?").font(.subheadline.weight(.semibold))
+            TextField("Anything that explains it", text: $noteText, axis: .vertical).lineLimit(2...6)
+            Divider()
+            Text("What matters most next week?").font(.subheadline.weight(.semibold))
+            TextField("Your priority, in your own words", text: $priorityText, axis: .vertical).lineLimit(2...6)
             HStack {
-                Text("Used as context for next week's suggestion and in this campaign's summary. It never changes a goal.")
+                Text("Both are used as context when you plan next week, and the first in this campaign's summary. They never change a goal.")
                     .font(.caption).foregroundStyle(theme.muted)
                 Spacer(minLength: 8)
-                if noteText.count > WeekNoteRules.maxLength - 80 { Text("\(noteText.count) of \(WeekNoteRules.maxLength)").font(.caption2).foregroundStyle(theme.muted) }
+                let longest = max(noteText.count, priorityText.count)
+                if longest > WeekNoteRules.maxLength - 80 { Text("\(longest) of \(WeekNoteRules.maxLength)").font(.caption2).foregroundStyle(theme.muted) }
             }
         }
     }
@@ -189,12 +197,17 @@ struct WeeklyReviewSheet: View {
     private func loadNote() {
         noteWeek = weekStart
         noteText = savedNote ?? ""
+        priorityText = savedPriority ?? ""
     }
 
-    private func saveNote(_ v: String) {
-        guard noteWeek == weekStart else { return }                 // the week just changed: this is the new week's note being loaded
-        if v.count > WeekNoteRules.maxLength { noteText = String(v.prefix(WeekNoteRules.maxLength)); return }
-        WeekNoteStore.save(context, campaignID: campaign.id, week: weekStart, text: v)
+    private func saveNote(_ v: String, priority: Bool) {
+        guard noteWeek == weekStart else { return }                 // the week just changed: this is the new week's text being loaded
+        if v.count > WeekNoteRules.maxLength {
+            if priority { priorityText = String(v.prefix(WeekNoteRules.maxLength)) } else { noteText = String(v.prefix(WeekNoteRules.maxLength)) }
+            return
+        }
+        if priority { WeekNoteStore.save(context, campaignID: campaign.id, week: weekStart, priority: v) }
+        else { WeekNoteStore.save(context, campaignID: campaign.id, week: weekStart, text: v) }
     }
 
     private var nextCard: some View {
@@ -205,7 +218,7 @@ struct WeeklyReviewSheet: View {
                     .buttonStyle(.borderedProminent)
             }
             Button("Done") { dismiss() }.frame(maxWidth: .infinity)
-            Text("The review is worked out from your logs each time, and your note is the only thing kept. It doesn't change your goals.").font(.caption).foregroundStyle(theme.muted)
+            Text("The review is worked out from your logs each time, and your note is the only things kept are your two notes. It doesn't change your goals.").font(.caption).foregroundStyle(theme.muted)
         }
     }
 

@@ -93,6 +93,7 @@ struct WeekSummary: Equatable {
     var useLb: Bool = false                    // how to word weights in the text (used locally only)
     var targetKg: Double? = nil                // the campaign's target weight (facts and wording)
     var targetProjection: TargetProjection? = nil   // where the trend is heading against it
+    var priority: String? = nil                // what the person said matters most for next week, from the weekly review
     var weekNote: String? = nil                // the person's note on how the assessed week went, from the weekly review
     var remarks: [DayRemark] = []              // the person's notes on days in the assessed window, oldest first
 }
@@ -249,6 +250,7 @@ enum SuggestionRules {
             if !ch.isEmpty { measureFacts = MeasureFacts(readings: mine.count, spanDays: cal.dateComponents([.day], from: mine.first!.day, to: mine.last!.day).day ?? 0, changes: ch) }
         }
         let gap: Double? = c.targetWeightKg.flatMap { t in trendKg.map { $0 - t } }
+        let planning = WeekNoteRules.forPlanning(weekNotes, campaignID: c.id, window: start, current: thisWeek, calendar: cal)
         let projection = TargetProjection.make(kind: c.kind, gapKg: gap, ratePerWeek: perWeek, weeksLeft: TargetProjection.weeksLeft(c, after: end, calendar: cal))
         return WeekSummary(kind: c.kind, weekNumber: CampaignRules.weekNumber(c, today: today, calendar: cal), totalWeeks: c.plannedWeeks,
                            daysCovered: days.count, daysLogged: inWindow.filter { !$0.logged.isEmpty }.count,
@@ -267,7 +269,7 @@ enum SuggestionRules {
                            periodDays: includeCycle ? inWindow.filter(\.onPeriod).count : nil,
                            sickDays: includeSick ? inWindow.filter(\.isSick).count : nil, current: goals,
                            pace: pace, measures: measureFacts, targetGapKg: gap, useLb: useLb, targetKg: c.targetWeightKg, targetProjection: projection,
-                           weekNote: WeekNoteRules.note(weekNotes, campaignID: c.id, week: start, calendar: cal),
+                           priority: planning.priority, weekNote: planning.note,
                            remarks: RemarkRules.remarks(inWindow, from: start, to: end, calendar: cal))
     }
 

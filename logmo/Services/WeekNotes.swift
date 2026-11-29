@@ -6,6 +6,7 @@ struct WeekNoteInfo: Equatable {
     var campaignID: UUID?
     var weekStart: Date
     var text: String
+    var priority: String = ""
 }
 
 enum WeekNoteRules {
@@ -16,29 +17,50 @@ enum WeekNoteRules {
         return t.isEmpty ? nil : String(t.prefix(maxLength))
     }
 
+    private static func find(_ notes: [WeekNoteInfo], _ campaignID: UUID, _ week: Date, _ cal: Calendar) -> WeekNoteInfo? {
+        notes.first { $0.campaignID == campaignID && cal.isDate($0.weekStart, inSameDayAs: week) }
+    }
+
     static func note(_ notes: [WeekNoteInfo], campaignID: UUID, week: Date, calendar cal: Calendar = .current) -> String? {
-        notes.first { $0.campaignID == campaignID && cal.isDate($0.weekStart, inSameDayAs: week) }.flatMap { clean($0.text) }
+        find(notes, campaignID, week, cal).flatMap { clean($0.text) }
+    }
+
+    static func priority(_ notes: [WeekNoteInfo], campaignID: UUID, week: Date, calendar cal: Calendar = .current) -> String? {
+        find(notes, campaignID, week, cal).flatMap { clean($0.priority) }
+    }
+
+    /// What the person told the app for planning from `window`'s week: the note on how that week went, and the priority for the
+    /// week after it. When the review was written in a later week (for example on the Monday after), that week's words count too
+    /// and win, being the more recent: this is why a note written on "this week" still reaches a plan assessed on last week.
+    static func forPlanning(_ notes: [WeekNoteInfo], campaignID: UUID, window: Date, current: Date, calendar cal: Calendar = .current) -> (note: String?, priority: String?) {
+        let w = cal.startOfDay(for: window), c = cal.startOfDay(for: current)
+        let note = note(notes, campaignID: campaignID, week: w, calendar: cal) ?? (c != w ? note(notes, campaignID: campaignID, week: c, calendar: cal) : nil)
+        let priority = (c != w ? priority(notes, campaignID: campaignID, week: c, calendar: cal) : nil) ?? priority(notes, campaignID: campaignID, week: w, calendar: cal)
+        return (note, priority)
     }
 }
 
 extension WeekNote {
-    var info: WeekNoteInfo { WeekNoteInfo(campaignID: campaignID, weekStart: weekStart, text: text) }
+    var info: WeekNoteInfo { WeekNoteInfo(campaignID: campaignID, weekStart: weekStart, text: text, priority: priority) }
 }
 
 @MainActor
 enum WeekNoteStore {
-    /// Save (or clear, when empty) the note for a campaign's week.
-    static func save(_ context: ModelContext, campaignID: UUID, week: Date, text: String, calendar cal: Calendar = .current) {
+    /// Save the notes for a campaign's week; the row goes away when both are empty. `nil` leaves that field as it is.
+    static func save(_ context: ModelContext, campaignID: UUID, week: Date, text: String? = nil, priority: String? = nil, calendar cal: Calendar = .current) {
         let ws = cal.startOfDay(for: week)
         let existing = ((try? context.fetch(FetchDescriptor<WeekNote>())) ?? []).filter { $0.campaignID == campaignID && cal.isDate($0.weekStart, inSameDayAs: ws) }
-        let cleaned = WeekNoteRules.clean(text)
-        guard let cleaned else { for n in existing { context.delete(n) }; try? context.save(); return }
-        if let n = existing.first {
-            guard n.text != cleaned else { return }
-            n.text = cleaned; n.updatedAt = Date()
-            for extra in existing.dropFirst() { context.delete(extra) }
+        let row = existing.first
+        let newText = text.map { WeekNoteRules.clean($0) ?? "" } ?? row?.text ?? ""
+        let newPriority = priority.map { WeekNoteRules.clean($0) ?? "" } ?? row?.priority ?? ""
+        for extra in existing.dropFirst() { context.delete(extra) }
+        if newText.isEmpty && newPriority.isEmpty {
+            if let row { context.delete(row) }
+        } else if let row {
+            guard row.text != newText || row.priority != newPriority else { return }
+            row.text = newText; row.priority = newPriority; row.updatedAt = Date()
         } else {
-            context.insert(WeekNote(weekStart: ws, campaignID: campaignID, text: cleaned))
+            context.insert(WeekNote(weekStart: ws, campaignID: campaignID, text: newText, priority: newPriority))
         }
         try? context.save()
     }

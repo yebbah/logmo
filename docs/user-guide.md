@@ -127,7 +127,7 @@ On the last day of the week (Sunday) a card on the Dashboard says **Week 4 ends 
 - **At the top:** how the week went in one word (on track, mostly on track, needs attention) and a short summary. With Apple Intelligence on, the wording is polished on your iPhone using only the numbers.
 - **How the week went:** weight trend (and how far from your target), calories, protein days, steps, water, training (lifting days, how training felt, and strength minutes from Apple Health), how you felt, and measurements if you took them. Each row shows last week beside it, with a green, amber or blue mark.
 - **Biofeedback:** your seven ratings with their change on last week; green moved the better way.
-- **Your notes on the week:** a box at the bottom of the review for how the week went (500 characters). It is saved as you type, you can come back and edit it, and it's used as context when you plan the next week and in the campaign's summary. It never changes a goal.
+- **Your notes:** two boxes at the bottom of the review, each up to 500 characters: **How did the week go?** and **What matters most next week?** They are saved as you type, you can come back and edit them, and they are used as context when you plan the next week (the first also in the campaign's summary). The suggestion lists them under "What the assistant sees" and again under **What you told logmo**, and says whether Apple Intelligence received them. They guide the wording and which way to lean; they never move a goal past the safe limits.
 - **Plan next week** opens the weekly suggestion. The review is worked out from your logs each time and never changes your goals. Training from other apps (for example Hevy) isn't included yet.
 
 ## 8. Reminders

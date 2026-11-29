@@ -1,6 +1,17 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (10)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (11)". The PRD version each build was made to is given next to it.
+
+## Build 11 (version 1.0.0), PRD v21.8, 30 November 2026
+
+**New**
+- **"What matters most next week?"** The weekly review has a second box for your priority. The suggestion for next week reads it with your note on the week: both are in the Why, in what the assistant sees, and given to Apple Intelligence on your iPhone, which is asked to say in its note how its choice takes them into account, or why it can't. They guide the wording and which way to lean; they never move a goal past the safe limits.
+
+**Fixed**
+- **Your notes weren't visible in the suggestion.** The "What the assistant sees" list left them out (and its footer said "no notes"), and nothing on the result said whether they were used. The list now shows the priority, the note on the week and your day remarks, and the result has a **What you told logmo** section saying whether Apple Intelligence received them. A review written on "this week" on the Monday after now also reaches a plan assessed on last week, and its priority wins.
+
+**Documentation**
+- PRD v21.8 (FR-30 updated, decisions D165 and D166).
 
 ## Build 10 (version 1.0.0), PRD v21.7, 30 November 2026
 

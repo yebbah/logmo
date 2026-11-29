@@ -115,6 +115,9 @@ struct SuggestSheet: View {
                 if let m = s.measures {
                     row("Body measurements", MeasureSite.allCases.compactMap { x in m.changes[x].map { "\(x.short) \(String(format: "%+.1f", $0))" } }.joined(separator: " · "), goal: "cm over \(m.spanDays) days")
                 }
+                if let p = s.priority { row("Your priority for next week", "“\(p)”") }
+                if let n = s.weekNote { row("Your note on the week", "“\(n)”") }
+                if !s.remarks.isEmpty { row("Your remarks on days", "\(s.remarks.count) \(s.remarks.count == 1 ? "day" : "days"): " + s.remarks.suffix(3).map { "“\(String($0.text.prefix(60)))”" }.joined(separator: " ")) }
                 row("Days with daily goals met", "\(s.dailyGoalDaysMet) of \(s.daysCovered)")
                 row("Logged on", "calories \(s.calorieDays) · steps \(s.stepsDays) · check-in \(s.ratingDays) of \(s.daysCovered) days")
                 row("Check-in averages", ratingsText(s))
@@ -128,7 +131,7 @@ struct SuggestSheet: View {
                     Toggle(isOn: $includeSick) { VStack(alignment: .leading) { Text("Include sickness"); Text("\(s.sickDays ?? 0) sick days").font(.caption).foregroundStyle(theme.muted) } }
                 }
             } header: { Text("What the assistant sees") } footer: {
-                Text("Numbers only: no name, email, campaign label, dates or notes. Apple Intelligence runs on your iPhone, so none of this leaves it.")
+                Text("Numbers, plus your own notes and remarks, listed above. No name, email, campaign label or dates. Apple Intelligence runs on your iPhone, so none of this leaves it.")
             }
             .listRowBackground(theme.card)
 
@@ -249,6 +252,17 @@ struct SuggestSheet: View {
                                    : "A rule-based suggestion calculated by logmo on your iPhone."))
             }
             .listRowBackground(theme.card)
+
+            if summary.priority != nil || summary.weekNote != nil {
+                Section {
+                    if let pr = summary.priority { VStack(alignment: .leading, spacing: 2) { Text("Your priority for next week").font(.caption.weight(.semibold)).foregroundStyle(theme.muted); Text("“\(pr)”").font(.subheadline) } }
+                    if let n = summary.weekNote { VStack(alignment: .leading, spacing: 2) { Text("Your note on the week").font(.caption.weight(.semibold)).foregroundStyle(theme.muted); Text("“\(n)”").font(.subheadline) } }
+                } header: { Text("What you told logmo") } footer: {
+                    Text(p.source == .appleIntelligence ? "Both were given to Apple Intelligence on your iPhone, and it was asked to say how its choice takes them into account. They can't move a goal past the safe limits."
+                                                         : "Apple Intelligence wasn't used for this suggestion, so they appear in the reasons below but didn't shape the wording. They can't move a goal past the safe limits.")
+                }
+                .listRowBackground(theme.card)
+            }
 
             Section {
                 ForEach(Array(p.why.enumerated()), id: \.offset) { _, w in
