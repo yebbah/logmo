@@ -17,6 +17,7 @@ struct CampaignsView: View {
     @Query(sort: \Campaign.number, order: .reverse) private var campaigns: [Campaign]
     @Query(sort: \DayLog.day) private var logs: [DayLog]
     @Query private var weekGoals: [WeekGoal]
+    @Query private var weekNotes: [WeekNote]
 
     @State private var showNew = false
     @State private var editUpcoming: Campaign?
@@ -79,7 +80,8 @@ struct CampaignsView: View {
                             CampaignDetail(info: m.info, report: r, weeks: weekRows(m.info), trend: trend,
                                            measures: MeasureRules.entries(logs.compactMap { l in l.measures.isEmpty ? nil : MeasureEntry(day: l.day, values: l.measures.values) }, in: m.info))
                         } label: {
-                            lookBackCard(m.info, r)
+                            lookBackCard(m.info, r, headline: CampaignStoryRules.summary(campaign: m.info, report: r, weeks: weekRows(m.info), weekNotes: weekNotes.map(\.info),
+                                                                                          snaps: snaps, today: today, useLb: unit == .lb)?.headline)
                         }
                         .buttonStyle(.plain)
                     }
@@ -239,7 +241,7 @@ struct CampaignsView: View {
                      : (c.endedEarly ? "ended early" : (c.isDefault ? "closed" : "completed"))
     }
 
-    private func lookBackCard(_ c: CampaignInfo, _ r: CampaignReport) -> some View {
+    private func lookBackCard(_ c: CampaignInfo, _ r: CampaignReport, headline: String? = nil) -> some View {
         let planned = (c.plannedWeeks ?? 0) * 7
         let length = !r.started ? "starts in \(CampaignRules.daysUntilStart(c, today: today)) days"
             : (c.endedEarly && planned > 0 ? "\(r.days) of \(planned) planned days" : "\(r.days) days\(c.end == nil ? " so far" : "")")
@@ -271,6 +273,7 @@ struct CampaignsView: View {
                     metric(whole(r.averages.calories), "Average calories")
                 }
                 Text(extraLine(r)).font(.caption).foregroundStyle(theme.muted)
+                if let headline { Divider(); Text(headline).font(.footnote).lineLimit(3).fixedSize(horizontal: false, vertical: true) }
             }
         }
     }
@@ -302,6 +305,8 @@ struct CampaignDetail: View {
     @AppStorage(SettingsKey.unit) private var unitRaw = WeightUnit.kg.rawValue
     @AppStorage("campaignFilter") private var filterRaw = "current"
     @Query private var allCampaigns: [Campaign]
+    @Query(sort: \DayLog.day) private var detailLogs: [DayLog]
+    @Query private var weekNotes: [WeekNote]
     @State private var labelText = ""
     @State private var loadedLabel = false
 
@@ -322,11 +327,12 @@ struct CampaignDetail: View {
                 header(planned)
                 if report.started {
                     resultCard
+                    summaryCard
                     complianceCard
                     if info.measureEveryDays > 0 || !measures.isEmpty {
                         MeasurementsChartCard(entries: measures, kind: info.kind).id("measurements")
                     }
-                    WeeklyPlanCard(rows: weeks, report: report).id("plan")
+                    WeeklyPlanCard(rows: weeks, report: report, campaign: info, weekNotes: weekNotes.map(\.info)).id("plan")
                     averagesCard
                 }
                 actionsCard
@@ -374,6 +380,34 @@ struct CampaignDetail: View {
             }
         }
         .padding(.horizontal, 2)
+    }
+
+
+    // MARK: summary
+
+    /// The campaign in a few sentences, from its weekly performance and the notes written along the way.
+    private var summaryCard: some View {
+        let s = CampaignStoryRules.summary(campaign: info, report: report, weeks: weeks, weekNotes: weekNotes.map(\.info),
+                                             snaps: detailLogs.map(\.snapshot), today: today, useLb: unit == .lb)
+        return Group {
+            if let s {
+                Card(title: "Summary") {
+                    Text(s.headline).font(.subheadline.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                    ForEach(s.points, id: \.self) { Text($0).font(.footnote).fixedSize(horizontal: false, vertical: true) }
+                    if !s.notable.isEmpty {
+                        Divider()
+                        Text("In your words").font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
+                        ForEach(s.notable) { n in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(n.label).font(.caption2.weight(.semibold)).foregroundStyle(n.isWeekNote ? theme.accent : theme.muted)
+                                Text("“\(n.text)”").font(.footnote).italic().fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                    Text("Worked out from the weekly figures and your notes. Open a week below for its review.").font(.caption).foregroundStyle(theme.muted)
+                }
+            }
+        }
     }
 
     // MARK: result

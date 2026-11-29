@@ -48,7 +48,7 @@ final class PromptsTests: XCTestCase {
     }
 
     @MainActor func testFinishAndExtend() throws {
-        let container = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self,
+        let container = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, WeekNote.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = container.mainContext
         let today = Calendar.current.startOfDay(for: Date())

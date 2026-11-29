@@ -44,7 +44,7 @@ final class TargetRuleTests: XCTestCase {
     }
 
     func testStoreRefusesATargetOnTheWrongSideAndSetsOneLater() throws {
-        let c = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let c = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, WeekNote.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let ctx = c.mainContext
         let today = Calendar.current.startOfDay(for: Date())
         XCTAssertEqual(err(CampaignStore.start(ctx, kind: .cut, targetKg: 85, start: today, weeks: 8, startWeightKg: 80, today: today)), .invalidTarget)

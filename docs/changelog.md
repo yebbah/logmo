@@ -1,6 +1,16 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (9)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (10)". The PRD version each build was made to is given next to it.
+
+## Build 10 (version 1.0.0), PRD v21.7, 30 November 2026
+
+**New**
+- **A note on the week.** The weekly review has a "Your notes on the week" box (500 characters), saved as you type and editable later. The next week's suggestion reads it as context (it appears in the Why and goes to Apple Intelligence on your iPhone), and the campaign summary quotes it. It never changes a goal. It is in the backup.
+- **Weekly reviews in the campaign history.** In a campaign's detailed view, each week that has begun has a **Weekly review** link (**Review so far** for the current week) and shows your note under it.
+- **Campaign summary.** A Summary card in the campaign's detailed view: the result against the target weight, weekly goals met, daily compliance, the strongest and hardest weeks, the biggest weekly move, and **In your words** (your week notes and day remarks). The campaign's card in Look back shows the first sentence.
+
+**Documentation**
+- PRD v21.7 (FR-30, decisions D162 to D164).
 
 ## Build 9 (version 1.0.0), PRD v21.6, 29 November 2026
 

@@ -5,7 +5,7 @@ import SwiftData
 @MainActor
 final class DataResetTests: XCTestCase {
     func testDeleteAllLeavesOnlyAFreshDefaultCampaign() throws {
-        let container = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self,
+        let container = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, WeekNote.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = container.mainContext
         CampaignStore.start(context, kind: .cut, targetKg: nil, start: Date(), weeks: 8, startWeightKg: 80)
@@ -28,7 +28,7 @@ final class DataResetTests: XCTestCase {
 @MainActor
 final class BackupTests: XCTestCase {
     func testBackupRoundTripRestoresEverything() throws {
-        let container = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self,
+        let container = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, WeekNote.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = container.mainContext
         CampaignStore.start(context, kind: .cut, targetKg: nil, start: Date(), weeks: 8, startWeightKg: 80)

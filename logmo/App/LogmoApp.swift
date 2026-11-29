@@ -11,14 +11,14 @@ struct LogmoApp: App {
         #if DEBUG
         if DemoData.enabled {
             let mem = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-            if let c = try? ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, configurations: mem) {
+            if let c = try? ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, WeekNote.self, configurations: mem) {
                 DemoData.seed(c.mainContext)
                 return c
             }
         }
         #endif
         let config = ModelConfiguration(cloudKitDatabase: .none)
-        do { return try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, configurations: config) }
+        do { return try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, WeekNote.self, configurations: config) }
         catch { fatalError("Could not open the local store: \(error)") }
     }()
 

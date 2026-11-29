@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 
 /// The weekly review: how this week (so far, or last week) went against the campaign and against the week before.
-/// Worked out from the logs each time; nothing is stored and no goal changes. "Plan next week" hands over to the suggestion.
+/// Worked out from the logs each time; the only thing stored is the person's own note on the week, which the next suggestion reads.
+/// No goal changes. "Plan next week" hands over to the suggestion. With `fixedWeek` it shows that one week (from a campaign's history).
 struct WeeklyReviewSheet: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
@@ -13,9 +14,13 @@ struct WeeklyReviewSheet: View {
     @AppStorage(SettingsKey.trackSick) private var trackSick = false
     @Query(sort: \DayLog.day) private var logs: [DayLog]
     @Query private var weekGoals: [WeekGoal]
+    @Environment(\.modelContext) private var context
     @Query(sort: \Campaign.number) private var campaigns: [Campaign]
+    @Query private var weekNotes: [WeekNote]
 
     let campaign: CampaignInfo
+    /// A past (or any) week to look at; the This week / Last week choice and Plan next week are then hidden.
+    var fixedWeek: Date? = nil
     /// "Plan next week": called before this sheet closes; the caller opens the suggestion once the sheet has finished dismissing.
     var onPlan: (() -> Void)? = nil
 
@@ -23,15 +28,18 @@ struct WeeklyReviewSheet: View {
     @State private var which: Which = .thisWeek
     @State private var polished: [Which: String] = [:]
     @State private var polishing = false
+    @State private var noteText = ""
+    @State private var noteWeek: Date?
 
     private var cal: Calendar { .current }
     private var today: Date { cal.startOfDay(for: Date()) }
     private var thisWeek: Date { Metrics.weekStart(of: today) }
     private var lastWeek: Date { cal.date(byAdding: .day, value: -7, to: thisWeek)! }
     private var hasLastWeek: Bool { cal.date(byAdding: .day, value: 6, to: lastWeek)! >= campaign.start }
-    private var weekStart: Date { which == .thisWeek ? thisWeek : lastWeek }
+    private var weekStart: Date { fixedWeek.map { Metrics.weekStart(of: $0) } ?? (which == .thisWeek ? thisWeek : lastWeek) }
+    private var savedNote: String? { WeekNoteRules.note(weekNotes.map(\.info), campaignID: campaign.id, week: weekStart) }
     private var unit: WeightUnit { WeightUnit(rawValue: unitRaw) ?? .kg }
-    private var canPlan: Bool { onPlan != nil && PlanRules.bounds(campaign, today: today).editable != nil }
+    private var canPlan: Bool { fixedWeek == nil && onPlan != nil && PlanRules.bounds(campaign, today: today).editable != nil }
 
     private var review: WeeklyReview {
         let infos = campaigns.map(\.info)
@@ -43,7 +51,7 @@ struct WeeklyReviewSheet: View {
                                   trend: Metrics.weightTrend(snaps, through: today, smoothingDays: smoothing, seeds: seeds),
                                   maintenance: Maintenance.estimate(snaps, through: end, smoothingDays: smoothing, seeds: seeds, profile: MaintenanceProfile.load()),
                                   week: weekStart, today: today, required: RequiredTrackers.parse(requiredRaw),
-                                  includeCycle: trackCycle, includeSick: trackSick, useLb: unit == .lb)
+                                  includeCycle: trackCycle, includeSick: trackSick, useLb: unit == .lb, weekNote: savedNote)
     }
 
     var body: some View {
@@ -52,7 +60,7 @@ struct WeeklyReviewSheet: View {
             ScrollView {
                 VStack(spacing: 16) {
                     header(r)
-                    if hasLastWeek {
+                    if fixedWeek == nil, hasLastWeek {
                         Picker("Week", selection: $which) {
                             Text("This week").tag(Which.thisWeek)
                             Text("Last week").tag(Which.lastWeek)
@@ -64,15 +72,19 @@ struct WeeklyReviewSheet: View {
                         if !r.ratings.isEmpty { ratingsCard(r) }
                         if !r.notes.isEmpty { notesCard(r) }
                     }
+                    noteCard
                     nextCard
                 }
                 .padding()
             }
             .background(theme.bg)
-            .navigationTitle(which == .thisWeek ? "Week \(r.weekNumber) review" : "Last week's review")
+            .navigationTitle(fixedWeek != nil || which == .thisWeek ? "Week \(r.weekNumber) review" : "Last week's review")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .task(id: which) { await polish(review) }
+            .onAppear { loadNote() }
+            .onChange(of: which) { _, _ in loadNote() }
+            .onChange(of: noteText) { _, v in saveNote(v) }
         }
         .presentationDetents([.large])
     }
@@ -159,6 +171,32 @@ struct WeeklyReviewSheet: View {
         }
     }
 
+
+    /// The person's own words on how the week went. Saved as they type; the next suggestion and the campaign's summary read it.
+    private var noteCard: some View {
+        Card(title: "Your notes on the week") {
+            TextField("How did the week go? Anything that explains it, or that next week should account for.", text: $noteText, axis: .vertical)
+                .lineLimit(3...8)
+            HStack {
+                Text("Used as context for next week's suggestion and in this campaign's summary. It never changes a goal.")
+                    .font(.caption).foregroundStyle(theme.muted)
+                Spacer(minLength: 8)
+                if noteText.count > WeekNoteRules.maxLength - 80 { Text("\(noteText.count) of \(WeekNoteRules.maxLength)").font(.caption2).foregroundStyle(theme.muted) }
+            }
+        }
+    }
+
+    private func loadNote() {
+        noteWeek = weekStart
+        noteText = savedNote ?? ""
+    }
+
+    private func saveNote(_ v: String) {
+        guard noteWeek == weekStart else { return }                 // the week just changed: this is the new week's note being loaded
+        if v.count > WeekNoteRules.maxLength { noteText = String(v.prefix(WeekNoteRules.maxLength)); return }
+        WeekNoteStore.save(context, campaignID: campaign.id, week: weekStart, text: v)
+    }
+
     private var nextCard: some View {
         Card(title: "Next") {
             if canPlan {
@@ -167,7 +205,7 @@ struct WeeklyReviewSheet: View {
                     .buttonStyle(.borderedProminent)
             }
             Button("Done") { dismiss() }.frame(maxWidth: .infinity)
-            Text("This review is worked out from your logs each time. It doesn't change your goals.").font(.caption).foregroundStyle(theme.muted)
+            Text("The review is worked out from your logs each time, and your note is the only thing kept. It doesn't change your goals.").font(.caption).foregroundStyle(theme.muted)
         }
     }
 

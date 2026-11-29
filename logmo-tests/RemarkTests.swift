@@ -47,7 +47,7 @@ final class RemarkTests: XCTestCase {
 @MainActor
 final class RemarkStorageTests: XCTestCase {
     func testRemarksSaveFromTheDraftAndSurviveBackupAndCSV() throws {
-        let c = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let c = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, WeekNote.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = c.mainContext
         let log = DayLog(day: Date()); context.insert(log)
         var d = DayDraft(log, unit: .kg); d.remarks = "  Birthday dinner "

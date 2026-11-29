@@ -32,6 +32,8 @@ struct SuggestSheet: View {
     @State private var chosenDefault = false
     @State private var aiTimedOut = false
 
+    @Query private var weekNotes: [WeekNote]
+
     private var cal: Calendar { .current }
     private var today: Date { cal.startOfDay(for: Date()) }
     private var nextWeek: Date { cal.date(byAdding: .day, value: 7, to: Metrics.weekStart(of: today))! }
@@ -47,7 +49,8 @@ struct SuggestSheet: View {
         SuggestionRules.summary(campaign: campaign, snaps: logs.map(\.snapshot), current: thisWeeksGoals, window: window,
                                 includeCycle: trackCycle && includeCycle, includeSick: trackSick && includeSick, today: today,
                                 smoothingDays: smoothing, seeds: CampaignRules.trendSeeds(campaigns.map(\.info)), profile: MaintenanceProfile.load(),
-                                pace: preferredPace, measurements: measureEntries, useLb: unitRaw == WeightUnit.lb.rawValue)
+                                pace: preferredPace, measurements: measureEntries, useLb: unitRaw == WeightUnit.lb.rawValue,
+                                weekNotes: weekNotes.map(\.info))
     }
 
     private var nextWeekLabel: String {

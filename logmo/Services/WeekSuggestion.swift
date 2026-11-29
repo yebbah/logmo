@@ -93,6 +93,7 @@ struct WeekSummary: Equatable {
     var useLb: Bool = false                    // how to word weights in the text (used locally only)
     var targetKg: Double? = nil                // the campaign's target weight (facts and wording)
     var targetProjection: TargetProjection? = nil   // where the trend is heading against it
+    var weekNote: String? = nil                // the person's note on how the assessed week went, from the weekly review
     var remarks: [DayRemark] = []              // the person's notes on days in the assessed window, oldest first
 }
 
@@ -183,7 +184,7 @@ enum SuggestionRules {
 
     static func summary(campaign c: CampaignInfo, snaps: [DaySnapshot], current: GoalSet?, window: AssessedWeek,
                         includeCycle: Bool, includeSick: Bool, today: Date, smoothingDays: Int = 16, seeds: [Date: Double] = [:], profile: MaintenanceProfile? = nil,
-                        pace: SuggestionPace = .conservative, measurements: [MeasureEntry] = [], useLb: Bool = false,
+                        pace: SuggestionPace = .conservative, measurements: [MeasureEntry] = [], useLb: Bool = false, weekNotes: [WeekNoteInfo] = [],
                         calendar cal: Calendar = .current) -> WeekSummary {
         let thisWeek = Metrics.weekStart(of: today, calendar: cal)
         let start = window == .thisWeekSoFar ? thisWeek : cal.date(byAdding: .day, value: -7, to: thisWeek)!
@@ -266,6 +267,7 @@ enum SuggestionRules {
                            periodDays: includeCycle ? inWindow.filter(\.onPeriod).count : nil,
                            sickDays: includeSick ? inWindow.filter(\.isSick).count : nil, current: goals,
                            pace: pace, measures: measureFacts, targetGapKg: gap, useLb: useLb, targetKg: c.targetWeightKg, targetProjection: projection,
+                           weekNote: WeekNoteRules.note(weekNotes, campaignID: c.id, week: start, calendar: cal),
                            remarks: RemarkRules.remarks(inWindow, from: start, to: end, calendar: cal))
     }
 

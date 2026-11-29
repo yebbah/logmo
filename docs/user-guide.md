@@ -90,7 +90,7 @@ The Dashboard opens with **which week you are in** ("Week 4 of 8") and this week
 - **Running now** shows your campaign, the week and days left. Buttons: **Weekly plan**, **Rename**, **Extend** (1, 2, 4 or 8 weeks) and **End campaign**.
 - **+ New** starts a campaign. It asks for a **starting weight** (filled in with your current trend weight; change it to start afresh). The trend starts from it on the campaign's first day. You can change it later on a running or upcoming campaign, but not once it has ended. It can start today, in the past, or up to a year ahead, and can have a label such as "Summer cut".
 - If a campaign is running, the next one is planned to start after its last day. If you choose a later start, maintenance fills the days in between. Only one campaign can be planned at a time.
-- **Look back** lists every campaign: the weight trend change, compliance, average steps and calories, and tap in for the full results and each week's goals.
+- **Look back** lists every campaign: the weight trend change, compliance, average steps and calories, and a one-sentence summary of how it went. Tap in for the full results, a **Summary** (the result against your target, weekly goals met, your strongest and hardest weeks, and **In your words**: your notes on the weeks and days), and each week's goals. Every week that has begun has a **Weekly review** link that opens that week's review, with your note on it.
 
 ### Changing campaigns
 - A **running** campaign can be extended. If a planned campaign would start too soon, you're offered to move that one's start date first.
@@ -127,6 +127,7 @@ On the last day of the week (Sunday) a card on the Dashboard says **Week 4 ends 
 - **At the top:** how the week went in one word (on track, mostly on track, needs attention) and a short summary. With Apple Intelligence on, the wording is polished on your iPhone using only the numbers.
 - **How the week went:** weight trend (and how far from your target), calories, protein days, steps, water, training (lifting days, how training felt, and strength minutes from Apple Health), how you felt, and measurements if you took them. Each row shows last week beside it, with a green, amber or blue mark.
 - **Biofeedback:** your seven ratings with their change on last week; green moved the better way.
+- **Your notes on the week:** a box at the bottom of the review for how the week went (500 characters). It is saved as you type, you can come back and edit it, and it's used as context when you plan the next week and in the campaign's summary. It never changes a goal.
 - **Plan next week** opens the weekly suggestion. The review is worked out from your logs each time and never changes your goals. Training from other apps (for example Hevy) isn't included yet.
 
 ## 8. Reminders

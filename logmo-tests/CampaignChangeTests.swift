@@ -14,7 +14,7 @@ final class CampaignChangeTests: XCTestCase {
     var container: ModelContainer?                  // kept alive for the test: a context doesn't own its container
 
     func makeContext() throws -> ModelContext {
-        let c = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self,
+        let c = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, WeekNote.self,
                                    configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         container = c
         return c.mainContext

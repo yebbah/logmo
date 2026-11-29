@@ -47,6 +47,7 @@ struct WeeklyReview: Equatable {
     var metrics: [ReviewMetric]
     var ratings: [ReviewRating]
     var notes: [WhyItem]
+    var weekNote: String? = nil        // the person's own note on how the week went (context for the wording; shown in its own card)
 
     /// The calculated facts as plain lines: what Apple Intelligence may rewrite from, and nothing else.
     var facts: String {
@@ -54,6 +55,7 @@ struct WeeklyReview: Equatable {
                  "days covered: \(daysCovered); days with any log: \(daysLogged); days complied: \(compliedDays)"]
         for m in metrics { l.append("\(m.title): \(m.value)" + (m.previous.map { " (\($0))" } ?? "") + " [\(m.mark == .good ? "good" : (m.mark == .warn ? "watch" : "info"))] \(m.text)") }
         for n in notes { l.append("note: \(n.text)") }
+        if let n = weekNote { l.append("note from the person on how the week went (their own words, context only): \"\(n)\"") }
         return l.joined(separator: "\n")
     }
 }
@@ -75,7 +77,7 @@ enum ReviewRules {
     /// Reviews the week starting `ws`: its days so far when it is still going, compared with the seven days before it.
     static func review(campaign c: CampaignInfo, snaps: [DaySnapshot], timeline: GoalTimeline, measurements: [MeasureEntry], trend: [TrendPoint],
                        maintenance: MaintenanceEstimate?, week ws: Date, today: Date, required: Set<Tracker>, includeCycle: Bool, includeSick: Bool,
-                       useLb: Bool, calendar cal: Calendar = .current) -> WeeklyReview {
+                       useLb: Bool, weekNote: String? = nil, calendar cal: Calendar = .current) -> WeeklyReview {
         let t = cal.startOfDay(for: today)
         let weekEnd = cal.date(byAdding: .day, value: 6, to: ws)!
         let to = min(weekEnd, CampaignRules.lastDay(c, calendar: cal) ?? weekEnd, t)
@@ -262,7 +264,7 @@ enum ReviewRules {
         let verdict: ReviewVerdict = logged < 3 || core.count < 2 ? .notEnoughData : (share >= 0.8 && !feltBad && !weightBad ? .onTrack : (share >= 0.5 ? .mostlyOnTrack : .needsAttention))
 
         let review = WeeklyReview(weekStart: ws, weekEnd: to, isFullWeek: full, kind: c.kind, weekNumber: CampaignRules.weekNumber(c, today: ws, calendar: cal), totalWeeks: c.plannedWeeks,
-                                  daysCovered: days.count, daysLogged: logged, compliedDays: complied, verdict: verdict, summary: "", metrics: metrics, ratings: ratings, notes: notes)
+                                  daysCovered: days.count, daysLogged: logged, compliedDays: complied, verdict: verdict, summary: "", metrics: metrics, ratings: ratings, notes: notes, weekNote: weekNote.flatMap(WeekNoteRules.clean))
         var r = review
         r.summary = summary(review, goalCalories: goalCal, wt: wt)
         return r

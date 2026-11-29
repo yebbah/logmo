@@ -78,7 +78,7 @@ final class SleepScoreTests: XCTestCase {
 final class SleepScoreSyncTests: XCTestCase {
     var container: ModelContainer?
     func makeContext() throws -> ModelContext {
-        let c = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let c = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, WeekNote.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         container = c; return c.mainContext
     }
     var today: Date { Calendar.current.startOfDay(for: Date()) }

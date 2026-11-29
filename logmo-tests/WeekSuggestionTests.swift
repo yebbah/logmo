@@ -420,7 +420,7 @@ final class WeekSuggestionTests: XCTestCase {
 final class GuidanceGoalsTests: XCTestCase {
     var container: ModelContainer?
     func testCarbsAndFatGuidanceSurviveSavingBackupAndNewCampaigns() throws {
-        let c = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let c = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, WeekNote.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         container = c
         let context = c.mainContext
         CampaignStore.start(context, kind: .cut, targetKg: nil, start: Date(), weeks: 8, startWeightKg: 80)

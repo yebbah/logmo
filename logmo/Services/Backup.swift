@@ -11,6 +11,7 @@ struct BackupFile: Codable, Equatable {
     var logs: [LogRecord] = []
     var goals: [GoalRecord] = []
     var campaigns: [CampaignRecord] = []
+    var weekNotes: [WeekNoteRecord]? = nil    // the person's notes on how weeks went (absent in older backups)
     var settings: [String: String] = [:]      // units, theme, required trackers, reminder, cycle … (absent in version 1)
 
     /// Preferences stored in UserDefaults that belong in a backup. Strings only, so any value type round-trips.
@@ -34,6 +35,9 @@ struct BackupFile: Codable, Equatable {
         var caloriesWeekly: Int?; var caloriesAtOrUnder: Bool
         var proteinDaily, stepsDaily: Int?; var stepsIsWeeklyAverage: Bool
         var workoutDaysWeekly: Int?; var confirmed: Bool; var waterDailyMl: Int?; var carbsDaily, fatDaily: Int?
+    }
+    struct WeekNoteRecord: Codable, Equatable {
+        var id: UUID; var campaignID: UUID?; var weekStart: Date; var text: String; var updatedAt: Date
     }
     struct CampaignRecord: Codable, Equatable {
         var id: UUID; var number: Int; var kindRaw: String; var isDefault: Bool
@@ -64,6 +68,9 @@ enum Backup {
                   stepsDaily: $0.stepsDaily, stepsIsWeeklyAverage: $0.stepsIsWeeklyAverage, workoutDaysWeekly: $0.workoutDaysWeekly,
                   confirmed: $0.confirmed, waterDailyMl: $0.waterDailyMl, carbsDaily: $0.carbsDaily, fatDaily: $0.fatDaily)
         }
+        f.weekNotes = try context.fetch(FetchDescriptor<WeekNote>(sortBy: [SortDescriptor(\.weekStart)])).map {
+            .init(id: $0.id, campaignID: $0.campaignID, weekStart: $0.weekStart, text: $0.text, updatedAt: $0.updatedAt)
+        }
         f.campaigns = try context.fetch(FetchDescriptor<Campaign>(sortBy: [SortDescriptor(\.number)])).map {
             .init(id: $0.id, number: $0.number, kindRaw: $0.kindRaw, isDefault: $0.isDefault, targetWeightKg: $0.targetWeightKg,
                   start: $0.start, plannedWeeks: $0.plannedWeeks, end: $0.end, endedEarly: $0.endedEarly,
@@ -90,6 +97,7 @@ enum Backup {
         for x in try context.fetch(FetchDescriptor<DayLog>()) { context.delete(x) }
         for x in try context.fetch(FetchDescriptor<WeekGoal>()) { context.delete(x) }
         for x in try context.fetch(FetchDescriptor<Campaign>()) { context.delete(x) }
+        for x in try context.fetch(FetchDescriptor<WeekNote>()) { context.delete(x) }
         for r in f.logs {
             let l = DayLog(day: r.day); l.id = r.id; l.day = r.day; l.updatedAt = r.updatedAt
             l.weightKg = r.weightKg; l.weightSource = r.weightSource
@@ -110,6 +118,10 @@ enum Backup {
             g.stepsDaily = r.stepsDaily; g.stepsIsWeeklyAverage = r.stepsIsWeeklyAverage
             g.workoutDaysWeekly = r.workoutDaysWeekly; g.confirmed = r.confirmed; g.waterDailyMl = r.waterDailyMl; g.carbsDaily = r.carbsDaily; g.fatDaily = r.fatDaily
             context.insert(g)
+        }
+        for r in f.weekNotes ?? [] {
+            let n = WeekNote(weekStart: r.weekStart, campaignID: r.campaignID, text: r.text); n.id = r.id; n.updatedAt = r.updatedAt
+            context.insert(n)
         }
         for r in f.campaigns {
             let c = Campaign(CampaignInfo(id: r.id, number: r.number, kind: CampaignKind(rawValue: r.kindRaw) ?? .maintenance,

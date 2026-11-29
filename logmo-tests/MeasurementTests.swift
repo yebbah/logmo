@@ -114,7 +114,7 @@ final class MeasurementTests: XCTestCase {
 
     @MainActor
     func testMeasurementsAndCadenceSurviveBackupAndAppearInTheExport() throws {
-        let c = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
+        let c = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, WeekNote.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
         container = c
         let context = c.mainContext
         let log = DayLog(day: day(5)); log.measures = BodyMeasures(values: [.navel: 83.5, .biceps: 33]); log.photosTaken = true
@@ -140,7 +140,7 @@ final class MeasurementTests: XCTestCase {
 
     @MainActor
     func testStartingACampaignKeepsItsMeasurementCadence() throws {
-        let c = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
+        let c = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, WeekNote.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
         container = c
         let context = c.mainContext
         let r = CampaignStore.start(context, kind: .cut, targetKg: 78, start: day(20), weeks: 4, startWeightKg: 80, measureEveryDays: 28, today: day(20))

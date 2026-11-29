@@ -349,7 +349,12 @@ struct WeeklyPlanCard: View {
     @Environment(\.theme) private var theme
     let rows: [WeekPlanRow]
     let report: CampaignReport
+    var campaign: CampaignInfo? = nil
+    var weekNotes: [WeekNoteInfo] = []
     @State private var showAll = false
+    @State private var reviewing: ReviewTarget?
+
+    private struct ReviewTarget: Identifiable { var week: Date; var id: Date { week } }
 
     var body: some View {
         let begun = rows.filter { $0.phase != .future }.reversed()
@@ -361,15 +366,32 @@ struct WeeklyPlanCard: View {
                 Text(report.weeklyGoals > 0 ? "Weekly goals met in \(report.weeklyGoalsMet) of \(report.weeklyGoals) finished weeks." :
                         "The goals set for each week of this campaign, and how each week went.")
                     .font(.caption).foregroundStyle(theme.muted)
-                ForEach(shown) { r in
-                    Divider()
-                    WeekRowCard(row: r, plain: true)
-                }
+                ForEach(shown) { r in weekEntry(r) }
                 if begun.count > 4 {
                     Divider()
                     Button(showAll ? "Show fewer" : "Show all \(begun.count) weeks") { withAnimation { showAll.toggle() } }
                         .font(.subheadline.weight(.semibold))
                 }
+            }
+        }
+        .sheet(item: $reviewing) { t in
+            if let c = campaign { WeeklyReviewSheet(campaign: c, fixedWeek: t.week) }
+        }
+    }
+
+    @ViewBuilder private func weekEntry(_ r: WeekPlanRow) -> some View {
+        Divider()
+        WeekRowCard(row: r, plain: true)
+        if let c = campaign {
+            if let n = WeekNoteRules.note(weekNotes, campaignID: c.id, week: r.weekStart) {
+                Label { Text("“\(n)”").font(.footnote).italic().fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "text.quote").foregroundStyle(theme.muted) }
+                    .foregroundStyle(.primary)
+            }
+            if r.days > 0 {
+                Button { reviewing = ReviewTarget(week: r.weekStart) } label: {
+                    Label(r.phase == .current ? "Review so far" : "Weekly review", systemImage: "list.clipboard").font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.borderless)
             }
         }
     }
