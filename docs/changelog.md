@@ -1,6 +1,14 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (7)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (8)". The PRD version each build was made to is given next to it.
+
+## Build 8 (version 1.0.0), PRD v21.5, 29 November 2026
+
+**Changed**
+- **Health notes sit under their metric.** In the Check-in, what Health recorded for sleep, and where stress and fatigue came from (with **Use Health's** when you changed one), now appear directly under each of those ratings instead of in a block above the list.
+
+**Documentation**
+- PRD v21.5 (decision D160).
 
 ## Build 7 (version 1.0.0), PRD v21.4, 29 November 2026
 

@@ -350,8 +350,6 @@ struct LogView: View {
                 }
 
                 Section("Check-in (1–5, tap again to clear)") {
-                    sleepHealthNote
-                    recoveryHealthNote
                     // Training performance comes last: it is the one that can be "not a lifting day".
                     ForEach(checkInOrder) { r in
                         RatingRow(title: r.title, low: r.low, high: r.high, value: draft.ratings[r],
@@ -365,6 +363,9 @@ struct LogView: View {
                                       if draft.performanceNA { draft.ratings[.performance] = nil }
                                   })
                         .listRowBackground(r == .performance && highlightPerformance ? theme.accent.opacity(0.16) : theme.card)
+                        // What Health said about a metric sits right under the metric it fills.
+                        if r == .sleep { sleepHealthNote.listRowBackground(theme.card) }
+                        if r == .stress || r == .fatigue { recoveryNote(r == .stress ? .stress : .fatigue).listRowBackground(theme.card) }
                     }
                 }
                 .listRowBackground(theme.card)
@@ -528,27 +529,20 @@ struct LogView: View {
         }
     }
 
-    /// Stress and fatigue estimated from Health's HRV, resting heart rate and sleep. They fill the ratings below until the
-    /// person changes them; after that only "Use Health's" (or Sync) brings Health's estimate back.
-    @ViewBuilder private var recoveryHealthNote: some View {
-        let items: [(HealthField, String)] = [(.stress, "Stress"), (.fatigue, "Fatigue")]
-        let shown = items.filter { healthSource($0.0) != .typed }
-        if !shown.isEmpty {
-            VStack(alignment: .leading, spacing: 5) {
-                ForEach(shown, id: \.0) { f, name in
-                    switch healthSource(f) {
-                    case .health:
-                        Label("Health · \(name) estimated from your HRV, resting heart rate\(f == .fatigue ? " and sleep" : "") against your usual", systemImage: "heart.fill")
-                            .font(.caption.weight(.semibold)).foregroundStyle(Color.pink)
-                    default:
-                        HStack(spacing: 6) {
-                            Text("\(name) edited by you").font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                            if healthConnected { Button("Use Health's") { useHealths(f) }.font(.caption.weight(.semibold)).buttonStyle(.borderless) }
-                        }
-                    }
-                }
+    /// Stress or fatigue estimated from Health's HRV, resting heart rate and sleep. It fills the rating above it until the
+    /// person changes it; after that only "Use Health's" (or Sync) brings Health's estimate back.
+    @ViewBuilder private func recoveryNote(_ f: HealthField) -> some View {
+        let name = f == .stress ? "Stress" : "Fatigue"
+        switch healthSource(f) {
+        case .typed: EmptyView()
+        case .health:
+            Label("Health · estimated from your HRV, resting heart rate\(f == .fatigue ? " and sleep" : "") against your usual", systemImage: "heart.fill")
+                .font(.caption.weight(.semibold)).foregroundStyle(Color.pink).fixedSize(horizontal: false, vertical: true)
+        case .edited:
+            HStack(spacing: 6) {
+                Text("\(name) edited by you").font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
+                if healthConnected { Button("Use Health's") { useHealths(f) }.font(.caption.weight(.semibold)).buttonStyle(.borderless) }
             }
-            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
