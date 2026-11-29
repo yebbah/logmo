@@ -19,6 +19,8 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.reminderMinutes) private var reminderMinutes = Reminders.defaultMinutes
     @AppStorage(SettingsKey.dailyReminderOn) private var dailyOn = false
     @AppStorage(SettingsKey.pace) private var paceRaw = SuggestionPace.conservative.rawValue
+    @AppStorage(SettingsKey.ignoreLimits) private var ignoreLimits = false
+    @State private var confirmLimitsOff = false
     @AppStorage(SettingsKey.dailyReminderMinutes) private var dailyMinutes = DailyReminderRules.defaultMinutes
     @AppStorage(HealthSettings.connected) private var healthConnected = false
     @State private var reminderDenied = false
@@ -92,9 +94,22 @@ struct SettingsView: View {
                 Section {
                     Picker("Preferred pace", selection: $paceRaw) {
                         ForEach(SuggestionPace.allCases) { Text($0.title).tag($0.rawValue) }
+
                     }.pickerStyle(.segmented)
+                    Toggle(isOn: Binding(get: { ignoreLimits }, set: { on in if on { confirmLimitsOff = true } else { ignoreLimits = false } })) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Ignore the safety limits")
+                            Text(ignoreLimits ? "On: the suggestion can go past its usual limits" : "Off: the suggestion stays inside its usual limits").font(.caption).foregroundStyle(ignoreLimits ? theme.warn : theme.muted)
+                        }
+                    }
                 } header: { Text("Weekly suggestion") } footer: {
-                    Text("The weekly suggestion shows both a conservative and an aggressive option when the data supports a faster one. Your preference decides which is selected first and which one Apple Intelligence writes about. Conservative: a smaller, easier-to-keep change. Aggressive: a faster change that is harder to sustain. The safety limits are the same for both.")
+                    Text("The weekly suggestion shows both a conservative and an aggressive option when the data supports a faster one. Your preference decides which is selected first and which one Apple Intelligence writes about. Conservative: a smaller, easier-to-keep change. Aggressive: a faster change that is harder to sustain. The safety limits are the same for both. They are listed on the suggestion whenever one shaped it. \"Ignore the safety limits\" lets the suggestion go past them: the calorie floor and the low-target rule, the cap on how much a week's change can be, and the holding back when you were sick, recovery is strained or hunger is high. Nothing is ever suggested below 800 kcal a day, and steps and lifting days still aren't raised automatically. Turn it on only if you've decided that yourself; a doctor or dietitian can advise on low targets.")
+                }
+                .confirmationDialog("Ignore the safety limits?", isPresented: $confirmLimitsOff, titleVisibility: .visible) {
+                    Button("Ignore the limits", role: .destructive) { ignoreLimits = true }
+                    Button("Keep the limits", role: .cancel) {}
+                } message: {
+                    Text("The weekly suggestion will be able to propose a calorie target below the usual floor, bigger weekly changes, and cuts when you were sick, recovery is strained or hunger is high. These limits are there to protect you. You can turn this off again at any time, and each suggestion will say that the limits were off.")
                 }
                 .listRowBackground(theme.card)
                 Section("Trend") {

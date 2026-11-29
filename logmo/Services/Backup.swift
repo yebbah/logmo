@@ -17,7 +17,7 @@ struct BackupFile: Codable, Equatable {
     /// Preferences stored in UserDefaults that belong in a backup. Strings only, so any value type round-trips.
     static let settingKeys = [SettingsKey.unit, SettingsKey.smoothing, SettingsKey.required, SettingsKey.bioOverlay,
                               SettingsKey.bioShown, MaintenanceProfile.sexKey, MaintenanceProfile.ageKey, MaintenanceProfile.heightKey, MaintenanceProfile.activityKey, SettingsKey.theme, SettingsKey.trackCycle, SettingsKey.trackSick, SettingsKey.dailyReminderOn, SettingsKey.dailyReminderMinutes, SettingsKey.reminderOn,
-                              SettingsKey.reminderWeekday, SettingsKey.reminderMinutes, SettingsKey.pace, "campaignFilter"]
+                              SettingsKey.reminderWeekday, SettingsKey.reminderMinutes, SettingsKey.pace, SettingsKey.ignoreLimits, "campaignFilter"]
 
     struct LogRecord: Codable, Equatable {
         var id: UUID; var day: Date; var updatedAt: Date

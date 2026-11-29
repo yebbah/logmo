@@ -120,6 +120,12 @@ How it decides: calories change only when your weight is outside what your campa
 
 It runs on your iPhone, so nothing leaves it. It needs iOS 26 or later with Apple Intelligence turned on. Without that you still get a simpler, rule-based suggestion. It is a suggestion, not medical advice.
 
+### Safety limits on the suggestion
+
+The weekly suggestion works inside limits: a calorie floor of 1,200, a low-target rule, a cap on how much a week's change can be, and holding a cut back when you were sick, recovery is strained or hunger is high. Whenever one of them shaped the suggestion, a **Where a safety limit applied** section on the result says which and why (for example "The calorie floor of 1,200 a day stopped a lower target").
+
+If you've decided to go past them, **Settings → Weekly suggestion → Ignore the safety limits** turns them off after a confirmation. The suggestion then carries a warning banner, and every place it went past a limit is marked in red. Nothing is ever suggested below 800 kcal a day, and steps and lifting days still aren't raised automatically. Turn the switch off again any time.
+
 ### Weekly review
 
 On the last day of the week (Sunday) a card on the Dashboard says **Week 4 ends today**. Tap **Review my week**, or **Later** to put it off for the day. Any other day, tap **Review** on the Goals card or the review button on the Weekly plan to see the week so far. You can switch between **This week** and **Last week**.

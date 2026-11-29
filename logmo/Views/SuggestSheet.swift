@@ -12,6 +12,7 @@ struct SuggestSheet: View {
     @AppStorage(SettingsKey.smoothing) private var smoothing = 16
     @AppStorage(SettingsKey.unit) private var unitRaw = WeightUnit.kg.rawValue
     @AppStorage(SettingsKey.pace) private var paceRaw = SuggestionPace.conservative.rawValue
+    @AppStorage(SettingsKey.ignoreLimits) private var ignoreLimits = false
     @Query(sort: \DayLog.day) private var logs: [DayLog]
     @Query private var weekGoals: [WeekGoal]
     @Query(sort: \Campaign.number) private var campaigns: [Campaign]
@@ -50,7 +51,7 @@ struct SuggestSheet: View {
                                 includeCycle: trackCycle && includeCycle, includeSick: trackSick && includeSick, today: today,
                                 smoothingDays: smoothing, seeds: CampaignRules.trendSeeds(campaigns.map(\.info)), profile: MaintenanceProfile.load(),
                                 pace: preferredPace, measurements: measureEntries, useLb: unitRaw == WeightUnit.lb.rawValue,
-                                weekNotes: weekNotes.map(\.info))
+                                weekNotes: weekNotes.map(\.info), limitsOff: ignoreLimits)
     }
 
     private var nextWeekLabel: String {
@@ -218,6 +219,14 @@ struct SuggestSheet: View {
         let cur = thisWeeksGoals ?? GoalSet()
         let curCal = cur.caloriesWeekly.map { Int((Double($0) / 7).rounded()) }
         return Form {
+            if ignoreLimits {
+                Section {
+                    Label("The safety limits are off in Settings. This suggestion can go past them, and each place it did is marked below.", systemImage: "exclamationmark.triangle.fill")
+                        .font(.subheadline).foregroundStyle(theme.warn)
+                }
+                .listRowBackground(theme.warn.opacity(0.12))
+            }
+
             paceSection(o)
 
             Section {
@@ -232,6 +241,25 @@ struct SuggestSheet: View {
                 Text("Carbs and fat are guidance: shown in the plan and as hints on the Log screen, never judged. Nothing is saved until you tap Use.")
             }
             .listRowBackground(theme.card)
+
+            if !p.limits.isEmpty {
+                Section {
+                    ForEach(p.limits) { l in
+                        HStack(alignment: .top, spacing: 10) {
+                            Image(systemName: l.overridden ? "exclamationmark.triangle.fill" : "shield.lefthalf.filled").font(.caption.weight(.bold)).frame(width: 24, height: 24)
+                                .foregroundStyle(l.overridden ? theme.bad : theme.warn).background((l.overridden ? theme.bad : theme.warn).opacity(0.14), in: Circle())
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(l.text).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+                                if l.overridden { Text("Past the usual limit, because the limits are off in Settings.").font(.caption).foregroundStyle(theme.bad) }
+                            }
+                        }
+                    }
+                } header: { Text(p.limits.contains { !$0.overridden } ? "Where a safety limit applied" : "Limits you turned off") } footer: {
+                    Text(ignoreLimits ? "You can turn the limits back on in Settings → Weekly suggestion."
+                                      : "These limits keep a week's change small and stop a target from going too low or being cut when recovery is poor. If you want to go past them, Settings → Weekly suggestion has an explicit switch.")
+                }
+                .listRowBackground(theme.card)
+            }
 
             Section {
                 Text(p.headline).font(.subheadline.weight(.semibold))

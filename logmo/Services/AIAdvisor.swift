@@ -67,6 +67,9 @@ enum AIAdvisor {
             }
             l.append(line)
         }
+        let applied = a.limits.filter { $0.pace == nil || $0.pace == s.pace }
+        if !applied.isEmpty { l.append("where a safety limit shaped the suggestion: " + applied.map { $0.text + ($0.overridden ? " (overridden)" : "") }.joined(separator: " ")) }
+        l.append(s.limitsOff ? "safety limits: turned off by the person in Settings (the app notes where it went past them)" : "safety limits: on")
         l.append("pace being suggested: \(s.pace.rawValue)" + (a.aggressiveDelta != nil ? "; a faster option exists" : ""))
         if let m = s.measures {
             l.append("body measurements over \(m.spanDays) days, change in cm: " + MeasureSite.allCases.compactMap { site in m.changes[site].map { "\(site.short) \(String(format: "%+.1f", $0))" } }.joined(separator: ", "))

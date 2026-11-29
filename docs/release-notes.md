@@ -1,6 +1,6 @@
 # logmo: Release notes
 
-**Current version: 1.0.0 (build 11)**, built to PRD v21.8, 29 November 2026. Build 1 was the first version, installed on the owner's iPhone. See the change log (docs/changelog.md) for what changed in each build. Everything below is in it. The version number has not been bumped since the first build, so these notes describe the whole app as it stands; the PRD tags (`prd-v1` to `prd-v14.0`) record how it grew.
+**Current version: 1.0.0 (build 12)**, built to PRD v21.9, 29 November 2026. Build 1 was the first version, installed on the owner's iPhone. See the change log (docs/changelog.md) for what changed in each build. Everything below is in it. The version number has not been bumped since the first build, so these notes describe the whole app as it stands; the PRD tags (`prd-v1` to `prd-v14.0`) record how it grew.
 
 ---
 
@@ -43,6 +43,7 @@ logmo is a personal iPhone app to log weight, food, water, steps and a daily che
 - **The last action wins.** Automatic updates never overwrite what you typed; **Sync** on the Log screen replaces what you typed on that day with Health's values. Imported fields show a **Health** mark; **Use Health's** hands one field back. Zero or missing readings are never imported.
 - **Strength workouts ask** whether to rate the day or mark it not a lifting day; nothing is rated automatically.
 - **Notes on the week, review history and campaign summary:** the weekly review has two note boxes, how the week went and what matters most next week, used as context for next week's suggestion (and shown on the suggestion, with whether Apple Intelligence received them); every week of a campaign has its review in the campaign's detailed view; and each campaign has a summary built from its weekly performance and your notes.
+- **Safety limits, shown and optional:** the suggestion lists where a safety limit shaped it, and Settings → Weekly suggestion has an explicit switch to ignore them (with a confirmation, a warning on the result, and a hard stop at 800 kcal a day).
 - **Remarks:** a note for each day on the Log screen, prompted when the day's numbers stand out. It is context for the weekly review and suggestion and never changes a goal.
 - **Stress and fatigue, estimated:** with resting heart rate and HRV on, your Stress and Fatigue ratings are filled from your HRV, resting heart rate and (for fatigue) sleep against your own usual. Change one and it stays yours until you tap Use Health's or Sync. A night's sleep is scored as soon as Health has it, with no wait until 11:00. The Log tab always opens on today.
 - **Sleep, scored:** Health's hours and, from a watch, sleep stages (time awake, deep and REM) are turned into a 1 to 5 sleep rating with a plain explanation, filled in as a changeable Health value. Also **cycle** filling "on your period" (off by default, needs cycle tracking), **resting heart rate and HRV** as recovery context in the weekly suggestion, and **body fat and lean mass** under weight and on a Dashboard card. Sleep, heart rate and body composition are in the backup and the CSV.

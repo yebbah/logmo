@@ -94,8 +94,18 @@ struct WeekSummary: Equatable {
     var targetKg: Double? = nil                // the campaign's target weight (facts and wording)
     var targetProjection: TargetProjection? = nil   // where the trend is heading against it
     var priority: String? = nil                // what the person said matters most for next week, from the weekly review
+    var limitsOff: Bool = false                // Settings → Weekly suggestion → ignore the safety limits
     var weekNote: String? = nil                // the person's note on how the assessed week went, from the weekly review
     var remarks: [DayRemark] = []              // the person's notes on days in the assessed window, oldest first
+}
+
+/// Where a safety limit shaped the suggestion, in plain words. `overridden`: the limit would have applied but the person turned the
+/// limits off in Settings, so it is only mentioned. `pace`: which pace it belongs to (nil = both).
+struct LimitNote: Equatable, Identifiable {
+    var text: String
+    var overridden: Bool = false
+    var pace: SuggestionPace? = nil
+    var id: String { text }
 }
 
 enum RateStatus: Equatable { case unknown, onTrack, aboveBand, belowBand }
@@ -126,6 +136,7 @@ struct Assessment: Equatable {
     var conservativeDelta: Int = 0             // the calorie move at the conservative pace
     var aggressiveDelta: Int? = nil            // the calorie move at the aggressive pace; nil when it isn't offered
     var aggressiveNote: String? = nil          // why it isn't offered (or what it means)
+    var limits: [LimitNote] = []               // where a safety limit shaped this week's suggestion
 }
 
 /// Next week's proposed goals with the evidence behind them. Every text in it is written from calculated facts.
@@ -149,6 +160,8 @@ struct PlanSuggestion: Equatable {
     var pace: SuggestionPace = .conservative
     var expectedKgPerWeek: Double? = nil       // the trend change this calorie target points to, from estimated maintenance
     var why: [WhyItem] = []                    // the reasons in plain language
+    var limits: [LimitNote] = []               // where a safety limit shaped it (for this pace)
+    var limitsOff: Bool = false                // the person turned the safety limits off in Settings
 
     /// The goals to save: judging modes (at or under, steps as average) are kept from this week.
     func goalSet(keeping base: GoalSet) -> GoalSet {
@@ -169,6 +182,8 @@ enum AssessedWeek: Equatable { case thisWeekSoFar, lastWeek }
 enum SuggestionRules {
     static let lowCalorieThreshold = 1500
     static let hardCalorieFloor = 1200
+    /// With the safety limits turned off the usual floor and caps no longer apply, but nothing is ever suggested below this.
+    static let absoluteCalorieFloor = 800
     static let maxDeficitFromMaintenance = 0.25
     static let aggressiveStepLimit = 250                 // kcal a day: the most the aggressive pace moves the target in one week (conservative moves by 100 to 150)
 
@@ -185,7 +200,7 @@ enum SuggestionRules {
 
     static func summary(campaign c: CampaignInfo, snaps: [DaySnapshot], current: GoalSet?, window: AssessedWeek,
                         includeCycle: Bool, includeSick: Bool, today: Date, smoothingDays: Int = 16, seeds: [Date: Double] = [:], profile: MaintenanceProfile? = nil,
-                        pace: SuggestionPace = .conservative, measurements: [MeasureEntry] = [], useLb: Bool = false, weekNotes: [WeekNoteInfo] = [],
+                        pace: SuggestionPace = .conservative, measurements: [MeasureEntry] = [], useLb: Bool = false, weekNotes: [WeekNoteInfo] = [], limitsOff: Bool = false,
                         calendar cal: Calendar = .current) -> WeekSummary {
         let thisWeek = Metrics.weekStart(of: today, calendar: cal)
         let start = window == .thisWeekSoFar ? thisWeek : cal.date(byAdding: .day, value: -7, to: thisWeek)!
@@ -269,7 +284,7 @@ enum SuggestionRules {
                            periodDays: includeCycle ? inWindow.filter(\.onPeriod).count : nil,
                            sickDays: includeSick ? inWindow.filter(\.isSick).count : nil, current: goals,
                            pace: pace, measures: measureFacts, targetGapKg: gap, useLb: useLb, targetKg: c.targetWeightKg, targetProjection: projection,
-                           priority: planning.priority, weekNote: planning.note,
+                           priority: planning.priority, limitsOff: limitsOff, weekNote: planning.note,
                            remarks: RemarkRules.remarks(inWindow, from: start, to: end, calendar: cal))
     }
 
@@ -436,6 +451,8 @@ enum SuggestionRules {
         if let p = s.periodDays, p > 0 { evidence.append("\(p) period \(p == 1 ? "day" : "days") this week, which can hold water and blur the scale.") }
 
         // Calories: only change when the evidence says the target (not the effort) is off.
+        let off = s.limitsOff
+        var limits: [LimitNote] = []
         var delta = 0
         let need: Int = rate == .aboveBand ? -1 : (rate == .belowBand ? 1 : 0)
         let lowTarget = baseCal < lowCalorieThreshold
@@ -460,7 +477,12 @@ enum SuggestionRules {
                     let wanted = Double(m) + aimKgPerWeek * Maintenance.kcalPerKgPerWeekAsDaily
                     let gap = wanted - Double(baseCal)
                     if gap * Double(need) > 0 {
-                        size = min(size, max(50, Int((abs(gap) / 50).rounded()) * 50))
+                        let supported = max(50, Int((abs(gap) / 50).rounded()) * 50)
+                        if supported > size {
+                            limits.append(LimitNote(text: off ? "The numbers would support a move of about \(supported) kcal a day; with the limits off it isn't held to the usual \(size)."
+                                                              : "The numbers would support a move of about \(supported) kcal a day, but a week's change is held to \(size) so it stays gradual.", overridden: off, pace: .conservative))
+                            if off { size = min(supported, 500) }
+                        } else { size = min(size, supported) }
                         evidence.append("To reach about \(String(format: "%+.1f", (band.lowerBound + band.upperBound) / 2))% a week from that maintenance, a target near \(fmt(Int((wanted / 10).rounded()) * 10)) would do it. Moving \(size) now keeps the change gradual.")
                     } else {
                         size = 0
@@ -480,14 +502,38 @@ enum SuggestionRules {
         }
         if delta < 0 {
             let reason: String? = sick > 0 ? "you were sick" : (strain ? "recovery looks strained" : (s.kind == .cut && (s.periodDays ?? 0) > 0 ? "period days can mask progress on the scale" : (s.kind == .cut && (hunger ?? 0) >= 4.2 ? "hunger is high" : nil)))
-            if let reason { delta = 0; cautions.append("A lower calorie target would be supported by the trend, but isn't suggested because \(reason).") }
-            else if lowTarget { delta = 0 }
-            else if baseCal + delta < hardCalorieFloor { delta = 0 }
+            if let reason {
+                if off {
+                    cautions.append("A lower calorie target is supported by the trend. It would normally be held back because \(reason); with the limits off it is shown anyway.")
+                    limits.append(LimitNote(text: "Lowering would normally be held back because \(reason).", overridden: true))
+                } else {
+                    delta = 0; cautions.append("A lower calorie target would be supported by the trend, but isn't suggested because \(reason).")
+                    limits.append(LimitNote(text: "Lowering calories is held back because \(reason).", pace: .conservative))
+                }
+            }
+            if delta < 0 {
+                if lowTarget {
+                    if off { limits.append(LimitNote(text: "Your target is already low (\(fmt(baseCal)) a day) and would normally not be lowered further.", overridden: true)) }
+                    else { delta = 0; limits.append(LimitNote(text: "Your target is already low (\(fmt(baseCal)) a day), so it isn't lowered further.", pace: .conservative)) }
+                }
+                if delta < 0, baseCal + delta < (off ? absoluteCalorieFloor : hardCalorieFloor) {
+                    if off {
+                        delta = min(absoluteCalorieFloor - baseCal, 0)
+                        limits.append(LimitNote(text: "Stopped at \(fmt(absoluteCalorieFloor)) kcal a day, the one limit that stays on.", pace: .conservative))
+                    } else {
+                        delta = 0
+                        limits.append(LimitNote(text: "The calorie floor of \(fmt(hardCalorieFloor)) a day stopped a lower target.", pace: .conservative))
+                    }
+                } else if delta < 0, off, baseCal + delta < hardCalorieFloor {
+                    limits.append(LimitNote(text: "This goes below the usual \(fmt(hardCalorieFloor)) kcal a day floor.", overridden: true, pace: .conservative))
+                }
+            }
         }
         if lowTarget {
             cautions.append("Your calorie target is already low (\(fmt(baseCal)) a day"
                             + (s.estimatedMaintenance.map { ", about \(Int((1 - Double(baseCal) / Double($0)) * 100))% below your estimated maintenance" } ?? "")
-                            + "), so it won't be lowered further. If it's hard to sustain, a doctor or dietitian can help.")
+                            + (off ? "). The limits are off, so it can still be lowered; if it's hard to sustain, a doctor or dietitian can help."
+                                   : "), so it won't be lowered further. If it's hard to sustain, a doctor or dietitian can help."))
         }
         cautions.append(contentsOf: contradictions)
         if conf.forCalories == .low && need == 0 && rate == .unknown && !needMore.contains(where: { $0.hasPrefix("Weigh in") }) {
@@ -511,18 +557,31 @@ enum SuggestionRules {
         } else if conf.forCalories < .medium {
             aggressiveNote = "A faster option needs more weigh-ins and calorie logs first."
         } else if let m = maintenance, trendMaintenance || s.maintenanceSource == .formula, let tw = s.trendWeightKg {
-            if let b = blocked {
+            if let b = blocked, !off {
                 aggressiveNote = "A faster pace isn't offered because \(b)."
+                limits.append(LimitNote(text: "A faster pace isn't offered because \(b).", pace: .aggressive))
             } else if (s.kind == .cut && rate == .belowBand) || (s.kind == .bulk && rate == .aboveBand) {
                 aggressiveNote = "Your weight is already moving faster than a \(s.kind.title.lowercased()) aims for, so there is no faster option."
-            } else if s.kind == .cut && lowTarget {
+            } else if s.kind == .cut && lowTarget && !off {
                 aggressiveNote = "Your calorie target is already low, so there is no faster option."
+                limits.append(LimitNote(text: "Your target is already low, so there is no faster option.", pace: .aggressive))
             } else {
+                if off, let b = blocked { limits.append(LimitNote(text: "A faster pace would normally not be offered because \(b).", overridden: true, pace: .aggressive)) }
                 let aimPct = s.kind == .cut ? -0.9 : 0.45
                 let wanted = Double(m) + aimPct / 100 * tw * Maintenance.kcalPerKgPerWeekAsDaily
                 var target = Int((wanted / 10).rounded()) * 10
-                if s.kind == .cut { target = max(target, Int(0.75 * Double(m)), hardCalorieFloor) } else { target = min(target, Int(1.2 * Double(m))) }
-                var move = min(max(target - baseCal, -aggressiveStepLimit), aggressiveStepLimit)
+                let unfloored = target
+                if s.kind == .cut { target = max(target, off ? absoluteCalorieFloor : max(Int(0.75 * Double(m)), hardCalorieFloor)) } else { target = off ? target : min(target, Int(1.2 * Double(m))) }
+                if target != unfloored {
+                    limits.append(LimitNote(text: s.kind == .cut ? "The faster pace stops at \(fmt(target)) kcal a day: \(off ? "the one limit that stays on" : "the floor, or three quarters of your maintenance") (it would have gone to \(fmt(unfloored)))."
+                                                                  : "The faster pace stops at \(fmt(target)) kcal a day, 20% over your maintenance (it would have gone to \(fmt(unfloored))).", pace: .aggressive))
+                }
+                var move = off ? target - baseCal : min(max(target - baseCal, -aggressiveStepLimit), aggressiveStepLimit)
+                if !off, abs(target - baseCal) > aggressiveStepLimit {
+                    limits.append(LimitNote(text: "The faster pace moves at most \(aggressiveStepLimit) kcal a day in a week; your numbers would support \(abs(target - baseCal)).", pace: .aggressive))
+                } else if off, abs(target - baseCal) > aggressiveStepLimit {
+                    limits.append(LimitNote(text: "The faster pace moves \(abs(target - baseCal)) kcal a day; it would normally be held to \(aggressiveStepLimit) in a week.", overridden: true, pace: .aggressive))
+                }
                 move = s.kind == .cut ? min(move, conservativeDelta) : max(move, conservativeDelta)
                 if move != conservativeDelta { aggressiveDelta = move }
                 else { aggressiveNote = "Your target already sits where a faster pace would put it, so both options are the same." }
@@ -538,7 +597,7 @@ enum SuggestionRules {
                           allowedSteps: min(baseSteps, steps ?? baseSteps)...baseSteps,
                           allowedWorkouts: max(baseWork + workoutsDelta, 0)...baseWork,
                           evidence: evidence, cautions: cautions, needMoreData: needMore,
-                          conservativeDelta: conservativeDelta, aggressiveDelta: aggressiveDelta, aggressiveNote: aggressiveNote)
+                          conservativeDelta: conservativeDelta, aggressiveDelta: aggressiveDelta, aggressiveNote: aggressiveNote, limits: limits)
     }
 
     /// Size of a calorie move, by campaign. Raising a cut or a bulk is always the larger of the two when the
@@ -586,6 +645,8 @@ enum SuggestionRules {
         p.pace = s.pace
         if let mt = s.estimatedMaintenance { p.expectedKgPerWeek = Double(cal - mt) / Maintenance.kcalPerKgPerWeekAsDaily }
         p.why = why(s, a, calories: cal, steps: st, workouts: wk)
+        p.limits = a.limits.filter { $0.pace == nil || $0.pace == s.pace }
+        p.limitsOff = s.limitsOff
         return p
     }
 
@@ -613,7 +674,8 @@ enum SuggestionRules {
     static func clamp(_ p: PlanSuggestion, around s: WeekSummary) -> PlanSuggestion {
         let a = assess(s)
         var q = compose(s, a, calories: p.caloriesPerDay, steps: p.steps, workouts: p.workoutDays, source: p.source, note: p.note)
-        if q.caloriesPerDay < hardCalorieFloor && a.baseCalories >= hardCalorieFloor { q.caloriesPerDay = hardCalorieFloor }
+        let floor = s.limitsOff ? absoluteCalorieFloor : hardCalorieFloor
+        if q.caloriesPerDay < floor && a.baseCalories >= floor { q.caloriesPerDay = floor }
         return q
     }
 

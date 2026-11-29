@@ -1,6 +1,15 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (11)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (12)". The PRD version each build was made to is given next to it.
+
+## Build 12 (version 1.0.0), PRD v21.9, 30 November 2026
+
+**New**
+- **Limits are visible.** When a safety limit shaped the weekly suggestion (the calorie floor, the low-target rule, the cap on a week's change, lowering held back because of illness, strain or hunger, and the limits on the faster pace) the result lists it under **Where a safety limit applied**, for the pace you're looking at.
+- **Ignore the safety limits.** Settings → Weekly suggestion has an explicit switch (off by default, with a confirmation). With it on, the suggestion can go past those limits; each place it does is marked in red, the result carries a warning banner, and Apple Intelligence is told the limits are off. Nothing is ever suggested below 800 kcal a day, and steps and lifting days still aren't raised automatically.
+
+**Documentation**
+- PRD v21.9 (FR-24 updated, decisions D167 and D168).
 
 ## Build 11 (version 1.0.0), PRD v21.8, 30 November 2026
 

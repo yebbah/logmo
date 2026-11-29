@@ -139,6 +139,7 @@ enum SettingsKey {
     static let reminderMinutes = "reminderMinutes"
     static let dailyReminderOn = "dailyReminderOn"
     static let dailyReminderMinutes = "dailyReminderMinutes"
+    static let ignoreLimits = "suggestionIgnoreLimits"   // true: the weekly suggestion may go past its usual safety limits (explicitly turned on)
     static let pace = "suggestionPace"                  // "conservative" or "aggressive": which pace the weekly suggestion leads with
 }
 
