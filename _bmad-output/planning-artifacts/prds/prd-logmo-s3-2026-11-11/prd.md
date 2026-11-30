@@ -6,7 +6,7 @@ created: 2026-11-11
 updated: 2026-11-25
 ---
 
-# logmo: Product Requirements (v21.10)
+# logmo: Product Requirements (v21.11)
 
 ## Vision and outcome
 
@@ -250,6 +250,7 @@ The three streaks (logging, daily goals, weekly goals) are **not campaign-specif
 
 **FR-30. Week notes, week history and campaign summary.** Builds on FR-28 and FR-29.
 - **Two notes on the week.** The weekly review has a **Your notes** card with two free-text boxes (500 characters each), saved as the person types, one row per campaign-week (a `WeekNote`), editable later: **How did the week go?** and **What matters most next week?** (the priority). Both are in the full backup (not in the CSV). They are read as context, never as an instruction: they go to the on-device model as labelled facts for the suggestion and for the review's wording (the note only), and the Why says "You wrote about the week: ..." and "Your priority for next week: ...". They never change a goal, number or verdict: the goals stay inside the safe ranges, and the priority guides how they are explained and which way to lean when the model has a choice inside them.
+- **The week's priority is shown where the week is.** A priority written on the review of week W is the priority *for* week W+1. It is shown: on the Dashboard's Goals card for the running campaign (**Priority this week**, from last week's review, and **Priority for next week** once this week's review has one); at the top of the weekly review, to weigh the week against (and in the facts the model polishes the summary from); and on each week of the campaign's detailed view and of the Weekly plan screen, with the person's note on that week.
 - **Which week's notes a suggestion reads.** The notes on the week assessed (this week so far, or last week), and, when the review was written in a later week (for example on the Monday after, on "this week"), that week's too; the later week's priority wins, and its note is used when the assessed week has none.
 - **Shown, not hidden.** The suggestion's "What the assistant sees" list includes the priority, the note on the week and the day remarks (the footer says notes are included), and the result has a **What you told logmo** section with the priority and the note, saying whether Apple Intelligence received them (and was asked to say in its note how its choice takes them into account, or why it can't) or, when it wasn't used, that they appear only in the reasons.
 - **Reviews in the history.** A campaign's detailed view lists each week that has begun; each has a **Weekly review** link (**Review so far** for the current week) that opens that week's review (compared with the week before it, worked out from the logs, with its note card), and shows the week's note under it. The This week / Last week choice and Plan next week appear only in the live review.
@@ -463,4 +464,6 @@ These were in the earlier draft and are deliberately deferred. Open questions ar
 | D167 | The suggestion lists each place a safety limit shaped it, per pace, and says so to the model | Decided: the user asked |
 | D169 | Steps can be raised on a cut that is behind its pace or target when calories can't move or the faster pace is chosen, 500 or 1,000 a day, to at most 15,000, held back by strain, illness, fatigue, sleep or stress; the assistant may keep the current goal but not exceed the raise (supersedes the "steps are never raised" half of D89) | Decided: the user asked for steps to respond to biofeedback, goals, remarks, target weight and pace; the sizes, the 90% rule and the ceiling are assumptions, and remarks act only through the assistant, not as parsed rules |
 | D168 | An explicit Settings switch lets the suggestion go past the limits (floor, weekly cap, illness/strain/hunger hold-backs, faster-pace conditions), marked wherever it did, with a hard stop at 800 kcal a day and steps and lifting still never raised | Decided: the user asked; keeping a hard stop at 800 and leaving steps and lifting alone are assumptions to confirm |
+| D170 | A week's priority is the one written on the previous week's review, and is shown on the Dashboard Goals card, the weekly review, and each week in the campaign view and weekly plan | Decided: the user asked for the week goals to be visible there; reading "week goals" as the weekly priority is an assumption to confirm |
+| D171 | On the Streaks tab, today is shown hollow (still open) rather than a red cross until it is met, and a daily-goals streak that ends yesterday says so | Decided: the day's cross contradicted a streak that still counted to yesterday; this is a best reading of the report |
 | D153 | A weight trend moving the wrong way keeps the verdict below "on track" | Assumption: the weight is what the campaign is for |

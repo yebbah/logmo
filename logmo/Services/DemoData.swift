@@ -87,6 +87,7 @@ enum DemoData {
         }
         // Debug aid: `-demo-notes` adds the person's notes on this week, with a priority, so the flow into the suggestion can be seen.
         if CommandLine.arguments.contains("-demo-notes"), let c = infos.first(where: { $0.id == GoalRules.assignedCampaign(for: thisWeek, in: infos)?.id }) {
+            context.insert(WeekNote(weekStart: cal.date(byAdding: .day, value: -7, to: thisWeek)!, campaignID: c.id, text: "Good week overall.", priority: "Keep protein up and walk after dinner."))
             context.insert(WeekNote(weekStart: thisWeek, campaignID: c.id, text: "Travelled for work on Wednesday and Thursday, so I ate out and missed two workouts.",
                                     priority: "Get back to four lifting days and keep protein up."))
         }

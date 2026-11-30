@@ -38,6 +38,8 @@ struct WeeklyReviewSheet: View {
     private var lastWeek: Date { cal.date(byAdding: .day, value: -7, to: thisWeek)! }
     private var hasLastWeek: Bool { cal.date(byAdding: .day, value: 6, to: lastWeek)! >= campaign.start }
     private var weekStart: Date { fixedWeek.map { Metrics.weekStart(of: $0) } ?? (which == .thisWeek ? thisWeek : lastWeek) }
+    /// What the person said mattered most this week, written on last week's review.
+    private var weekPriority: String? { WeekNoteRules.weekPriority(weekNotes.map(\.info), campaignID: campaign.id, week: weekStart) }
     private var savedPriority: String? { WeekNoteRules.priority(weekNotes.map(\.info), campaignID: campaign.id, week: weekStart) }
     private var savedNote: String? { WeekNoteRules.note(weekNotes.map(\.info), campaignID: campaign.id, week: weekStart) }
     private var unit: WeightUnit { WeightUnit(rawValue: unitRaw) ?? .kg }
@@ -53,7 +55,7 @@ struct WeeklyReviewSheet: View {
                                   trend: Metrics.weightTrend(snaps, through: today, smoothingDays: smoothing, seeds: seeds),
                                   maintenance: Maintenance.estimate(snaps, through: end, smoothingDays: smoothing, seeds: seeds, profile: MaintenanceProfile.load()),
                                   week: weekStart, today: today, required: RequiredTrackers.parse(requiredRaw),
-                                  includeCycle: trackCycle, includeSick: trackSick, useLb: unit == .lb, weekNote: savedNote)
+                                  includeCycle: trackCycle, includeSick: trackSick, useLb: unit == .lb, weekNote: savedNote, weekPriority: weekPriority)
     }
 
     var body: some View {
@@ -69,6 +71,7 @@ struct WeeklyReviewSheet: View {
                         }.pickerStyle(.segmented)
                     }
                     summaryCard(r)
+                    if let p = weekPriority { priorityCard(p) }
                     if r.verdict != .notEnoughData {
                         metricsCard(r)
                         if !r.ratings.isEmpty { ratingsCard(r) }
@@ -125,6 +128,13 @@ struct WeeklyReviewSheet: View {
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
         .background(theme.card, in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    private func priorityCard(_ p: String) -> some View {
+        Card(title: "Your priority for this week") {
+            Label { Text("“\(p)”").font(.subheadline).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "flag.fill").foregroundStyle(theme.accent) }
+            Text("What you said mattered most on last week's review. Weigh the week below against it.").font(.caption).foregroundStyle(theme.muted)
+        }
     }
 
     private func metricsCard(_ r: WeeklyReview) -> some View {

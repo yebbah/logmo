@@ -55,11 +55,14 @@ struct StreaksView: View {
         let log = Metrics.streak(snaps, today: today)
         let daily = Metrics.goalStreak(snaps, timeline: t, today: today)
         let weekly = Metrics.weeklyStreak(snaps, timeline: t, today: today)
+        // A streak that ends yesterday is still alive while today is open; say so, so it isn't read as today's result.
+        let todaySnap = snaps.first { cal.isDate($0.date, inSameDayAs: today) }
+        let dailyOpen = daily.current > 0 && !Metrics.dayGoalStatus(todaySnap, goals: t.goals(forDay: today)).allMet
         return Card(title: "Streaks") {
             HStack(alignment: .top, spacing: 12) {
                 streakTile("Logging", log.current, log.longest, "days",
                            "Consecutive days with any entry logged. A day you haven't logged yet today doesn't break it. Streaks run across campaigns.")
-                streakTile("Daily goals", daily.current, daily.longest, "days",
+                streakTile("Daily goals", daily.current, daily.longest, "days", open: dailyOpen,
                            "Consecutive days on which you weighed in and met every daily goal you set (protein, water, and steps when they are a daily total), against the goals of the campaign that day belonged to. A day outside any campaign has no goals, so it breaks the streak. Today doesn't break it until the day is over.")
                 streakTile("Weekly goal", weekly.current, weekly.longest, "weeks",
                            "Consecutive finished weeks (Monday to Sunday) in which every weekly goal was met: average calories, steps when set as a weekly average, and workout days. A week with no weekly goals, or that belonged to no campaign, counts as not met. The week in progress neither extends nor breaks it.")
@@ -67,7 +70,7 @@ struct StreaksView: View {
         }
     }
 
-    private func streakTile(_ title: String, _ current: Int, _ longest: Int, _ unit: String, _ info: String) -> some View {
+    private func streakTile(_ title: String, _ current: Int, _ longest: Int, _ unit: String, open: Bool = false, _ info: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 2) {
                 Text(title).font(.caption.weight(.semibold)).foregroundStyle(theme.muted).lineLimit(1).minimumScaleFactor(0.8)
@@ -75,6 +78,7 @@ struct StreaksView: View {
             }
             Text("\(current)").font(.system(size: 34, weight: .bold, design: .rounded))
             Text(current == 1 ? String(unit.dropLast()) : unit).font(.caption).foregroundStyle(theme.muted)
+            if open { Text("to yesterday; today is open").font(.caption2).foregroundStyle(theme.warn) }
             Text("best \(longest)").font(.caption2).foregroundStyle(theme.muted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -121,7 +125,7 @@ struct StreaksView: View {
                     let st = Metrics.dayGoalStatus(map[d], goals: goals)
                     let beforeStart = firstLogged.map { d < $0 } ?? true   // before the first logged day: nothing was tracked
                     let ok: Bool? = (goals?.hasDailyGoals ?? false) && !beforeStart
-                        ? (st.allMet ? true : (d == today && map[d] == nil ? nil : false)) : nil
+                        ? (st.allMet ? true : (d == today ? nil : false)) : nil          // today is still open: hollow until it is met, never a red cross
                     VStack(spacing: 4) {
                         StatusIcon(ok: ok)
                         Text(d.formatted(.dateTime.weekday(.narrow))).font(.caption2).foregroundStyle(theme.muted)

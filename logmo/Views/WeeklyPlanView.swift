@@ -120,6 +120,8 @@ struct WeekRowCard: View {
     @Environment(\.theme) private var theme
     @AppStorage(SettingsKey.unit) private var unitRaw = WeightUnit.kg.rawValue
     let row: WeekPlanRow
+    var priority: String? = nil        // what the person said mattered most this week (written on last week's review)
+    var note: String? = nil            // the person's note on how this week went
     var plain = false                  // no card of its own, for use inside another card
     var onEdit: (() -> Void)? = nil
     var onKeep: (() -> Void)? = nil
@@ -162,6 +164,9 @@ struct WeekRowCard: View {
                 }
             }
             GoalsLine(goals: row.goals, previous: row.previous)
+            if let priority {
+                Label { Text("Priority: “\(priority)”").font(.footnote).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "flag.fill").foregroundStyle(theme.accent) }
+            }
 
             if row.phase != .future, row.days > 0 {
                 HStack(spacing: 8) {
@@ -177,6 +182,9 @@ struct WeekRowCard: View {
             if row.proteinDays > 0 {
                 Label("Protein goal reached \(row.proteinHit) of \(row.proteinDays) \(row.proteinDays == 1 ? "day" : "days")" + (row.phase == .current ? " (so far)" : ""),
                       systemImage: "fork.knife").font(.caption).foregroundStyle(theme.muted).labelStyle(.titleAndIcon)
+            }
+            if let note {
+                Label { Text("“\(note)”").font(.footnote).italic().fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "text.quote").foregroundStyle(theme.muted) }
             }
             if row.phase == .past {
                 Label("Locked", systemImage: "lock.fill").font(.caption2).foregroundStyle(theme.muted)
@@ -228,6 +236,7 @@ struct WeeklyPlanView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @AppStorage(SettingsKey.required) private var requiredRaw = RequiredTrackers.defaultRaw
+    @Query private var weekNoteRows: [WeekNote]
     @Query(sort: \Campaign.number) private var campaigns: [Campaign]
     @Query(sort: \DayLog.day) private var logs: [DayLog]
     @Query private var weekGoals: [WeekGoal]
@@ -243,6 +252,13 @@ struct WeeklyPlanView: View {
     struct EditTarget: Identifiable { var week: Date; var prefill: GoalSet? = nil; var id: Date { week } }
 
     private var today: Date { Calendar.current.startOfDay(for: Date()) }
+
+    private enum Focus { case priority, note }
+    /// The person's priority for a week (written on the review before it) or their note on it.
+    private func focus(_ r: WeekPlanRow, _ f: Focus) -> String? {
+        let notes = weekNoteRows.map(\.info)
+        return f == .priority ? WeekNoteRules.weekPriority(notes, campaignID: campaign.id, week: r.weekStart) : WeekNoteRules.note(notes, campaignID: campaign.id, week: r.weekStart)
+    }
 
     var body: some View {
         let infos = campaigns.map(\.info)
@@ -273,20 +289,20 @@ struct WeeklyPlanView: View {
                 if !current.isEmpty {
                     sectionTitle("This week")
                     ForEach(current) { r in
-                        WeekRowCard(row: r, onEdit: editable ? { editing = EditTarget(week: r.weekStart) } : nil,
+                        WeekRowCard(row: r, priority: focus(r, .priority), note: focus(r, .note), onEdit: editable ? { editing = EditTarget(week: r.weekStart) } : nil,
                                     onKeep: editable ? { PlanStore.confirm(context, campaignID: campaign.id, week: r.weekStart) } : nil)
                     }
                 }
                 if !future.isEmpty {
                     sectionTitle("Plan ahead")
                     ForEach(future) { r in
-                        WeekRowCard(row: r, onEdit: editable ? { editing = EditTarget(week: r.weekStart) } : nil,
+                        WeekRowCard(row: r, priority: focus(r, .priority), note: focus(r, .note), onEdit: editable ? { editing = EditTarget(week: r.weekStart) } : nil,
                                     onKeep: editable ? { PlanStore.confirm(context, campaignID: campaign.id, week: r.weekStart) } : nil)
                     }
                 }
                 if !past.isEmpty {
                     sectionTitle("Past weeks")
-                    ForEach(Array(past)) { r in WeekRowCard(row: r) }
+                    ForEach(Array(past)) { r in WeekRowCard(row: r, priority: focus(r, .priority), note: focus(r, .note)) }
                     Text("Past weeks are locked, because changing one would change its result and your streaks. \"n of 7 days\" is how many days complied under that week's goals.")
                         .font(.caption2).foregroundStyle(theme.muted).padding(.horizontal, 2)
                 }
@@ -381,12 +397,9 @@ struct WeeklyPlanCard: View {
 
     @ViewBuilder private func weekEntry(_ r: WeekPlanRow) -> some View {
         Divider()
-        WeekRowCard(row: r, plain: true)
+        WeekRowCard(row: r, priority: campaign.flatMap { WeekNoteRules.weekPriority(weekNotes, campaignID: $0.id, week: r.weekStart) },
+                    note: campaign.flatMap { WeekNoteRules.note(weekNotes, campaignID: $0.id, week: r.weekStart) }, plain: true)
         if let c = campaign {
-            if let n = WeekNoteRules.note(weekNotes, campaignID: c.id, week: r.weekStart) {
-                Label { Text("“\(n)”").font(.footnote).italic().fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "text.quote").foregroundStyle(theme.muted) }
-                    .foregroundStyle(.primary)
-            }
             if r.days > 0 {
                 Button { reviewing = ReviewTarget(week: r.weekStart) } label: {
                     Label(r.phase == .current ? "Review so far" : "Weekly review", systemImage: "list.clipboard").font(.subheadline.weight(.semibold))

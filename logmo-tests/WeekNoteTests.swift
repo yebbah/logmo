@@ -121,4 +121,24 @@ final class WeekNoteStoreTests: XCTestCase {
         let p = SuggestionRules.compose(s, a, calories: 2000, steps: 8000, workouts: 3)
         XCTAssertTrue(p.why.contains { $0.text.contains("Ate out three times") })
     }
+
+    func testAWeeksPriorityIsWhatWasWrittenOnTheReviewBeforeIt() {
+        let id = UUID(), cal = Calendar.current
+        let thisWeek = Metrics.weekStart(of: Date()), lastWeek = cal.date(byAdding: .day, value: -7, to: thisWeek)!
+        let notes = [WeekNoteInfo(campaignID: id, weekStart: lastWeek, text: "", priority: "Walk after dinner"),
+                     WeekNoteInfo(campaignID: id, weekStart: thisWeek, text: "Busy", priority: "Four lifting days")]
+        XCTAssertEqual(WeekNoteRules.weekPriority(notes, campaignID: id, week: thisWeek), "Walk after dinner")      // set last week, for this week
+        XCTAssertEqual(WeekNoteRules.priority(notes, campaignID: id, week: thisWeek), "Four lifting days")          // set this week, for next week
+        XCTAssertNil(WeekNoteRules.weekPriority(notes, campaignID: id, week: lastWeek))
+        XCTAssertNil(WeekNoteRules.weekPriority(notes, campaignID: UUID(), week: thisWeek))
+    }
+
+    func testThePriorityForTheWeekReachesTheReviewFacts() {
+        let cal = Calendar.current, today = cal.startOfDay(for: Date()), ws = Metrics.weekStart(of: today)
+        let c = CampaignInfo(number: 2, kind: .cut, targetWeightKg: 70, start: cal.date(byAdding: .day, value: -30, to: ws)!, plannedWeeks: 8, startWeightKg: 80)
+        let r = ReviewRules.review(campaign: c, snaps: [], timeline: GoalTimeline([], campaigns: [c]), measurements: [], trend: [], maintenance: nil, week: ws, today: today,
+                                   required: [], includeCycle: false, includeSick: false, useLb: false, weekNote: nil, weekPriority: "Walk after dinner")
+        XCTAssertEqual(r.weekPriority, "Walk after dinner")
+        XCTAssertTrue(r.facts.contains("priority for this week"))
+    }
 }

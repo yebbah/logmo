@@ -13,6 +13,7 @@ struct GoalsCard: View {
     let onPlan: () -> Void
     var onSuggest: (() -> Void)? = nil     // "Suggest next week", only for a campaign that is running
     var onReview: (() -> Void)? = nil      // "Review" the week, only for a campaign that is running
+    var weekNotes: [WeekNoteInfo] = []     // the person's notes, for this week's priority
 
     private var cal: Calendar { .current }
     private var today: Date { cal.startOfDay(for: Date()) }
@@ -87,15 +88,42 @@ struct GoalsCard: View {
                     }
                 }
             }
-            Divider()
-            HStack(spacing: 16) {
-                if live || upcoming { Button("Edit goals", action: onEdit) }
-                Button("Weekly plan", action: onPlan)
-                if live, let onSuggest { Button { onSuggest() } label: { Label("Suggest", systemImage: "sparkles") } }
-                if live, let onReview { Button("Review", action: onReview) }
+            if let p = weekNotes.isEmpty ? nil : WeekNoteRules.weekPriority(weekNotes, campaignID: campaign.id, week: ws) {
+                Divider()
+                VStack(alignment: .leading, spacing: 6) {
+                    sectionLabel("Priority this week")
+                    Label { Text("“\(p)”").font(.subheadline).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "flag.fill").foregroundStyle(theme.accent) }
+                    Text("From last week's review.").font(.caption).foregroundStyle(theme.muted)
+                }
             }
-        .font(.subheadline).buttonStyle(.borderless)
+            if let n = WeekNoteRules.priority(weekNotes, campaignID: campaign.id, week: ws) {
+                if WeekNoteRules.weekPriority(weekNotes, campaignID: campaign.id, week: ws) == nil { Divider() }
+                VStack(alignment: .leading, spacing: 6) {
+                    sectionLabel("Priority for next week")
+                    Label { Text("“\(n)”").font(.subheadline).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "flag").foregroundStyle(theme.accent) }
+                }
+            }
+            Divider()
+            // Four links don't fit on one line on a narrow phone, so they wrap onto two rows instead of squeezing a label.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) { actionButtons }
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 16) { if live || upcoming { Button("Edit goals", action: onEdit) }; Button("Weekly plan", action: onPlan) }
+                    HStack(spacing: 16) {
+                        if live, let onSuggest { Button { onSuggest() } label: { Label("Suggest", systemImage: "sparkles") } }
+                        if live, let onReview { Button("Review", action: onReview) }
+                    }
+                }
+            }
+            .font(.subheadline).buttonStyle(.borderless)
         }
+    }
+
+    @ViewBuilder private var actionButtons: some View {
+        if live || upcoming { Button("Edit goals", action: onEdit).lineLimit(1) }
+        Button("Weekly plan", action: onPlan).lineLimit(1)
+        if live, let onSuggest { Button { onSuggest() } label: { Label("Suggest", systemImage: "sparkles") }.lineLimit(1) }
+        if live, let onReview { Button("Review", action: onReview).lineLimit(1) }
     }
 
     private func sectionLabel(_ t: String) -> some View {

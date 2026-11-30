@@ -14,6 +14,7 @@ struct DashboardView: View {
     @AppStorage("campaignFilter") private var filterRaw = "current"      // current | overall | <campaign id>
     @Query(sort: \DayLog.day) private var logs: [DayLog]
     @Query private var weekGoals: [WeekGoal]
+    @Query private var weekNotes: [WeekNote]
     @Query(sort: \Campaign.number) private var campaigns: [Campaign]
 
     @State private var goalsTarget: GoalsTarget?
@@ -67,7 +68,7 @@ struct DashboardView: View {
                                       onEdit: { goalsTarget = GoalsTarget(campaign: gc, week: nil) },
                                       onPlan: { planCampaign = gc },
                                       onSuggest: { suggestCampaign = gc },
-                                      onReview: { reviewCampaign = gc }).id("goals")
+                                      onReview: { reviewCampaign = gc }, weekNotes: weekNotes.map(\.info)).id("goals")
                         }
                         PerformanceCard(snaps: snaps, trend: trend, scope: scope, targetKg: selected?.targetWeightKg).id("performance")
                         MaintenanceCard(snaps: snaps, timeline: timeline, scope: scope, smoothing: smoothing, seeds: seeds, profile: MaintenanceProfile.load()).id("maintenance")

@@ -1,6 +1,18 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (13)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (14)". The PRD version each build was made to is given next to it.
+
+## Build 14 (version 1.0.0), PRD v21.11, 30 November 2026
+
+**New**
+- **The week's priority is visible.** What you wrote under "What matters most next week?" is shown as the priority for the week that follows: on the Dashboard's Goals card (**Priority this week**, and **Priority for next week** once you've written it), at the top of the weekly review, and on each week in a campaign's detailed view and in the Weekly plan, beside your note on that week.
+
+**Fixed**
+- **The Goals card's links no longer squeeze.** With Edit goals, Weekly plan, Suggest and Review, the last two now wrap to a second row on a narrow phone instead of "Suggest" breaking into two lines.
+- **Streaks tab: today no longer shows a red cross while it's open.** The "Daily goals, last 7 days" strip showed today as failed as soon as something was logged, while the Daily goals streak still counted to yesterday, which looked like a broken streak still being shown. Today is now hollow until its goals are met, and a streak that ends yesterday says "to yesterday; today is open".
+
+**Documentation**
+- PRD v21.11 (decisions D170 and D171).
 
 ## Build 13 (version 1.0.0), PRD v21.10, 30 November 2026
 

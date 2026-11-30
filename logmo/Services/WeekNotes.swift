@@ -29,6 +29,11 @@ enum WeekNoteRules {
         find(notes, campaignID, week, cal).flatMap { clean($0.priority) }
     }
 
+    /// The priority for `week`: what the person wrote on the weekly review of the week before, as the thing that matters most now.
+    static func weekPriority(_ notes: [WeekNoteInfo], campaignID: UUID, week: Date, calendar cal: Calendar = .current) -> String? {
+        priority(notes, campaignID: campaignID, week: cal.date(byAdding: .day, value: -7, to: cal.startOfDay(for: week))!, calendar: cal)
+    }
+
     /// What the person told the app for planning from `window`'s week: the note on how that week went, and the priority for the
     /// week after it. When the review was written in a later week (for example on the Monday after), that week's words count too
     /// and win, being the more recent: this is why a note written on "this week" still reaches a plan assessed on last week.
