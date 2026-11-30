@@ -114,6 +114,20 @@ enum CampaignStore {
         return .success(())
     }
 
+    /// Change how often measurements are asked for and whether progress photos are, for a campaign that is running or hasn't started.
+    /// Measurements already taken stay; what is due follows the new setting from now on.
+    @discardableResult
+    static func setMeasurement(_ context: ModelContext, _ campaign: Campaign, everyDays: Int, photoPrompt: Bool, today: Date = Date()) -> Result<Void, CampaignError> {
+        let info = campaign.info
+        let cal = Calendar.current
+        guard !campaign.isDefault, CampaignRules.lastDay(info).map({ $0 >= cal.startOfDay(for: today) }) ?? true else { return .failure(.notEditable) }
+        campaign.measureEveryDays = everyDays
+        campaign.photoPrompt = photoPrompt
+        campaign.updatedAt = Date()
+        try? context.save()
+        return .success(())
+    }
+
     /// Set or change the target weight of a campaign that hasn't ended.
     static func setTarget(_ context: ModelContext, _ campaign: Campaign, kg: Double?) -> Result<Void, CampaignError> {
         guard !campaign.isDefault, campaign.end == nil else { return .failure(.notEditable) }

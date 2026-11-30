@@ -46,7 +46,7 @@ Fields show a hint when you have a goal, for example "goal 150" for protein, and
 
 ### Body measurements
 
-Measure with a tape, in centimetres, relaxed and at about the same time of day: **waist at the navel**, **waist 2 in (about 5 cm) below** and **2 in above** the navel, **chest**, **thighs**, **calves** and **biceps** (relaxed). Everything is optional.
+Measure with a tape, in centimetres, relaxed and at about the same time of day: **waist at the navel**, **waist 2 in (about 5 cm) below** and **2 in above** the navel, **hips** (at the widest point), **chest**, **thighs**, **calves** and **biceps** (relaxed). Everything is optional.
 
 - **Set how often per campaign.** When you start a campaign (or edit one that hasn't started), choose **Measurements and photos: Off, Weekly, Biweekly or Monthly** (monthly means every four weeks). Measurements are always due on the **first day** (your baseline) and again in the **last week** (your end state), with the cadence in between.
 - **Progress photos.** Turn on **Ask about progress photos on those days** and the Log screen asks "Have you taken your progress photos?" on the same days. logmo records only your yes; the photos themselves stay in your Photos app.
@@ -87,7 +87,7 @@ The Dashboard opens with **which week you are in** ("Week 4 of 8") and this week
 
 ### Campaigns tab
 - **Every campaign has a start and an end.** There is no automatic campaign: you start each one, with a start date and a length (maintenance too). When none covers today the Dashboard and this tab say **No campaign running** and offer **Start a campaign**. Days between campaigns belong to none, so goals, goal streaks and compliance only count days inside a campaign; logging and your charts don't need one. A new campaign can start in the past to cover earlier days you logged.
-- **Running now** shows your campaign, the week and days left. Buttons: **Weekly plan**, **Rename**, **Extend** (1, 2, 4 or 8 weeks) and **End campaign**.
+- **Running now** shows your campaign, the week and days left. Buttons: **Weekly plan**, **Rename**, **Measurements and photos** (how often measurements and progress photos are asked for, changeable any time while it runs or before it starts), **Extend** (1, 2, 4 or 8 weeks) and **End campaign**.
 - **+ New** starts a campaign. It asks for a **starting weight** (filled in with your current trend weight; change it to start afresh). The trend starts from it on the campaign's first day. You can change it later on a running or upcoming campaign, but not once it has ended. It can start today, in the past, or up to a year ahead, and can have a label such as "Summer cut".
 - If a campaign is running, the next one is planned to start after its last day. If you choose a later start, maintenance fills the days in between. Only one campaign can be planned at a time.
 - **Look back** lists every campaign: the weight trend change, compliance, average steps and calories, and a one-sentence summary of how it went. Tap in for the full results, a **Summary** (the result against your target, weekly goals met, your strongest and hardest weeks, and **In your words**: your notes on the weeks and days), and each week's goals. Every week that has begun has a **Weekly review** link that opens that week's review, with your note on it.

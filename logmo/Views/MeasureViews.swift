@@ -95,7 +95,7 @@ struct MeasurementsChartCard: View {
     @State private var hidden: Set<MeasureSite> = []
 
     private let palette: [MeasureSite: Color] = [
-        .navel: .blue, .belowNavel: .indigo, .aboveNavel: .teal, .chest: .orange, .thighs: .green, .calves: .pink, .biceps: .purple,
+        .navel: .blue, .belowNavel: .indigo, .aboveNavel: .teal, .hips: .mint, .chest: .orange, .thighs: .green, .calves: .pink, .biceps: .purple,
     ]
 
     var body: some View {

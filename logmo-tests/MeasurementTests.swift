@@ -148,3 +148,36 @@ final class MeasurementTests: XCTestCase {
         XCTAssertEqual(try context.fetch(FetchDescriptor<Campaign>()).first { !$0.isDefault }?.measureEveryDays, 28)
     }
 }
+
+// MARK: - Hips, and changing the frequency on a running or future campaign
+
+@MainActor
+final class MeasureSettingsTests: XCTestCase {
+    func testHipsAreASiteSavedAndExported() {
+        XCTAssertTrue(MeasureSite.allCases.contains(.hips))
+        XCTAssertEqual(MeasureSite.hips.title, "Hips")
+        let m = BodyMeasures(values: [.hips: 101.5, .navel: 83])
+        XCTAssertEqual(BodyMeasures(raw: m.raw).values[.hips], 101.5)
+        XCTAssertTrue(CSVExport.header.contains("measure_hips_cm"))
+        // the Log screen asks for the sites in order, hips beside the waist ones
+        XCTAssertEqual(MeasureSite.allCases.prefix(4).map(\.rawValue), ["navel", "belowNavel", "aboveNavel", "hips"])
+    }
+
+    func testTheFrequencyAndPhotosCanChangeOnARunningOrFutureCampaignButNotAFinishedOne() throws {
+        let c = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, WeekNote.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let ctx = c.mainContext, cal = Calendar.current, today = cal.startOfDay(for: Date())
+        func day(_ n: Int) -> Date { cal.date(byAdding: .day, value: n, to: today)! }
+        let running = Campaign(CampaignInfo(number: 2, kind: .cut, start: day(-7), plannedWeeks: 4, startWeightKg: 82))
+        let future = Campaign(CampaignInfo(number: 3, kind: .bulk, start: day(40), plannedWeeks: 4, startWeightKg: 80))
+        let done = Campaign(CampaignInfo(number: 1, kind: .cut, start: day(-60), plannedWeeks: 4, end: day(-33), startWeightKg: 85))
+        [running, future, done].forEach(ctx.insert)
+        XCTAssertNoThrow(try CampaignStore.setMeasurement(ctx, running, everyDays: 7, photoPrompt: true, today: today).get())
+        XCTAssertEqual(running.measureEveryDays, 7); XCTAssertTrue(running.photoPrompt)
+        XCTAssertNoThrow(try CampaignStore.setMeasurement(ctx, future, everyDays: 28, photoPrompt: false, today: today).get())
+        XCTAssertEqual(future.measureEveryDays, 28)
+        XCTAssertThrowsError(try CampaignStore.setMeasurement(ctx, done, everyDays: 7, photoPrompt: true, today: today).get())
+        XCTAssertEqual(done.measureEveryDays, 0)
+        XCTAssertNoThrow(try CampaignStore.setMeasurement(ctx, running, everyDays: 0, photoPrompt: false, today: today).get())   // and back off
+        XCTAssertEqual(running.measureEveryDays, 0)
+    }
+}

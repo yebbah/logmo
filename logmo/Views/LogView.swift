@@ -115,14 +115,50 @@ struct LogView: View {
     @State private var baseline = DayDraft()      // what is saved; autosave runs when the draft differs
     @State private var loadedDay: Date?
     @State private var showPicker = false
+    @State private var lastReminderRefresh = Date.distantPast
 
     private var unit: WeightUnit { WeightUnit(rawValue: unitRaw) ?? .kg }
     private var today: Date { Calendar.current.startOfDay(for: Date()) }
 
-    /// Goals in force for the day being edited, shown as hints in the empty fields.
-    private var goals: GoalSet? {
-        GoalTimeline(weekGoals, campaigns: campaigns.map(\.info)).goals(forDay: date)
+    /// Things worked out from all the logs, goals and campaigns. Typing changes the draft many times a second and redraws this whole
+    /// screen each time, so they are worked out once per change of the stored data (or of the day shown), not once per keystroke.
+    private final class Memo {
+        struct Key: Equatable {
+            var date: Date
+            var logs: Int, logsStamp: Date?
+            var goals: Int, goalsStamp: Date?
+            var campaigns: Int, campaignsStamp: Date?
+        }
+        var key: Key?
+        var infos: [CampaignInfo] = []
+        var goals: GoalSet?
+        var measures: [MeasureEntry] = []
+        var photoDays: [Date] = []
+        var history: [DaySnapshot] = []
+        var day: DayLog?
     }
+    @State private var memo = Memo()
+
+    private var cache: Memo {
+        let k = Memo.Key(date: date, logs: logs.count, logsStamp: logs.lazy.map(\.updatedAt).max(),
+                         goals: weekGoals.count, goalsStamp: weekGoals.lazy.map(\.updatedAt).max(),
+                         campaigns: campaigns.count, campaignsStamp: campaigns.lazy.map(\.updatedAt).max())
+        if memo.key != k {
+            let cal = Calendar.current
+            memo.key = k
+            memo.infos = campaigns.map(\.info)
+            memo.goals = GoalTimeline(weekGoals, campaigns: memo.infos).goals(forDay: date)
+            memo.measures = logs.compactMap { l in l.measures.isEmpty ? nil : MeasureEntry(day: l.day, values: l.measures.values) }
+            memo.photoDays = logs.filter { $0.photosTaken == true }.map(\.day)
+            let from = cal.date(byAdding: .day, value: -28, to: date) ?? date
+            memo.history = logs.filter { $0.day < date && $0.day >= from }.map(\.snapshot)
+            memo.day = logs.first { cal.isDate($0.day, inSameDayAs: date) }
+        }
+        return memo
+    }
+
+    /// Goals in force for the day being edited, shown as hints in the empty fields.
+    private var goals: GoalSet? { cache.goals }
 
     private var showCycle: Bool {
         #if DEBUG
@@ -154,7 +190,8 @@ struct LogView: View {
     private func hint(_ goal: Int?, word: String = "goal") -> String { goal.map { "\(word) \($0.formatted())" } ?? "—" }
 
     private func existing(_ day: Date) -> DayLog? {
-        logs.first { Calendar.current.isDate($0.day, inSameDayAs: day) }
+        if Calendar.current.isDate(day, inSameDayAs: date) { return cache.day }          // the day on screen: kept, not searched for on every redraw
+        return logs.first { Calendar.current.isDate($0.day, inSameDayAs: day) }
     }
 
     private var dateLabel: String {
@@ -221,23 +258,23 @@ struct LogView: View {
 
     /// The campaign asks for measurements today and none has been taken since the latest due date.
     private var measurementsDue: Bool {
-        guard date == today, let c = CampaignRules.campaign(for: date, in: campaigns.map(\.info)) else { return false }
+        guard date == today, let c = CampaignRules.campaign(for: date, in: cache.infos) else { return false }
         return MeasureRules.isDue(c, entries: measureEntries, today: date)
     }
 
     /// The campaign asks for progress photos on its measurement days, and none has been confirmed since the latest due date.
     private var photosDue: Bool {
-        guard date == today, let c = CampaignRules.campaign(for: date, in: campaigns.map(\.info)) else { return false }
-        return MeasureRules.isPhotoDue(c, photoDays: logs.filter { $0.photosTaken == true }.map(\.day), today: date)
+        guard date == today, let c = CampaignRules.campaign(for: date, in: cache.infos) else { return false }
+        return MeasureRules.isPhotoDue(c, photoDays: cache.photoDays, today: date)
     }
 
     private var photoPromptOn: Bool {
-        CampaignRules.campaign(for: date, in: campaigns.map(\.info))?.photoPrompt == true
+        CampaignRules.campaign(for: date, in: cache.infos)?.photoPrompt == true
     }
 
     /// Shown when the day's campaign asks for measurements, or any day once something has been measured (so any day can add one).
     private var showMeasurements: Bool {
-        guard let c = CampaignRules.campaign(for: date, in: campaigns.map(\.info)) else { return !draft.measures.isEmpty }
+        guard let c = CampaignRules.campaign(for: date, in: cache.infos) else { return !draft.measures.isEmpty }
         return c.measureEveryDays > 0 || !draft.measures.isEmpty || !measureEntries.isEmpty
     }
 
@@ -246,9 +283,7 @@ struct LogView: View {
         measureEntries.filter { $0.day < date }.max { $0.day < $1.day }
     }
 
-    private var measureEntries: [MeasureEntry] {
-        logs.compactMap { l in l.measures.isEmpty ? nil : MeasureEntry(day: l.day, values: l.measures.values) }
-    }
+    private var measureEntries: [MeasureEntry] { cache.measures }
 
     var body: some View {
         NavigationStack {
@@ -401,12 +436,12 @@ struct LogView: View {
             .onChange(of: existing(date)?.updatedAt) { _, _ in if draft == baseline { load(date) } }     // a Health update arrived while viewing
             .onChange(of: date) { old, new in save(day: old); load(new); syncHealth(force: true) }      // an older day is filled from Health too
             .onChange(of: nav.tab) { old, tab in           // opening the Log tab always starts on today; leaving it saves what was typed
-                if old == 2, tab != 2 { save() }
+                if old == 2, tab != 2 { save(); refreshReminders() }
                 let t = Calendar.current.startOfDay(for: Date())
                 if tab == 2, date != t { date = t }
             }
             .onChange(of: scenePhase) { _, phase in
-                if phase != .active { save(); lastActive = Date(); return }
+                if phase != .active { save(); refreshReminders(); lastActive = Date(); return }
                 // Back in front: if the day has changed since, move on to the new day, so today's entries aren't filed under yesterday.
                 let show = DayRollover.dayToShow(shown: date, lastActive: lastActive, now: Date())
                 lastActive = Date()
@@ -416,7 +451,7 @@ struct LogView: View {
             // Autosave: shortly after the last change, so typing isn't interrupted.
             .task(id: draft) {
                 guard draft != baseline else { return }
-                try? await Task.sleep(for: .milliseconds(600))
+                try? await Task.sleep(for: .milliseconds(1500))        // saved after a real pause, and always when the tab or the app is left
                 if !Task.isCancelled { save() }
             }
             }
@@ -428,7 +463,7 @@ struct LogView: View {
 
     /// Why today's numbers stand out, worked out from the draft so the prompt follows what is typed.
     private var outlierReasons: [String] {
-        let h = logs.filter { $0.day < date }.map(\.snapshot)
+        let h = cache.history
         let wKg = Double(draft.weight.replacingOccurrences(of: ",", with: ".")).map(unit.toKg)
         return RemarkRules.outliers(steps: Int(draft.steps), waterMl: Int(draft.water), calories: Int(draft.calories), weightKg: wKg,
                                     isToday: date == today, history: h, goals: goals, day: date, useLb: unit == .lb)
@@ -684,6 +719,11 @@ struct LogView: View {
         loadedDay = day
     }
 
+    private func refreshReminders() {
+        lastReminderRefresh = Date()
+        Task { await DailyReminder.refresh(context) }
+    }
+
     private func save(day: Date? = nil) {
         let d = Calendar.current.startOfDay(for: day ?? date)
         guard loadedDay.map({ Calendar.current.isDate($0, inSameDayAs: d) }) ?? false else { return }
@@ -697,7 +737,8 @@ struct LogView: View {
         }
         try? context.save()
         baseline = draft
-        Task { await DailyReminder.refresh(context) }          // goals met today? then today's reminder is cancelled
+        // Goals met today? then today's reminder is cancelled. Planning notifications is not free, so not on every save while typing.
+        if Date().timeIntervalSince(lastReminderRefresh) > 20 { refreshReminders() }
     }
 }
 

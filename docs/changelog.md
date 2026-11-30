@@ -1,6 +1,19 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (20)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (21)". The PRD version each build was made to is given next to it.
+
+## Build 21 (version 1.0.0), PRD v21.18, 1 December 2026
+
+**New**
+- **Hips** are now a measurement site (at the widest point), beside the waist ones, in the chart and table and in the CSV (`measure_hips_cm`).
+- **Change how often measurements and progress photos are asked for** on a running campaign (a new **Measurements and photos** button on its card) or an upcoming one. What you've already measured stays; what is due follows the new setting.
+- **Another new logo,** from the artwork you supplied: the same icon, launch and in-app logo, regenerated from it.
+
+**Changed**
+- **The Log screen is quicker while you type.** It used to work out the goals, the measurement history and more for every keystroke, and saved (and replanned reminders) after every half-second pause. It now works those out only when the data or the day changes, saves after a pause of a second and a half (and always when you leave the tab or the app), and replans reminders at most every 20 seconds.
+
+**Documentation**
+- PRD v21.18 (decisions D179 to D182).
 
 ## Build 20 (version 1.0.0), PRD v21.17, 30 November 2026
 

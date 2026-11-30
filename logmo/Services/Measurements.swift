@@ -2,7 +2,7 @@ import Foundation
 
 /// Body measurements: typed in, in centimetres, on the days a campaign asks for them (or any day). Never read from Apple Health.
 enum MeasureSite: String, CaseIterable, Identifiable, Codable {
-    case navel, belowNavel, aboveNavel, chest, thighs, calves, biceps
+    case navel, belowNavel, aboveNavel, hips, chest, thighs, calves, biceps
     var id: String { rawValue }
 
     var title: String {
@@ -10,6 +10,7 @@ enum MeasureSite: String, CaseIterable, Identifiable, Codable {
         case .navel: "Waist at navel"
         case .belowNavel: "Waist 2 in below navel"
         case .aboveNavel: "Waist 2 in above navel"
+        case .hips: "Hips"
         case .chest: "Chest"
         case .thighs: "Thighs"
         case .calves: "Calves"
@@ -22,13 +23,14 @@ enum MeasureSite: String, CaseIterable, Identifiable, Codable {
         case .navel: "Navel"
         case .belowNavel: "2 in below"
         case .aboveNavel: "2 in above"
+        case .hips: "Hips"
         case .chest: "Chest"
         case .thighs: "Thighs"
         case .calves: "Calves"
         case .biceps: "Biceps"
         }
     }
-    var hint: String? { self == .biceps ? "relaxed" : (self == .belowNavel || self == .aboveNavel ? "about 5 cm" : nil) }
+    var hint: String? { self == .biceps ? "relaxed" : (self == .belowNavel || self == .aboveNavel ? "about 5 cm" : (self == .hips ? "widest point" : nil)) }
     var isWaist: Bool { self == .navel || self == .belowNavel || self == .aboveNavel }
 }
 

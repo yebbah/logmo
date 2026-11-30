@@ -1,5 +1,5 @@
-// Builds every logo asset from the designer's source image (assets/brand/logmo-logo-source.png: a white rounded tile holding a
-// circular mark with a wave and the word "logmo"). Run from the repo root:
+// Builds every logo asset from the designer's source image (assets/brand/logmo-logo-source.png: a ring around a wave with three
+// readings, and the word "logmo" under it, on a transparent or white ground). Run from the repo root:
 //   swiftc tools/make-logo-assets.swift -o /tmp/make-logo-assets && /tmp/make-logo-assets assets/brand/logmo-logo-source.png logmo/Assets.xcassets
 // Writes: AppIcon.appiconset/AppIcon.png (1024, mark and wordmark on white, full bleed: iOS rounds the corners),
 //         LogoMark.imageset/LogoMark@2x.png, @3x.png (the mark alone on white, for the in-app logo),
@@ -20,6 +20,7 @@ func whitened(_ img: CGImage) -> CGImage {
     let w = img.width, h = img.height
     let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: space,
                         bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    ctx.setFillColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
     ctx.draw(img, in: CGRect(x: 0, y: 0, width: w, height: h))
     let px = ctx.data!.assumingMemoryBound(to: UInt8.self)
     for i in 0..<(w * h) {
@@ -44,19 +45,17 @@ func canvas(_ size: Int, alpha: Bool) -> CGContext {
 let image = whitened(source)
 
 // Regions of the source, in its pixels (top-left origin).
-let cardSquare = CGRect(x: 100, y: 106, width: 1045, height: 1045)        // the tile's square interior
-let content = CGRect(x: 225, y: 185, width: 810, height: 885)             // the mark and the wordmark (no shadow, no tile edge)
-let markRect = CGRect(x: 300, y: 190, width: 640, height: 615)             // the circle and wave alone (stops above the wordmark)
+let content = CGRect(x: 110, y: 130, width: 1040, height: 1050)           // the mark and the wordmark
+let markRect = CGRect(x: 265, y: 120, width: 710, height: 700)            // the ring and wave alone (stops above the wordmark)
 
-// App icon: the content, in the same place relative to the tile, on pure white.
+// App icon: the artwork centred on pure white, with air round it. iOS rounds the corners.
 do {
     let s = 1024, ctx = canvas(s, alpha: false)
     ctx.setFillColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: s, height: s))
-    let k = CGFloat(s) / cardSquare.width * 0.92                             // a little air round the artwork
-    let cx = CGFloat(s) / 2, cy = CGFloat(s) / 2
-    let crop = image.cropping(to: content)!
+    let k = CGFloat(s) * 0.80 / content.width
     ctx.interpolationQuality = .high
-    ctx.draw(crop, in: CGRect(x: cx - content.width * k / 2, y: cy - content.height * k / 2, width: content.width * k, height: content.height * k))
+    ctx.draw(image.cropping(to: content)!, in: CGRect(x: (CGFloat(s) - content.width * k) / 2, y: (CGFloat(s) - content.height * k) / 2,
+                                                     width: content.width * k, height: content.height * k))
     write(ctx.makeImage()!, to: assets.appendingPathComponent("AppIcon.appiconset/AppIcon.png"))
 }
 

@@ -23,6 +23,7 @@ struct CampaignsView: View {
     @State private var editUpcoming: Campaign?
     @State private var startWeightTarget: Campaign?
     @State private var targetSheet: Campaign?
+    @State private var measureSheet: Campaign?
     @State private var extendBlocked = false
     @State private var confirmEnd = false
     @State private var confirmCancel = false
@@ -101,6 +102,7 @@ struct CampaignsView: View {
             .sheet(isPresented: $showNew) { NewCampaignForm(minStart: newMinStart) }
             .sheet(item: $startWeightTarget) { StartWeightSheet(campaign: $0) }
             .sheet(item: $targetSheet) { TargetWeightSheet(campaign: $0) }
+            .sheet(item: $measureSheet) { MeasureSettingsSheet(campaign: $0) }
             .sheet(item: $editUpcoming) { m in
                 EditUpcomingForm(campaign: m, earliest: CampaignRules.earliestUpcomingStart(existing: infos, excluding: m.id, today: today))
             }
@@ -166,6 +168,9 @@ struct CampaignsView: View {
                 }
             }
             if real {
+                actionButton("Measurements and photos") { measureSheet = m }
+            }
+            if real {
                 HStack(spacing: 10) {
                     Menu {
                         ForEach([1, 2, 4, 8], id: \.self) { w in
@@ -204,6 +209,9 @@ struct CampaignsView: View {
             HStack(spacing: 10) {
                 actionButton("Edit dates & length", prominent: true) { editUpcoming = m }
                 actionButton("Weekly plan") { planCampaign = c }
+            }
+            HStack(spacing: 10) {
+                actionButton("Measurements and photos") { measureSheet = m }
             }
             HStack(spacing: 10) {
                 actionButton("Rename") { renameText = c.label ?? ""; renameTarget = m }
@@ -818,6 +826,51 @@ struct TargetWeightSheet: View {
         case .success: dismiss()
         case .failure: error = "This campaign has ended, so its target can't change."
         }
+    }
+}
+
+// MARK: - Measurements and photos
+
+/// Change how often measurements and progress photos are asked for, on a campaign that is running or hasn't started.
+struct MeasureSettingsSheet: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    let campaign: Campaign
+
+    @State private var every = 0
+    @State private var photos = false
+    @State private var loaded = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    MeasureCadencePicker(everyDays: $every, photos: $photos, start: campaign.start, weeks: campaign.plannedWeeks ?? 8)
+                } footer: {
+                    Text("A measurement is always due on the campaign's first day and in its last week, whatever the frequency. Changing it doesn't touch what you've already measured; what is due follows the new setting from now on.")
+                }
+                .listRowBackground(theme.card)
+            }
+            .scrollContentBackground(.hidden)
+            .background(theme.bg)
+            .navigationTitle("Measurements and photos")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Save") { save() } }
+            }
+            .onAppear {
+                guard !loaded else { return }
+                loaded = true; every = campaign.measureEveryDays; photos = campaign.photoPrompt
+            }
+        }
+        .presentationDetents([.medium])
+    }
+
+    private func save() {
+        CampaignStore.setMeasurement(context, campaign, everyDays: every, photoPrompt: photos)
+        dismiss()
     }
 }
 
