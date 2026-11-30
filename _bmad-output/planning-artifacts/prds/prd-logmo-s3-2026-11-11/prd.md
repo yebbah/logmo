@@ -6,7 +6,7 @@ created: 2026-11-11
 updated: 2026-11-25
 ---
 
-# logmo: Product Requirements (v21.18)
+# logmo: Product Requirements (v21.19)
 
 ## Vision and outcome
 
@@ -484,4 +484,5 @@ These were in the earlier draft and are deliberately deferred. Open questions ar
 | D180 | The measurement frequency and the progress-photo prompt can be changed on a running or upcoming campaign | Decided: the user asked |
 | D181 | The Log screen works out what depends on the stored data once per change of that data, not on every keystroke, saves after a 1.5 s pause (and when the tab or app is left), and plans reminders at most every 20 s | Decided: typing felt slow; the cause is inferred from the code, not measured on a phone |
 | D182 | The logo is replaced again with the artwork the user supplied (the same generator, a new source image) | Decided: the user supplied it |
+| D183 | The app icon, the in-app mark and the launch logo are the ring and wave (no wordmark) on a navy-to-blue gradient; the artwork's own ground is transparent, so the white tile of D177 and D182 was replaced | Decided: the user saw a white background on the icon and chose this option of four |
 | D153 | A weight trend moving the wrong way keeps the verdict below "on track" | Assumption: the weight is what the campaign is for |

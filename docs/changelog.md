@@ -1,6 +1,14 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (21)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (22)". The PRD version each build was made to is given next to it.
+
+## Build 22 (version 1.0.0), PRD v21.19, 1 December 2026
+
+**Changed**
+- **The icon no longer has a white background.** The app icon, the launch logo and the logo on the landing and About screens are now the ring and wave on a navy-to-blue gradient (no wordmark on the icon).
+
+**Documentation**
+- PRD v21.19 (decision D183).
 
 ## Build 21 (version 1.0.0), PRD v21.18, 1 December 2026
 
