@@ -121,6 +121,7 @@ struct WeekRowCard: View {
     @AppStorage(SettingsKey.unit) private var unitRaw = WeightUnit.kg.rawValue
     let row: WeekPlanRow
     var priority: String? = nil        // what the person said mattered most this week (written on last week's review)
+    var priorityCarried = false        // it was carried over from an earlier week rather than written for this one
     var note: String? = nil            // the person's note on how this week went
     var plain = false                  // no card of its own, for use inside another card
     var onEdit: (() -> Void)? = nil
@@ -165,7 +166,7 @@ struct WeekRowCard: View {
             }
             GoalsLine(goals: row.goals, previous: row.previous)
             if let priority {
-                Label { Text("Priority: “\(priority)”").font(.footnote).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "flag.fill").foregroundStyle(theme.accent) }
+                Label { Text((priorityCarried ? "Priority (carried over): “" : "Priority: “") + priority + "”").font(.footnote).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "flag.fill").foregroundStyle(theme.accent) }
             }
 
             if row.phase != .future, row.days > 0 {
@@ -253,6 +254,10 @@ struct WeeklyPlanView: View {
 
     private var today: Date { Calendar.current.startOfDay(for: Date()) }
 
+    private func carried(_ r: WeekPlanRow) -> Bool {
+        WeekNoteRules.weekPriorityInfo(weekNoteRows.map(\.info), campaignID: campaign.id, week: r.weekStart)?.carried ?? false
+    }
+
     private enum Focus { case priority, note }
     /// The person's priority for a week (written on the review before it) or their note on it.
     private func focus(_ r: WeekPlanRow, _ f: Focus) -> String? {
@@ -289,20 +294,20 @@ struct WeeklyPlanView: View {
                 if !current.isEmpty {
                     sectionTitle("This week")
                     ForEach(current) { r in
-                        WeekRowCard(row: r, priority: focus(r, .priority), note: focus(r, .note), onEdit: editable ? { editing = EditTarget(week: r.weekStart) } : nil,
+                        WeekRowCard(row: r, priority: focus(r, .priority), priorityCarried: carried(r), note: focus(r, .note), onEdit: editable ? { editing = EditTarget(week: r.weekStart) } : nil,
                                     onKeep: editable ? { PlanStore.confirm(context, campaignID: campaign.id, week: r.weekStart) } : nil)
                     }
                 }
                 if !future.isEmpty {
                     sectionTitle("Plan ahead")
                     ForEach(future) { r in
-                        WeekRowCard(row: r, priority: focus(r, .priority), note: focus(r, .note), onEdit: editable ? { editing = EditTarget(week: r.weekStart) } : nil,
+                        WeekRowCard(row: r, priority: focus(r, .priority), priorityCarried: carried(r), note: focus(r, .note), onEdit: editable ? { editing = EditTarget(week: r.weekStart) } : nil,
                                     onKeep: editable ? { PlanStore.confirm(context, campaignID: campaign.id, week: r.weekStart) } : nil)
                     }
                 }
                 if !past.isEmpty {
                     sectionTitle("Past weeks")
-                    ForEach(Array(past)) { r in WeekRowCard(row: r, priority: focus(r, .priority), note: focus(r, .note)) }
+                    ForEach(Array(past)) { r in WeekRowCard(row: r, priority: focus(r, .priority), priorityCarried: carried(r), note: focus(r, .note)) }
                     Text("Past weeks are locked, because changing one would change its result and your streaks. \"n of 7 days\" is how many days complied under that week's goals.")
                         .font(.caption2).foregroundStyle(theme.muted).padding(.horizontal, 2)
                 }
@@ -398,6 +403,7 @@ struct WeeklyPlanCard: View {
     @ViewBuilder private func weekEntry(_ r: WeekPlanRow) -> some View {
         Divider()
         WeekRowCard(row: r, priority: campaign.flatMap { WeekNoteRules.weekPriority(weekNotes, campaignID: $0.id, week: r.weekStart) },
+                    priorityCarried: campaign.flatMap { WeekNoteRules.weekPriorityInfo(weekNotes, campaignID: $0.id, week: r.weekStart)?.carried } ?? false,
                     note: campaign.flatMap { WeekNoteRules.note(weekNotes, campaignID: $0.id, week: r.weekStart) }, plain: true)
         if let c = campaign {
             if r.days > 0 {

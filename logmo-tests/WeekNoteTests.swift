@@ -130,7 +130,7 @@ final class WeekNoteStoreTests: XCTestCase {
         XCTAssertEqual(WeekNoteRules.weekPriority(notes, campaignID: id, week: thisWeek), "Walk after dinner")      // set last week, for this week
         XCTAssertEqual(WeekNoteRules.priority(notes, campaignID: id, week: thisWeek), "Four lifting days")          // set this week, for next week
         XCTAssertNil(WeekNoteRules.weekPriority(notes, campaignID: id, week: lastWeek))
-        XCTAssertNil(WeekNoteRules.weekPriority(notes, campaignID: UUID(), week: thisWeek))
+        XCTAssertEqual(WeekNoteRules.weekPriority(notes, campaignID: UUID(), week: thisWeek), "Walk after dinner")      // found for any campaign: the week before may belong to the last one
     }
 
     func testThePriorityForTheWeekReachesTheReviewFacts() {
@@ -155,5 +155,25 @@ final class WeekNoteStoreTests: XCTestCase {
         XCTAssertEqual(rows.count, 1); XCTAssertEqual(rows[0].text, "Good week"); XCTAssertEqual(rows[0].priority, "Four lifting days")
         WeekNoteStore.saveWeekPriority(ctx, campaignID: id, week: thisWeek, priority: "")
         XCTAssertEqual(try ctx.fetch(FetchDescriptor<WeekNote>()).first?.priority, "")
+    }
+
+    func testThePriorityWrittenInAnEarlierCampaignsLastReviewCarriesIntoTheNewCampaign() {
+        let old = UUID(), new = UUID(), cal = Calendar.current
+        let firstWeek = Metrics.weekStart(of: Date()), lastWeekOfOld = cal.date(byAdding: .day, value: -7, to: firstWeek)!
+        let notes = [WeekNoteInfo(campaignID: old, weekStart: lastWeekOfOld, text: "Done", priority: "Start the new cut strong")]
+        let p = WeekNoteRules.weekPriorityInfo(notes, campaignID: new, week: firstWeek)
+        XCTAssertEqual(p, WeekNoteRules.WeekPriority(text: "Start the new cut strong", carried: false))
+    }
+
+    func testWithNothingWrittenTheEarlierPriorityIsCarriedForwardAndMarkedAsSuch() {
+        let id = UUID(), cal = Calendar.current
+        let thisWeek = Metrics.weekStart(of: Date())
+        func ago(_ w: Int) -> Date { cal.date(byAdding: .day, value: -7 * w, to: thisWeek)! }
+        let notes = [WeekNoteInfo(campaignID: id, weekStart: ago(3), text: "", priority: "Protein first")]      // written for the week 2 weeks ago
+        let p = WeekNoteRules.weekPriorityInfo(notes, campaignID: id, week: thisWeek)
+        XCTAssertEqual(p?.text, "Protein first"); XCTAssertEqual(p?.carried, true)
+        let own = notes + [WeekNoteInfo(campaignID: id, weekStart: ago(1), text: "", priority: "Four lifting days")]
+        XCTAssertEqual(WeekNoteRules.weekPriorityInfo(own, campaignID: id, week: thisWeek), WeekNoteRules.WeekPriority(text: "Four lifting days", carried: false))
+        XCTAssertNil(WeekNoteRules.weekPriorityInfo([WeekNoteInfo(campaignID: id, weekStart: ago(8), text: "", priority: "Too old")], campaignID: id, week: thisWeek))
     }
 }

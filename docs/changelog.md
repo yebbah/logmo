@@ -1,6 +1,15 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (16)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (17)". The PRD version each build was made to is given next to it.
+
+## Build 17 (version 1.0.0), PRD v21.14, 30 November 2026
+
+**Changed**
+- **A week's priority carries over.** What you write under "What matters most next week?" is now the next week's priority even when the next week belongs to the next campaign (before, it was tied to the campaign of the review, so a new campaign's first week showed nothing). If nothing is written for a week, the earlier priority is carried over and marked "carried over"; change it in Edit goals → Set a week. The Weekly plan's week cards show it.
+- **The Dashboard always opens on the current campaign.** Opening the app, or bringing it forward, resets Showing to Current, so a campaign you looked at earlier no longer stays selected.
+
+**Documentation**
+- PRD v21.14 (decisions D175 and D176).
 
 ## Build 16 (version 1.0.0), PRD v21.13, 30 November 2026
 

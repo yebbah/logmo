@@ -26,6 +26,7 @@ struct GoalsEditor: View {
     @State private var repeatOn = false
     @State private var repeatCount = 1
     @State private var priority = ""               // what matters most this week, in the person's words
+    @State private var priorityCarried = false      // the text was carried over, not written for this week
     @Query private var weekNotes: [WeekNote]
 
     init(campaign: CampaignInfo, week: Date? = nil, prefill: GoalSet? = nil) {
@@ -105,7 +106,7 @@ struct GoalsEditor: View {
             TextField("What matters most this week?", text: $priority, axis: .vertical).lineLimit(2...5)
                 .onChange(of: priority) { _, v in if v.count > WeekNoteRules.maxLength { priority = String(v.prefix(WeekNoteRules.maxLength)) } }
         } header: { Text("Priority for this week") } footer: {
-            Text("In your own words, for example \"four lifting days and a walk after dinner\". It shows on the Dashboard, the weekly review and this week in the campaign, and is kept in mind when the next week is planned. It never changes a goal.")
+            Text((priorityCarried ? "Carried over from the week before; change it for this week if it's different. " : "") + "In your own words, for example \"four lifting days and a walk after dinner\". It shows on the Dashboard, the weekly review and this week in the campaign, and is kept in mind when the next week is planned. It never changes a goal.")
         }
         .listRowBackground(theme.card)
 
@@ -239,7 +240,9 @@ struct GoalsEditor: View {
     }
 
     private func load() {
-        priority = WeekNoteRules.weekPriority(weekNotes.map(\.info), campaignID: campaign.id, week: weekStart) ?? ""
+        let found = WeekNoteRules.weekPriorityInfo(weekNotes.map(\.info), campaignID: campaign.id, week: weekStart)
+        priority = found?.text ?? ""
+        priorityCarried = found?.carried ?? false
         if let p = pendingPrefill { pendingPrefill = nil; fill(p); return }       // the first load shows the suggestion
         fill(PlanRules.effective(campaignWeeks, at: weekStart))
     }

@@ -89,12 +89,13 @@ struct GoalsCard: View {
                     }
                 }
             }
-            if let p = weekNotes.isEmpty ? nil : WeekNoteRules.weekPriority(weekNotes, campaignID: campaign.id, week: ws) {
+            if let pi = weekNotes.isEmpty ? nil : WeekNoteRules.weekPriorityInfo(weekNotes, campaignID: campaign.id, week: ws) {
+                let p = pi.text
                 Divider()
                 VStack(alignment: .leading, spacing: 6) {
                     sectionLabel("Priority this week")
                     Label { Text("“\(p)”").font(.subheadline).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "flag.fill").foregroundStyle(theme.accent) }
-                    Text("From last week's review.").font(.caption).foregroundStyle(theme.muted)
+                    Text(pi.carried ? "Carried over from an earlier week. Change it in Edit goals → Set a week." : "From last week's review. Change it in Edit goals → Set a week.").font(.caption).foregroundStyle(theme.muted)
                 }
             }
             if let n = WeekNoteRules.priority(weekNotes, campaignID: campaign.id, week: ws) {
