@@ -1,6 +1,14 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (17)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (18)". The PRD version each build was made to is given next to it.
+
+## Build 18 (version 1.0.0), PRD v21.15, 30 November 2026
+
+**Changed**
+- **The carried-over priority stops after next week.** When nothing is written for a week, the previous week's priority is carried over only to this week and the next one. Weeks further ahead in the Weekly plan stay empty until you set them (build 17 carried it to every later week).
+
+**Documentation**
+- PRD v21.15 (decision D175 reworded).
 
 ## Build 17 (version 1.0.0), PRD v21.14, 30 November 2026
 
