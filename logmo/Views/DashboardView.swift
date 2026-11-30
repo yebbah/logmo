@@ -33,9 +33,12 @@ struct DashboardView: View {
 
     private var unit: WeightUnit { WeightUnit(rawValue: unitRaw) ?? .kg }
     private var cal: Calendar { .current }
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var dayTick = 0                       // bumped when the app comes forward, so "today" is worked out again after midnight
     private var today: Date { cal.startOfDay(for: Date()) }
 
     var body: some View {
+        let _ = dayTick
         let snaps = logs.map(\.snapshot)
         let infos = campaigns.map(\.info)
         let timeline = GoalTimeline(weekGoals, campaigns: infos)
@@ -99,6 +102,7 @@ struct DashboardView: View {
                 }
             }
             .background(theme.bg)
+            .onChange(of: scenePhase) { _, p in if p == .active { dayTick += 1 } }
             .navigationTitle("Dashboard")
             .sheet(item: $goalsTarget) { t in GoalsSheet(campaign: t.campaign, week: t.week, prefill: t.prefill) }
             .sheet(item: $reviewCampaign, onDismiss: {

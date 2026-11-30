@@ -14,9 +14,12 @@ struct StreaksView: View {
     @State private var window = 7
 
     private var cal: Calendar { .current }
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var dayTick = 0                       // bumped when the app comes forward, so "today" is worked out again after midnight
     private var today: Date { cal.startOfDay(for: Date()) }
 
     var body: some View {
+        let _ = dayTick
         let snaps = logs.map(\.snapshot)
         let timeline = GoalTimeline(weekGoals, campaigns: campaigns.map(\.info))
         let required = RequiredTrackers.parse(requiredRaw)
@@ -45,6 +48,7 @@ struct StreaksView: View {
                 }
             }
             .background(theme.bg)
+            .onChange(of: scenePhase) { _, p in if p == .active { dayTick += 1 } }
             .navigationTitle("Streaks")
         }
     }

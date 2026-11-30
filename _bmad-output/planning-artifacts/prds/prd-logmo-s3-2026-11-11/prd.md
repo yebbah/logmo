@@ -6,7 +6,7 @@ created: 2026-11-11
 updated: 2026-11-25
 ---
 
-# logmo: Product Requirements (v21.11)
+# logmo: Product Requirements (v21.12)
 
 ## Vision and outcome
 
@@ -466,4 +466,5 @@ These were in the earlier draft and are deliberately deferred. Open questions ar
 | D168 | An explicit Settings switch lets the suggestion go past the limits (floor, weekly cap, illness/strain/hunger hold-backs, faster-pace conditions), marked wherever it did, with a hard stop at 800 kcal a day and steps and lifting still never raised | Decided: the user asked; keeping a hard stop at 800 and leaving steps and lifting alone are assumptions to confirm |
 | D170 | A week's priority is the one written on the previous week's review, and is shown on the Dashboard Goals card, the weekly review, and each week in the campaign view and weekly plan | Decided: the user asked for the week goals to be visible there; reading "week goals" as the weekly priority is an assumption to confirm |
 | D171 | On the Streaks tab, today is shown hollow (still open) rather than a red cross until it is met, and a daily-goals streak that ends yesterday says so | Decided: the day's cross contradicted a streak that still counted to yesterday; this is a best reading of the report |
+| D172 | When the app comes forward on a new calendar day, the Log screen moves to today (even if it was left on the old day), the Dashboard and Streaks work out "today" again, and leaving the Log tab saves what was typed | Decided: today's weigh-in and other entries were missing from the Dashboard; the leading suspect is the app left open past midnight with the Log still on yesterday, which is an assumption (not reproduced) |
 | D153 | A weight trend moving the wrong way keeps the verdict below "on track" | Assumption: the weight is what the campaign is for |

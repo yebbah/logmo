@@ -110,6 +110,7 @@ struct LogView: View {
     @Query(sort: \Campaign.number) private var campaigns: [Campaign]
 
     @State private var date = Calendar.current.startOfDay(for: Date())
+    @State private var lastActive = Date()                      // when the app was last in front, to notice that midnight has passed
     @State private var draft = DayDraft()
     @State private var baseline = DayDraft()      // what is saved; autosave runs when the draft differs
     @State private var loadedDay: Date?
@@ -399,11 +400,18 @@ struct LogView: View {
             }
             .onChange(of: existing(date)?.updatedAt) { _, _ in if draft == baseline { load(date) } }     // a Health update arrived while viewing
             .onChange(of: date) { old, new in save(day: old); load(new); syncHealth(force: true) }      // an older day is filled from Health too
-            .onChange(of: nav.tab) { _, tab in           // opening the Log tab always starts on today
+            .onChange(of: nav.tab) { old, tab in           // opening the Log tab always starts on today; leaving it saves what was typed
+                if old == 2, tab != 2 { save() }
                 let t = Calendar.current.startOfDay(for: Date())
                 if tab == 2, date != t { date = t }
             }
-            .onChange(of: scenePhase) { _, phase in if phase != .active { save() } }
+            .onChange(of: scenePhase) { _, phase in
+                if phase != .active { save(); lastActive = Date(); return }
+                // Back in front: if the day has changed since, move on to the new day, so today's entries aren't filed under yesterday.
+                let show = DayRollover.dayToShow(shown: date, lastActive: lastActive, now: Date())
+                lastActive = Date()
+                if show != date { date = show }
+            }
             .onDisappear { save() }
             // Autosave: shortly after the last change, so typing isn't interrupted.
             .task(id: draft) {

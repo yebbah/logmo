@@ -1,6 +1,14 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (14)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (15)". The PRD version each build was made to is given next to it.
+
+## Build 15 (version 1.0.0), PRD v21.12, 30 November 2026
+
+**Fixed**
+- **Today's entries missing from the Dashboard.** If the app stayed open past midnight with the Log screen left on the previous day, what you logged afterwards was filed under yesterday, so today's weigh-in (and steps, water and the rest) never reached the charts. When the app comes forward on a new day, the Log now moves to today, the Dashboard and Streaks work out "today" again, and leaving the Log tab saves what you typed at once.
+
+**Documentation**
+- PRD v21.12 (decision D172).
 
 ## Build 14 (version 1.0.0), PRD v21.11, 30 November 2026
 
