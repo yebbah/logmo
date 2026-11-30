@@ -70,6 +70,7 @@ struct GoalsCard: View {
                 Text("No goals set for this campaign yet.").foregroundStyle(theme.muted)
             } else {
                 VStack(alignment: .leading, spacing: 16) {
+                    weekStrip(from: ws, through: cal.date(byAdding: .day, value: 6, to: ws)!, goalsFor: { timeline.goals(forDay: $0) })
                     sectionLabel("Today")
                     if goals?.hasDailyGoals == true { weighInRow(logged: todays?.weightKg != nil) }
                     goalRow("Protein", value: todays?.proteinG, goal: goals?.proteinDaily, unit: "g", met: status.protein)
@@ -111,11 +112,16 @@ struct GoalsCard: View {
                     HStack(spacing: 16) { if live || upcoming { Button("Edit goals", action: onEdit) }; Button("Weekly plan", action: onPlan) }
                     HStack(spacing: 16) {
                         if live, let onSuggest { Button { onSuggest() } label: { Label("Suggest", systemImage: "sparkles") } }
-                        if live, let onReview { Button("Review", action: onReview) }
                     }
                 }
             }
             .font(.subheadline).buttonStyle(.borderless)
+            if let onReview {
+                Button(action: onReview) {
+                    Label("Weekly review", systemImage: "list.clipboard").fontWeight(.semibold).frame(maxWidth: .infinity, minHeight: 28)
+                }
+                .buttonStyle(.bordered)
+            }
         }
     }
 
@@ -123,7 +129,6 @@ struct GoalsCard: View {
         if live || upcoming { Button("Edit goals", action: onEdit).lineLimit(1) }
         Button("Weekly plan", action: onPlan).lineLimit(1)
         if live, let onSuggest { Button { onSuggest() } label: { Label("Suggest", systemImage: "sparkles") }.lineLimit(1) }
-        if live, let onReview { Button("Review", action: onReview).lineLimit(1) }
     }
 
     private func sectionLabel(_ t: String) -> some View {
@@ -232,6 +237,7 @@ struct GoalsCard: View {
             Text("No goals were set in this campaign.").foregroundStyle(theme.muted)
         } else {
             summaryLine("Daily goals met", r.dayTotal == 0 ? "—" : "\(r.dayMet) of \(r.dayTotal) days")
+            weekStrip(from: cal.date(byAdding: .day, value: -6, to: min(campaign.end ?? today, today))!, through: min(campaign.end ?? today, today), goalsFor: { timeline.goals(forDay: $0) }, title: "Its last days")
             summaryLine("Weekly goals met", r.weekTotal == 0 ? "—" : "\(r.weekMet) of \(r.weekTotal) finished weeks")
             if let last = r.atEnd {
                 Divider()
@@ -242,6 +248,43 @@ struct GoalsCard: View {
                 if let n = last.workoutDaysWeekly { summaryLine("Workout days per week", "\(n)") }
                 if let w = last.waterDailyMl { summaryLine("Water per day", "\(w.formatted()) ml") }
             }
+            if let onReview {
+                Divider()
+                Button(action: onReview) { Label("Review its last week", systemImage: "list.clipboard").fontWeight(.semibold).frame(maxWidth: .infinity, minHeight: 28) }
+                    .buttonStyle(.bordered)
+            }
+        }
+    }
+
+    /// One mark per day for the daily goals (weigh-in, protein, steps, water): green when all were met, red when not, hollow while the
+    /// day is still open. Shows which days counted, so "2 of 7" can be checked against the days.
+    private func weekStrip(from: Date, through: Date, goalsFor: (Date) -> GoalSet?, title: String = "Daily goals this week") -> some View {
+        let map = Dictionary(snaps.map { (cal.startOfDay(for: $0.date), $0) }, uniquingKeysWith: { a, _ in a })
+        var days: [Date] = []
+        var d = cal.startOfDay(for: from)
+        while d <= cal.startOfDay(for: through), days.count < 14 { days.append(d); d = cal.date(byAdding: .day, value: 1, to: d)! }
+        let marks: [(Date, Bool?)] = days.map { day in
+            let goals = goalsFor(day)
+            guard goals?.hasDailyGoals == true else { return (day, nil) }
+            let met = Metrics.dayGoalStatus(map[day], goals: goals).allMet
+            return (day, met ? true : (day >= today ? nil : false))
+        }
+        let judged = marks.filter { $0.1 != nil }.count, metCount = marks.filter { $0.1 == true }.count
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                sectionLabel(title)
+                Spacer()
+                Text(judged == 0 ? "" : "\(metCount) of \(judged) days met").font(.caption).foregroundStyle(theme.muted)
+            }
+            HStack(spacing: 4) {
+                ForEach(marks, id: \.0) { day, ok in
+                    VStack(spacing: 3) {
+                        StatusIcon(ok: ok)
+                        Text(day.formatted(.dateTime.weekday(.narrow))).font(.caption2).foregroundStyle(theme.muted)
+                    }.frame(maxWidth: .infinity)
+                }
+            }
+            Text("A day counts when the weigh-in is logged and protein, steps and water are all met.").font(.caption2).foregroundStyle(theme.muted)
         }
     }
 

@@ -108,7 +108,8 @@ struct DashboardView: View {
             .sheet(item: $reviewCampaign, onDismiss: {
                 if let c = suggestAfterReview { suggestAfterReview = nil; suggestCampaign = c }
             }) { c in
-                WeeklyReviewSheet(campaign: c) { suggestAfterReview = c }
+                // A finished campaign has no live week: its review is of its last week.
+                WeeklyReviewSheet(campaign: c, fixedWeek: CampaignRules.contains(c, day: today) ? nil : Metrics.weekStart(of: c.end ?? today)) { suggestAfterReview = c }
             }
             .sheet(item: $startWeightFor) { StartWeightSheet(campaign: $0) }
             .sheet(item: $suggestCampaign, onDismiss: {
@@ -267,7 +268,13 @@ struct DashboardView: View {
     /// Goals belong to a campaign. The card follows the filter; with "Overall" it shows the
     /// campaign running today, since today's and this week's goals only exist there.
     private func goalCampaign(_ selected: CampaignInfo?, _ infos: [CampaignInfo]) -> CampaignInfo? {
-        selected ?? CampaignRules.campaign(for: today, in: infos)
+        selected ?? CampaignRules.campaign(for: today, in: infos) ?? recentlyEnded(infos)
+    }
+
+    /// A real campaign that finished in the last two weeks, so its goals, last days and final review stay reachable after its last day.
+    private func recentlyEnded(_ infos: [CampaignInfo]) -> CampaignInfo? {
+        infos.filter { !$0.isDefault && ($0.end.map { $0 < today && $0 >= (cal.date(byAdding: .day, value: -14, to: today) ?? today) } ?? false) }
+            .max { ($0.end ?? $0.start) < ($1.end ?? $1.start) }
     }
 
     /// "Keep them" / "Same as this week": the user decided the carried-over goals stand.

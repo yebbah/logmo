@@ -114,6 +114,15 @@ struct WeightChartBody: View {
     private var labelled: Bool { shown.count <= (compact ? 31 : 15) }
     private var labelAllTrend: Bool { shown.count <= 15 }
 
+    /// Weekly marks from the start of the range, and always the last day, dropping a weekly mark that would sit right beside it.
+    private var xTicks: [Date] {
+        var ticks: [Date] = []
+        var d = from
+        while d <= scope.end { ticks.append(d); d = cal.date(byAdding: .day, value: 7, to: d) ?? scope.end.addingTimeInterval(86400) }
+        ticks = ticks.filter { abs(cal.dateComponents([.day], from: $0, to: scope.end).day ?? 0) >= 7 }
+        return ticks + [scope.end]
+    }
+
     private var yRange: (lo: Double, hi: Double) {
         var ys = shown.map { unit.fromKg($0.trendKg) }
         ys += weighIns.compactMap { $0.weightKg.map { unit.fromKg($0) } }
@@ -174,6 +183,20 @@ struct WeightChartBody: View {
             }
         }
         .chartYScale(domain: lo...hi)
+        // The last day is always labelled ("Today" when it is), with a little room after it so its point isn't on the edge.
+        .chartXScale(domain: from...(cal.date(byAdding: .hour, value: 14, to: scope.end) ?? scope.end))
+        .chartXAxis {
+            AxisMarks(values: xTicks) { v in
+                AxisGridLine()
+                AxisTick()
+                AxisValueLabel(anchor: v.as(Date.self).map { cal.isDate($0, inSameDayAs: scope.end) } == true ? .topTrailing : .top) {
+                    if let d = v.as(Date.self) {
+                        Text(cal.isDateInToday(d) ? "Today" : d.formatted(.dateTime.day().month(.abbreviated)))
+                            .fontWeight(cal.isDate(d, inSameDayAs: scope.end) ? .semibold : .regular)
+                    }
+                }
+            }
+        }
         .chartYAxis {
             AxisMarks(position: .leading)
             AxisMarks(position: .trailing, values: bioOn ? [1.0, 2, 3, 4, 5].map(mapRating) : []) { v in

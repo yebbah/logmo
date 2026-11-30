@@ -51,6 +51,12 @@ extension WeekNote {
 
 @MainActor
 enum WeekNoteStore {
+    /// Set (or clear) the priority FOR `week`. It is kept with the review of the week before, which is where "what matters most next
+    /// week" is written, so the weekly review and the week editor read and write the same thing.
+    static func saveWeekPriority(_ context: ModelContext, campaignID: UUID, week: Date, priority: String, calendar cal: Calendar = .current) {
+        save(context, campaignID: campaignID, week: cal.date(byAdding: .day, value: -7, to: cal.startOfDay(for: week))!, priority: priority, calendar: cal)
+    }
+
     /// Save the notes for a campaign's week; the row goes away when both are empty. `nil` leaves that field as it is.
     static func save(_ context: ModelContext, campaignID: UUID, week: Date, text: String? = nil, priority: String? = nil, calendar cal: Calendar = .current) {
         let ws = cal.startOfDay(for: week)

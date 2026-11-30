@@ -1,6 +1,19 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (15)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (16)". The PRD version each build was made to is given next to it.
+
+## Build 16 (version 1.0.0), PRD v21.13, 30 November 2026
+
+**New**
+- **A place to write the week's priority when you edit a week.** Edit goals → Set a week now starts with a **Priority for this week** box, saved with the week's goals. It is the same priority as the review's "What matters most next week?" box.
+- **A Weekly review button on the Goals card.** A proper button on the Goals card, instead of a small link. After a campaign's last day, the card stays for two weeks with its summary and a **Review its last week** button.
+- **Daily goals day by day.** The Goals card shows a mark for each day of the week for the daily goals (weigh-in, protein, steps, water), and a finished campaign shows its last seven days, so you can see which days counted behind a figure like "2 of 7".
+
+**Fixed**
+- **Today wasn't labelled on the weigh-in chart.** The chart's last mark now says "Today" (or the date), with room after it so today's point isn't on the edge.
+
+**Documentation**
+- PRD v21.13 (decisions D173 and D174).
 
 ## Build 15 (version 1.0.0), PRD v21.12, 30 November 2026
 

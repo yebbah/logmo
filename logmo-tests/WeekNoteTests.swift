@@ -141,4 +141,19 @@ final class WeekNoteStoreTests: XCTestCase {
         XCTAssertEqual(r.weekPriority, "Walk after dinner")
         XCTAssertTrue(r.facts.contains("priority for this week"))
     }
+
+    func testThePriorityWrittenInTheWeekEditorIsTheSameAsTheReviewsNextWeekBox() throws {
+        let c = try ModelContainer(for: DayLog.self, WeekGoal.self, Campaign.self, WeekNote.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let ctx = c.mainContext, id = UUID(), cal = Calendar.current
+        let thisWeek = Metrics.weekStart(of: Date()), lastWeek = cal.date(byAdding: .day, value: -7, to: thisWeek)!
+        WeekNoteStore.saveWeekPriority(ctx, campaignID: id, week: thisWeek, priority: "Four lifting days")        // typed in this week's editor
+        var rows = try ctx.fetch(FetchDescriptor<WeekNote>())
+        XCTAssertEqual(rows.count, 1); XCTAssertEqual(rows[0].weekStart, lastWeek)                                // kept with last week's review
+        XCTAssertEqual(WeekNoteRules.weekPriority(rows.map(\.info), campaignID: id, week: thisWeek), "Four lifting days")
+        WeekNoteStore.save(ctx, campaignID: id, week: lastWeek, text: "Good week")                                // the review's note joins the same row
+        rows = try ctx.fetch(FetchDescriptor<WeekNote>())
+        XCTAssertEqual(rows.count, 1); XCTAssertEqual(rows[0].text, "Good week"); XCTAssertEqual(rows[0].priority, "Four lifting days")
+        WeekNoteStore.saveWeekPriority(ctx, campaignID: id, week: thisWeek, priority: "")
+        XCTAssertEqual(try ctx.fetch(FetchDescriptor<WeekNote>()).first?.priority, "")
+    }
 }

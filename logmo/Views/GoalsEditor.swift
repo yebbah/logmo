@@ -25,6 +25,8 @@ struct GoalsEditor: View {
     @State private var atOrUnder = true
     @State private var repeatOn = false
     @State private var repeatCount = 1
+    @State private var priority = ""               // what matters most this week, in the person's words
+    @Query private var weekNotes: [WeekNote]
 
     init(campaign: CampaignInfo, week: Date? = nil, prefill: GoalSet? = nil) {
         self.campaign = campaign
@@ -96,6 +98,14 @@ struct GoalsEditor: View {
                      : "Not set yet: showing the goals carried over from the week before.")
                     .font(.caption).foregroundStyle(theme.muted)
             }
+        }
+        .listRowBackground(theme.card)
+
+        Section {
+            TextField("What matters most this week?", text: $priority, axis: .vertical).lineLimit(2...5)
+                .onChange(of: priority) { _, v in if v.count > WeekNoteRules.maxLength { priority = String(v.prefix(WeekNoteRules.maxLength)) } }
+        } header: { Text("Priority for this week") } footer: {
+            Text("In your own words, for example \"four lifting days and a walk after dinner\". It shows on the Dashboard, the weekly review and this week in the campaign, and is kept in mind when the next week is planned. It never changes a goal.")
         }
         .listRowBackground(theme.card)
 
@@ -229,6 +239,7 @@ struct GoalsEditor: View {
     }
 
     private func load() {
+        priority = WeekNoteRules.weekPriority(weekNotes.map(\.info), campaignID: campaign.id, week: weekStart) ?? ""
         if let p = pendingPrefill { pendingPrefill = nil; fill(p); return }       // the first load shows the suggestion
         fill(PlanRules.effective(campaignWeeks, at: weekStart))
     }
@@ -250,6 +261,7 @@ struct GoalsEditor: View {
     private func save() {
         let g = currentGoals()
         PlanStore.save(context, campaignID: campaign.id, week: weekStart, goals: g)
+        WeekNoteStore.saveWeekPriority(context, campaignID: campaign.id, week: weekStart, priority: priority)
         if repeatOn {
             let weeks = PlanRules.weeksToFill(after: weekStart, count: repeatCount, bounds: bounds)
             PlanStore.fill(context, campaignID: campaign.id, weeks: weeks, goals: g)

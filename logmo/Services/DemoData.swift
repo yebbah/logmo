@@ -60,6 +60,12 @@ enum DemoData {
             context.insert(Campaign(CampaignInfo(number: 2, kind: .cut, targetWeightKg: 78, start: d(-42), plannedWeeks: 8, end: d(-29), endedEarly: true)))
             context.insert(Campaign(CampaignInfo(number: 3, kind: .bulk, start: d(-28), plannedWeeks: 2, end: d(-15))))
             context.insert(Campaign(CampaignInfo(number: 4, kind: .maintenance, start: d(-14), plannedWeeks: 8, startWeightKg: 80)))
+        } else if CommandLine.arguments.contains("-demo-ended") {
+            // A one-week cut that ended yesterday, so today belongs to the maintenance that follows it.
+            func d(_ n: Int) -> Date { cal.date(byAdding: .day, value: n, to: today)! }
+            context.insert(Campaign(CampaignInfo(number: 1, kind: .maintenance, isDefault: true, start: d(-days), end: d(-8))))
+            context.insert(Campaign(CampaignInfo(number: 2, kind: .cut, targetWeightKg: 78, start: d(-7), plannedWeeks: 1, end: d(-1), startWeightKg: 82)))
+            context.insert(Campaign(CampaignInfo(number: 3, kind: .maintenance, isDefault: true, start: d(0))))
         } else if CommandLine.arguments.contains("-demo-upcoming") {
             // A cut planned to start in ten days; the maintenance campaign before it has its own end.
             func d(_ n: Int) -> Date { cal.date(byAdding: .day, value: n, to: today)! }
