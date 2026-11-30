@@ -14,7 +14,7 @@ logmo helps you log your weight, food, water, steps and how you feel each day, s
 | **Campaigns** | Run a cut, bulk or maintenance campaign, plan its weeks, and look back at past ones |
 | **Settings** | Units, themes, required trackers, reminders, cycle and sick tracking, backup |
 
-When the app opens you'll see the logo for a moment. Tap it to skip.
+When the app opens you'll see the logo (a ring around a wave with three readings) for a moment. Tap it to skip.
 
 ## 2. Getting started
 
@@ -83,7 +83,7 @@ Choose which trackers count as required in **Settings → Required for a complet
 
 ## 6. Campaigns and the weekly plan
 
-The Dashboard opens with **which week you are in** ("Week 4 of 8") and this week's dates. A **Weekly rate of change** card, like your workbook's weekly line, lists each week's trend weight and how far it moved from the week before. In a campaign's first week, if its starting weight is more than 0.3 kg from where your trend was, the change shows **N/A**: the jump is the trend restarting from the weight you entered, not weight you gained or lost. The Dashboard's right end of the week line shows how many **days are left** in your running campaign. Tap it to open the Campaigns tab.
+The Dashboard opens with **which week you are in** ("Week 4 of 8") and this week's dates, and the days left, for the campaign shown under **Showing**: pick a finished campaign and it says when it ended, an upcoming one and it says when it starts. A **Weekly rate of change** card, like your workbook's weekly line, lists each week's trend weight and how far it moved from the week before. In a campaign's first week, if its starting weight is more than 0.3 kg from where your trend was, the change shows **N/A**: the jump is the trend restarting from the weight you entered, not weight you gained or lost. The Dashboard's right end of the week line shows how many **days are left** in your running campaign. Tap it to open the Campaigns tab.
 
 ### Campaigns tab
 - **Every campaign has a start and an end.** There is no automatic campaign: you start each one, with a start date and a length (maintenance too). When none covers today the Dashboard and this tab say **No campaign running** and offer **Start a campaign**. Days between campaigns belong to none, so goals, goal streaks and compliance only count days inside a campaign; logging and your charts don't need one. A new campaign can start in the past to cover earlier days you logged.

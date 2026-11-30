@@ -60,7 +60,7 @@ struct DashboardView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: 16) {
-                        weekHeadline(infos)
+                        weekHeadline(selected)
                         reviewPrompt(infos)
                         setupCard(infos)
                         finishedCard(infos)
@@ -135,19 +135,19 @@ struct DashboardView: View {
     }
 
     /// Which week we are in: the campaign's week and this week's dates.
-    private func weekHeadline(_ infos: [CampaignInfo]) -> some View {
-        let h = CampaignRules.weekHeadline(infos, today: today)
+    private func weekHeadline(_ selected: CampaignInfo?) -> some View {
+        let h = CampaignRules.headline(for: selected, today: today)
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(h.title).font(.title3.weight(.bold))
             Text(h.dates).font(.subheadline).foregroundStyle(theme.muted)
             Spacer(minLength: 0)
             // Days left sits at the right end of this line: a toolbar item would add an empty bar above the title.
-            if let text = CampaignRules.daysLeftBadge(infos, today: today) {
+            if let text = h.badge {
                 Button { nav.tab = 3 } label: {
                     HStack(spacing: 5) { Image(systemName: "flag.checkered"); Text(text) }
                         .font(.footnote.weight(.semibold)).foregroundStyle(theme.accent).fixedSize()
                 }
-                .accessibilityLabel("\(text) in the current campaign. Opens Campaigns.")
+                .accessibilityLabel("\(text) for the campaign shown. Opens Campaigns.")
             }
         }
         .padding(.horizontal, 4)

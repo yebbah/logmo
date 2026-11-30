@@ -168,3 +168,40 @@ final class DaysLeftBadgeTests: XCTestCase {
         XCTAssertNil(CampaignRules.daysLeftBadge([over], today: today))
     }
 }
+
+// MARK: - The Dashboard's top line follows the campaign shown
+
+final class HeadlineTests: XCTestCase {
+    var cal: Calendar = { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!; c.firstWeekday = 2; return c }()
+    func day(_ n: Int) -> Date { cal.date(from: DateComponents(year: 2026, month: 11, day: n))! }
+
+    func testARunningCampaignShowsItsWeekAndDaysLeft() {
+        let c = CampaignInfo(number: 2, kind: .cut, start: day(2), plannedWeeks: 4)                   // 2 Nov to 29 Nov
+        let h = CampaignRules.headline(for: c, today: day(10), calendar: cal)
+        XCTAssertEqual(h.title, "Week 2 of 4"); XCTAssertEqual(h.badge, "20 days left")
+    }
+
+    func testAFinishedCampaignShownOnTheDashboardHasNoDaysLeft() {
+        let done = CampaignInfo(number: 2, kind: .cut, start: day(2), plannedWeeks: 4, end: day(29))
+        let h = CampaignRules.headline(for: done, today: day(30), calendar: cal)
+        XCTAssertEqual(h.title, "4 weeks"); XCTAssertEqual(h.badge, "Ended 29 Nov"); XCTAssertEqual(h.dates, "2 Nov – 29 Nov")
+        let early = CampaignInfo(number: 2, kind: .cut, start: day(2), plannedWeeks: 4, end: day(15), endedEarly: true)
+        XCTAssertEqual(CampaignRules.headline(for: early, today: day(30), calendar: cal).title, "4 weeks · ended early")
+    }
+
+    func testAnUpcomingCampaignCountsDownToItsStart() {
+        let up = CampaignInfo(number: 3, kind: .bulk, start: day(14), plannedWeeks: 2)
+        let h = CampaignRules.headline(for: up, today: day(10), calendar: cal)
+        XCTAssertEqual(h.badge, "Starts in 4 days"); XCTAssertTrue(h.title.hasPrefix("Not started"))
+    }
+
+    func testNoCampaignSelectedIsJustThisWeek() {
+        let h = CampaignRules.headline(for: nil, today: day(10), calendar: cal)
+        XCTAssertEqual(h.title, "This week"); XCTAssertNil(h.badge); XCTAssertEqual(h.dates, "9 Nov – 15 Nov")
+    }
+
+    func testARunningCampaignWithAnExplicitEndStillCountsDown() {
+        let c = CampaignInfo(number: 2, kind: .cut, start: day(2), plannedWeeks: 4, end: day(29))
+        XCTAssertEqual(CampaignRules.headline(for: c, today: day(25), calendar: cal).badge, "5 days left")
+    }
+}

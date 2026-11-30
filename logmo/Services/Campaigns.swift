@@ -104,6 +104,32 @@ enum CampaignRules {
         return left == 0 ? "Planned end passed" : "\(left) \(left == 1 ? "day" : "days") left"
     }
 
+    /// The Dashboard's top line for the campaign being shown (not necessarily the one running): its week and its days left. With no
+    /// campaign selected (Overall, or none running) it is just this week's dates. A running campaign gets "Week 4 of 8" and the days
+    /// left; a finished one its length and when it ended; one that hasn't started when it starts.
+    static func headline(for c: CampaignInfo?, today: Date, calendar cal: Calendar = .current) -> (title: String, dates: String, badge: String?) {
+        let f = Date.FormatStyle().day().month(.abbreviated)
+        let ws = Metrics.weekStart(of: today, calendar: cal)
+        let thisWeek = "\(ws.formatted(f)) – \(cal.date(byAdding: .day, value: 6, to: ws)!.formatted(f))"
+        guard let c, !c.isDefault else { return ("This week", thisWeek, nil) }
+        let weeks = c.plannedWeeks.map { "\($0) \($0 == 1 ? "week" : "weeks")" }
+        let period = lastDay(c, calendar: cal).map { "\(c.start.formatted(f)) – \($0.formatted(f))" } ?? "from \(c.start.formatted(f))"
+        if isUpcoming(c, today: today, calendar: cal) {
+            let n = daysUntilStart(c, today: today, calendar: cal)
+            return (weeks.map { "Not started · \($0)" } ?? "Not started", period, "Starts in \(n) \(n == 1 ? "day" : "days")")
+        }
+        if let last = lastDay(c, calendar: cal), cal.startOfDay(for: today) > last, c.end != nil {
+            return ((weeks ?? "Finished") + (c.endedEarly ? " · ended early" : ""), period, "Ended \(last.formatted(f))")
+        }
+        let title = c.plannedWeeks.map { "Week \(weekNumber(c, today: today, calendar: cal)) of \($0)" } ?? "This week"
+        var badge = daysLeftBadge([c], today: today, calendar: cal)
+        if badge == nil, c.end != nil, let last = lastDay(c, calendar: cal) {            // an explicit end: count down to it
+            let left = (cal.dateComponents([.day], from: cal.startOfDay(for: today), to: last).day ?? 0) + 1
+            if left >= 1 { badge = "\(left) \(left == 1 ? "day" : "days") left" }
+        }
+        return (title, thisWeek, badge)
+    }
+
     /// A starting weight that could be a person's, in kg.
     static let plausibleStartWeightKg = 20.0...400.0
     /// Why a target weight can't be used, nil when it is fine. A cut or bulk needs one, below (cut) or above (bulk) the starting

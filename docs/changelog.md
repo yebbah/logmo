@@ -1,6 +1,17 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (19)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (20)". The PRD version each build was made to is given next to it.
+
+## Build 20 (version 1.0.0), PRD v21.17, 30 November 2026
+
+**New**
+- **A new logo.** The app icon, the launch screen, the landing screen and Settings → About now use the new mark: a ring around a wave with three readings, with the "logmo" wordmark on the icon. The source artwork is kept in the repository (`assets/brand/`) and the assets are generated from it.
+
+**Fixed**
+- **Days left follows the campaign shown.** The top line of the Dashboard (week, dates, days left) used the campaign running today whatever **Showing** was set to. It now follows the campaign shown: a finished campaign says when it ended, an upcoming one when it starts, and Overall shows just this week.
+
+**Documentation**
+- PRD v21.17 (decisions D177 and D178).
 
 ## Build 19 (version 1.0.0), PRD v21.16, 30 November 2026
 

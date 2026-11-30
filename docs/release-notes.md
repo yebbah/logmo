@@ -1,6 +1,6 @@
 # logmo: Release notes
 
-**Current version: 1.0.0 (build 19)**, built to PRD v21.16, 29 November 2026. Build 1 was the first version, installed on the owner's iPhone. See the change log (docs/changelog.md) for what changed in each build. Everything below is in it. The version number has not been bumped since the first build, so these notes describe the whole app as it stands; the PRD tags (`prd-v1` to `prd-v14.0`) record how it grew.
+**Current version: 1.0.0 (build 20)**, built to PRD v21.17, 29 November 2026. Build 1 was the first version, installed on the owner's iPhone. See the change log (docs/changelog.md) for what changed in each build. Everything below is in it. The version number has not been bumped since the first build, so these notes describe the whole app as it stands; the PRD tags (`prd-v1` to `prd-v14.0`) record how it grew.
 
 ---
 
@@ -90,7 +90,7 @@ logmo is a personal iPhone app to log weight, food, water, steps and a daily che
 ### Look and feel
 - Two themes, **Clean** and **Midnight**, and kg or lb.
 - Launch screen and landing screen with the logo, tagline and version (tap to skip).
-- App icon, About section with version and a contact-the-developer email.
+- App icon (the ring-and-wave mark with the logmo wordmark), About section with version and a contact-the-developer email.
 
 ## Known limits in this version
 - Installed on one phone with a free Apple account: it expires every **7 days** and has to be reinstalled (data is kept when reinstalled over the old copy). Save a full backup regularly.
