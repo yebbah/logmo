@@ -40,6 +40,7 @@ struct WeeklyReviewSheet: View {
     private var weekStart: Date { fixedWeek.map { Metrics.weekStart(of: $0) } ?? (which == .thisWeek ? thisWeek : lastWeek) }
     /// What the person said mattered most this week, written on last week's review.
     private var weekPriority: String? { WeekNoteRules.weekPriority(weekNotes.map(\.info), campaignID: campaign.id, week: weekStart) }
+    private var hasNextWeek: Bool { WeekNoteRules.hasNextWeek(campaign, after: weekStart) }
     private var savedPriority: String? { WeekNoteRules.priority(weekNotes.map(\.info), campaignID: campaign.id, week: weekStart) }
     private var savedNote: String? { WeekNoteRules.note(weekNotes.map(\.info), campaignID: campaign.id, week: weekStart) }
     private var unit: WeightUnit { WeightUnit(rawValue: unitRaw) ?? .kg }
@@ -192,10 +193,14 @@ struct WeeklyReviewSheet: View {
             Text("How did the week go?").font(.subheadline.weight(.semibold))
             TextField("Anything that explains it", text: $noteText, axis: .vertical).lineLimit(2...6)
             Divider()
-            Text("What matters most next week?").font(.subheadline.weight(.semibold))
-            TextField("Your priority, in your own words", text: $priorityText, axis: .vertical).lineLimit(2...6)
+            if hasNextWeek {
+                Text("What matters most next week?").font(.subheadline.weight(.semibold))
+                TextField("Your priority, in your own words", text: $priorityText, axis: .vertical).lineLimit(2...6)
+            } else {
+                Text("This is the campaign's last week, so there is no next week in it to set a priority for.").font(.footnote).foregroundStyle(theme.muted)
+            }
             HStack {
-                Text("Both are used as context when you plan next week, and the first in this campaign's summary. They never change a goal.")
+                Text(hasNextWeek ? "Both are used as context when you plan next week, and the first in this campaign's summary. They never change a goal." : "It is used in this campaign's summary. It never changes a goal.")
                     .font(.caption).foregroundStyle(theme.muted)
                 Spacer(minLength: 8)
                 let longest = max(noteText.count, priorityText.count)

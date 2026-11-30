@@ -130,7 +130,7 @@ final class WeekNoteStoreTests: XCTestCase {
         XCTAssertEqual(WeekNoteRules.weekPriority(notes, campaignID: id, week: thisWeek), "Walk after dinner")      // set last week, for this week
         XCTAssertEqual(WeekNoteRules.priority(notes, campaignID: id, week: thisWeek), "Four lifting days")          // set this week, for next week
         XCTAssertNil(WeekNoteRules.weekPriority(notes, campaignID: id, week: lastWeek))
-        XCTAssertEqual(WeekNoteRules.weekPriority(notes, campaignID: UUID(), week: thisWeek), "Walk after dinner")      // found for any campaign: the week before may belong to the last one
+        XCTAssertNil(WeekNoteRules.weekPriority(notes, campaignID: UUID(), week: thisWeek))                          // never another campaign's
     }
 
     func testThePriorityForTheWeekReachesTheReviewFacts() {
@@ -157,12 +157,21 @@ final class WeekNoteStoreTests: XCTestCase {
         XCTAssertEqual(try ctx.fetch(FetchDescriptor<WeekNote>()).first?.priority, "")
     }
 
-    func testThePriorityWrittenInAnEarlierCampaignsLastReviewCarriesIntoTheNewCampaign() {
+    func testAPriorityNeverCrossesFromOneCampaignIntoTheNext() {
         let old = UUID(), new = UUID(), cal = Calendar.current
         let firstWeek = Metrics.weekStart(of: Date()), lastWeekOfOld = cal.date(byAdding: .day, value: -7, to: firstWeek)!
         let notes = [WeekNoteInfo(campaignID: old, weekStart: lastWeekOfOld, text: "Done", priority: "Start the new cut strong")]
-        let p = WeekNoteRules.weekPriorityInfo(notes, campaignID: new, week: firstWeek)
-        XCTAssertEqual(p, WeekNoteRules.WeekPriority(text: "Start the new cut strong", carried: false))
+        XCTAssertNil(WeekNoteRules.weekPriorityInfo(notes, campaignID: new, week: firstWeek))
+        XCTAssertEqual(WeekNoteRules.weekPriority(notes, campaignID: old, week: firstWeek), "Start the new cut strong")
+    }
+
+    func testThereIsNoNextWeekToSetAPriorityForOnACampaignsLastWeek() {
+        let cal = Calendar.current
+        let start = Metrics.weekStart(of: Date())
+        let c = CampaignInfo(number: 2, kind: .cut, start: start, plannedWeeks: 2)                 // weeks starting `start` and `start + 7`
+        XCTAssertTrue(WeekNoteRules.hasNextWeek(c, after: start))
+        XCTAssertFalse(WeekNoteRules.hasNextWeek(c, after: cal.date(byAdding: .day, value: 7, to: start)!))
+        XCTAssertTrue(WeekNoteRules.hasNextWeek(CampaignInfo(number: 1, kind: .maintenance, start: start), after: start))   // open-ended
     }
 
     func testWithNothingWrittenThePreviousWeeksPriorityIsCarriedToThisWeekAndNextOnly() {

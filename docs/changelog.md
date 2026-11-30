@@ -1,6 +1,14 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (18)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (19)". The PRD version each build was made to is given next to it.
+
+## Build 19 (version 1.0.0), PRD v21.16, 30 November 2026
+
+**Changed**
+- **A priority stays inside its campaign.** It no longer carries from one campaign into the next (build 17 did). On a campaign's last week the review no longer asks "What matters most next week?", because there is no next week in the campaign, and the Goals card shows no next-week priority. The carry-over to this week and next within the campaign (build 18) stays.
+
+**Documentation**
+- PRD v21.16 (decision D175 reworded).
 
 ## Build 18 (version 1.0.0), PRD v21.15, 30 November 2026
 

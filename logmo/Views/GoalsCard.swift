@@ -98,7 +98,7 @@ struct GoalsCard: View {
                     Text(pi.carried ? "Carried over from an earlier week. Change it in Edit goals → Set a week." : "From last week's review. Change it in Edit goals → Set a week.").font(.caption).foregroundStyle(theme.muted)
                 }
             }
-            if let n = WeekNoteRules.priority(weekNotes, campaignID: campaign.id, week: ws) {
+            if WeekNoteRules.hasNextWeek(campaign, after: ws), let n = WeekNoteRules.priority(weekNotes, campaignID: campaign.id, week: ws) {
                 if WeekNoteRules.weekPriority(weekNotes, campaignID: campaign.id, week: ws) == nil { Divider() }
                 VStack(alignment: .leading, spacing: 6) {
                     sectionLabel("Priority for next week")

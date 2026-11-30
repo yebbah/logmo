@@ -35,21 +35,28 @@ enum WeekNoteRules {
         var carried: Bool          // not written for this week: carried forward from an earlier week
     }
 
-    /// The priority for `week`, in order: what the person wrote for it (on the review of the week before, or in the week editor),
-    /// found even if that review belonged to the campaign before this one, so a priority survives a campaign's last week; and, when
+    /// The priority for `week` in this campaign, in order: what the person wrote for it (on the review of the week before, or in the
+    /// week editor); and, when
     /// nothing was written, the priority that applied to the week before, carried forward one week, and only up to the week after this
     /// one (so this week and next week start from the previous week's, while weeks further ahead stay empty until someone sets them).
     static func weekPriorityInfo(_ notes: [WeekNoteInfo], campaignID: UUID, week: Date, today: Date = Date(), calendar cal: Calendar = .current) -> WeekPriority? {
         func written(_ w: Date) -> String? {
             let before = cal.date(byAdding: .day, value: -7, to: cal.startOfDay(for: w))!
-            let same = notes.first { $0.campaignID == campaignID && cal.isDate($0.weekStart, inSameDayAs: before) }.flatMap { clean($0.priority) }
-            return same ?? notes.filter { cal.isDate($0.weekStart, inSameDayAs: before) }.compactMap { clean($0.priority) }.first
+            // Only this campaign's own notes: a priority never crosses from one campaign into the next.
+            return notes.first { $0.campaignID == campaignID && cal.isDate($0.weekStart, inSameDayAs: before) }.flatMap { clean($0.priority) }
         }
         let w = cal.startOfDay(for: week)
         if let p = written(w) { return WeekPriority(text: p, carried: false) }
         let nextWeek = cal.date(byAdding: .day, value: 7, to: Metrics.weekStart(of: today, calendar: cal))!
         guard w <= nextWeek, let p = written(cal.date(byAdding: .day, value: -7, to: w)!) else { return nil }
         return WeekPriority(text: p, carried: true)
+    }
+
+    /// Is the week after `weekStart` still inside the campaign? On a campaign's last week it isn't, so there is no next week to give a
+    /// priority to. An open-ended campaign always has one.
+    static func hasNextWeek(_ c: CampaignInfo, after weekStart: Date, calendar cal: Calendar = .current) -> Bool {
+        guard let last = CampaignRules.lastDay(c, calendar: cal) else { return true }
+        return cal.date(byAdding: .day, value: 7, to: cal.startOfDay(for: weekStart))! <= last
     }
 
     static func weekPriority(_ notes: [WeekNoteInfo], campaignID: UUID, week: Date, today: Date = Date(), calendar cal: Calendar = .current) -> String? {
