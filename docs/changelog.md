@@ -1,6 +1,14 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (22)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (23)". The PRD version each build was made to is given next to it.
+
+## Build 23 (version 1.0.0), PRD v21.20, 1 December 2026
+
+**Changed**
+- **One Edit campaign button.** A running campaign's card had separate buttons for Rename, Target, Start weight and Measurements and photos. They are now one **Edit campaign** button that opens a single sheet with the name, starting weight, target weight and the measurement and photo frequency. An upcoming campaign's **Edit campaign** also holds its start date and length. What's left on the card: Edit campaign, Weekly plan, Extend and End campaign.
+
+**Documentation**
+- PRD v21.20 (decision D184).
 
 ## Build 22 (version 1.0.0), PRD v21.19, 1 December 2026
 

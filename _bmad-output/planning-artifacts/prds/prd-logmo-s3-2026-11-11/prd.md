@@ -6,7 +6,7 @@ created: 2026-11-11
 updated: 2026-11-25
 ---
 
-# logmo: Product Requirements (v21.19)
+# logmo: Product Requirements (v21.20)
 
 ## Vision and outcome
 
@@ -153,8 +153,8 @@ The three streaks (logging, daily goals, weekly goals) are **not campaign-specif
 **FR-15. About, version and contact.** Settings has an About section with the logmo logo, the tagline "Track progress with clarity", the **version** and build ("1.0.0 (1)", set in `project.yml`), and **Contact the developer**: it opens a prepared email to connectwithsvetlanamae@gmail.com with a subject and a footer that carry only the app and iOS versions, never anything from the user's logs. The address is also shown with a Copy button for people without a mail app set up. The app icon is the supplied logo: a blue square with a white check above four rising bars.
 
 **FR-16. Campaigns tab.** The home for campaigns: managing the one running, and looking back at all of them. Goals and campaigns are no longer in Settings.
-- **Running now** card, for the campaign that today belongs to: its name, "#number type · dates", week x of y and days left with a progress bar for a real campaign. A real campaign has **Weekly plan**, **Rename**, **Extend** (1, 2, 4 or 8 weeks) and **End campaign** (with a confirmation; it stays in history and the days after it belong to no campaign). When no campaign covers today the tab shows a **No campaign running** card with **Start a campaign**. **+ New** (top right) opens the new-campaign form (FR-11); it and Start are disabled while a real campaign is running or upcoming.
-- **Upcoming** card (FR-11) with its countdown, **Edit dates & length**, **Weekly plan**, **Rename** and **Cancel it**.
+- **Running now** card, for the campaign that today belongs to: its name, "#number type · dates", week x of y and days left with a progress bar for a real campaign. A real campaign has **Edit campaign** (one sheet for its name, starting weight, target weight and how often measurements and progress photos are asked for), **Weekly plan**, **Extend** (1, 2, 4 or 8 weeks) and **End campaign** (with a confirmation; it stays in history and the days after it belong to no campaign). When no campaign covers today the tab shows a **No campaign running** card with **Start a campaign**. **+ New** (top right) opens the new-campaign form (FR-11); it and Start are disabled while a real campaign is running or upcoming.
+- **Upcoming** card (FR-11) with its countdown, **Edit campaign** (the same things plus its start date and length), **Weekly plan** and **Cancel it**.
 - **Look back**: one card per campaign, newest first, each with its name, status (running, upcoming, closed, completed, ended early), "#number type · dates · length" (for one ended early, days run out of days planned), the **trend weight change** with start and end weights and the target, and three figures: **compliance** (complied days of days so far, as a percent), **average steps** and **average calories**, then a line with weekly goals met of finished weeks and workout days a week against the target. A campaign with no weigh-ins says so; an upcoming one shows only its start.
 - **A campaign's look back** (tap a card):
   - Header: name, status, "#number type · dates", and planned versus actual length.
@@ -485,4 +485,5 @@ These were in the earlier draft and are deliberately deferred. Open questions ar
 | D181 | The Log screen works out what depends on the stored data once per change of that data, not on every keystroke, saves after a 1.5 s pause (and when the tab or app is left), and plans reminders at most every 20 s | Decided: typing felt slow; the cause is inferred from the code, not measured on a phone |
 | D182 | The logo is replaced again with the artwork the user supplied (the same generator, a new source image) | Decided: the user supplied it |
 | D183 | The app icon, the in-app mark and the launch logo are the ring and wave (no wordmark) on a navy-to-blue gradient; the artwork's own ground is transparent, so the white tile of D177 and D182 was replaced | Decided: the user saw a white background on the icon and chose this option of four |
+| D184 | A campaign's card has one **Edit campaign** button (name, starting and target weight, measurements and photos) instead of separate Rename, Target, Start weight and Measurements buttons; an upcoming campaign's one button also holds its dates and length | Decided: the user asked to simplify the buttons |
 | D153 | A weight trend moving the wrong way keeps the verdict below "on track" | Assumption: the weight is what the campaign is for |

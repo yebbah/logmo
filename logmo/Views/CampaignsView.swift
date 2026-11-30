@@ -21,9 +21,7 @@ struct CampaignsView: View {
 
     @State private var showNew = false
     @State private var editUpcoming: Campaign?
-    @State private var startWeightTarget: Campaign?
-    @State private var targetSheet: Campaign?
-    @State private var measureSheet: Campaign?
+    @State private var editRunning: Campaign?
     @State private var extendBlocked = false
     @State private var confirmEnd = false
     @State private var confirmCancel = false
@@ -100,9 +98,7 @@ struct CampaignsView: View {
             .onAppear { CampaignStore.tidy(context); openNewIfAsked() }
             .onChange(of: nav.openNewCampaign) { _, _ in openNewIfAsked() }
             .sheet(isPresented: $showNew) { NewCampaignForm(minStart: newMinStart) }
-            .sheet(item: $startWeightTarget) { StartWeightSheet(campaign: $0) }
-            .sheet(item: $targetSheet) { TargetWeightSheet(campaign: $0) }
-            .sheet(item: $measureSheet) { MeasureSettingsSheet(campaign: $0) }
+            .sheet(item: $editRunning) { EditCampaignSheet(campaign: $0) }
             .sheet(item: $editUpcoming) { m in
                 EditUpcomingForm(campaign: m, earliest: CampaignRules.earliestUpcomingStart(existing: infos, excluding: m.id, today: today))
             }
@@ -160,24 +156,17 @@ struct CampaignsView: View {
                 Text("Maintenance since \(c.start.formatted(.dateTime.day().month(.abbreviated))). Start a campaign any time.")
                     .font(.subheadline).foregroundStyle(theme.muted)
             }
-            HStack(spacing: 10) {
-                if real {
+            if real {
+                HStack(spacing: 10) {
+                    actionButton("Edit campaign", prominent: true) { editRunning = m }
                     actionButton("Weekly plan") { planCampaign = c }
-                    actionButton("Rename") { renameText = c.label ?? ""; renameTarget = m }
-                    actionButton(c.targetWeightKg == nil && c.kind != .maintenance ? "Set target" : "Target") { targetSheet = m }
                 }
-            }
-            if real {
-                actionButton("Measurements and photos") { measureSheet = m }
-            }
-            if real {
                 HStack(spacing: 10) {
                     Menu {
                         ForEach([1, 2, 4, 8], id: \.self) { w in
                             Button("\(w) week\(w == 1 ? "" : "s")") { if !CampaignStore.extend(context, m, byWeeks: w) { extendBlocked = true } }
                         }
                     } label: { menuLabel("Extend") }
-                    actionButton(m.startWeightKg == nil ? "Set start weight" : "Start weight") { startWeightTarget = m }
                     actionButton("End campaign", destructive: true) { confirmEnd = true }
                         .confirmationDialog("End \(c.name) today?", isPresented: $confirmEnd, titleVisibility: .visible) {
                             Button("End campaign", role: .destructive) { CampaignStore.end(context, m) }
@@ -207,14 +196,10 @@ struct CampaignsView: View {
                 Text(n == 1 ? "day until it starts" : "days until it starts").foregroundStyle(theme.muted)
             }
             HStack(spacing: 10) {
-                actionButton("Edit dates & length", prominent: true) { editUpcoming = m }
+                actionButton("Edit campaign", prominent: true) { editUpcoming = m }
                 actionButton("Weekly plan") { planCampaign = c }
             }
             HStack(spacing: 10) {
-                actionButton("Measurements and photos") { measureSheet = m }
-            }
-            HStack(spacing: 10) {
-                actionButton("Rename") { renameText = c.label ?? ""; renameTarget = m }
                 actionButton("Cancel it", destructive: true) { confirmCancel = true }
                     .confirmationDialog("Cancel \(c.name)?", isPresented: $confirmCancel, titleVisibility: .visible) {
                         Button("Cancel campaign", role: .destructive) { CampaignStore.cancelUpcoming(context, m) }
@@ -776,85 +761,61 @@ struct StartWeightSheet: View {
     }
 }
 
-// MARK: - Target weight
+// MARK: - Edit a running campaign
 
-/// Set or change the target weight of a campaign that is running (or hasn't ended).
-struct TargetWeightSheet: View {
+/// One place to change what a running campaign can still change: its name, target weight, starting weight, and how often
+/// measurements and progress photos are asked for. Its dates and length have their own buttons (Extend, End campaign).
+struct EditCampaignSheet: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @AppStorage(SettingsKey.unit) private var unitRaw = WeightUnit.kg.rawValue
     let campaign: Campaign
 
-    @State private var text = ""
-    @State private var error: String?
-    private var unit: WeightUnit { WeightUnit(rawValue: unitRaw) ?? .kg }
-    private var kind: CampaignKind { campaign.info.kind }
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    LabeledContent("Target weight (\(unit.rawValue))") {
-                        TextField(kind == .maintenance ? "optional" : "required", text: $text).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
-                    }
-                } footer: {
-                    Text("The weight this campaign is working toward. The weekly suggestion and the weekly review measure your progress against it: how far the trend is from it, and whether the current pace reaches it before the campaign ends.")
-                }
-                .listRowBackground(theme.card)
-                if let error { Text(error).foregroundStyle(theme.bad).listRowBackground(theme.card) }
-            }
-            .scrollContentBackground(.hidden)
-            .keyboardDismissible()
-            .background(theme.bg)
-            .navigationTitle("Target weight")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Save") { save() } }
-            }
-            .onAppear { if text.isEmpty, let kg = campaign.targetWeightKg { text = String(format: "%.1f", unit.fromKg(kg)) } }
-        }
-        .presentationDetents([.medium])
-    }
-
-    private func save() {
-        let kg = Double(text.replacingOccurrences(of: ",", with: ".")).map(unit.toKg)
-        if !text.isEmpty && kg == nil { error = "Enter the target weight as a number."; return }
-        if let p = CampaignRules.targetProblem(kind: kind, targetKg: kg, startKg: campaign.startWeightKg) { error = p; return }
-        switch CampaignStore.setTarget(context, campaign, kg: kg) {
-        case .success: dismiss()
-        case .failure: error = "This campaign has ended, so its target can't change."
-        }
-    }
-}
-
-// MARK: - Measurements and photos
-
-/// Change how often measurements and progress photos are asked for, on a campaign that is running or hasn't started.
-struct MeasureSettingsSheet: View {
-    @Environment(\.theme) private var theme
-    @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
-    let campaign: Campaign
-
+    @State private var label = ""
+    @State private var target = ""
+    @State private var startWeight = ""
     @State private var every = 0
     @State private var photos = false
+    @State private var error: String?
     @State private var loaded = false
+
+    private var unit: WeightUnit { WeightUnit(rawValue: unitRaw) ?? .kg }
+    private var info: CampaignInfo { campaign.info }
 
     var body: some View {
         NavigationStack {
             Form {
+                Section("Name") {
+                    TextField(info.title, text: $label).submitLabel(.done)
+                }
+                .listRowBackground(theme.card)
+
+                Section {
+                    LabeledContent("Starting weight (\(unit.rawValue))") {
+                        TextField("required", text: $startWeight).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                    }
+                    LabeledContent("Target weight (\(unit.rawValue))") {
+                        TextField(info.kind == .maintenance ? "optional" : "required", text: $target).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                    }
+                } header: { Text("Weight") } footer: {
+                    Text("The trend starts from the starting weight on the campaign's first day; changing it moves this campaign's trend and the maintenance estimate with it. The weekly suggestion and review measure your progress against the target.")
+                }
+                .listRowBackground(theme.card)
+
                 Section {
                     MeasureCadencePicker(everyDays: $every, photos: $photos, start: campaign.start, weeks: campaign.plannedWeeks ?? 8)
                 } footer: {
                     Text("A measurement is always due on the campaign's first day and in its last week, whatever the frequency. Changing it doesn't touch what you've already measured; what is due follows the new setting from now on.")
                 }
                 .listRowBackground(theme.card)
+
+                if let error { Text(error).foregroundStyle(theme.bad).listRowBackground(theme.card) }
             }
             .scrollContentBackground(.hidden)
+            .keyboardDismissible()
             .background(theme.bg)
-            .navigationTitle("Measurements and photos")
+            .navigationTitle("Edit campaign")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -862,13 +823,31 @@ struct MeasureSettingsSheet: View {
             }
             .onAppear {
                 guard !loaded else { return }
-                loaded = true; every = campaign.measureEveryDays; photos = campaign.photoPrompt
+                loaded = true
+                label = info.label ?? ""
+                if let kg = info.startWeightKg { startWeight = String(format: "%.1f", unit.fromKg(kg)) }
+                if let kg = info.targetWeightKg { target = String(format: "%.1f", unit.fromKg(kg)) }
+                every = campaign.measureEveryDays; photos = campaign.photoPrompt
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.large])
+    }
+
+    private func number(_ text: String) -> Double?? {
+        let t = text.trimmingCharacters(in: .whitespaces)
+        if t.isEmpty { return .some(nil) }                                   // left empty
+        guard let v = Double(t.replacingOccurrences(of: ",", with: ".")) else { return nil }      // not a number
+        return .some(unit.toKg(v))
     }
 
     private func save() {
+        guard let sw = number(startWeight), let tg = number(target) else { error = "Enter weights as numbers."; return }
+        let newStart = sw ?? campaign.startWeightKg                           // an empty box keeps the stored weight
+        if sw != nil, !CampaignRules.isPlausibleStartWeight(sw) { error = "Enter a starting weight that makes sense."; return }
+        if let p = CampaignRules.targetProblem(kind: info.kind, targetKg: tg, startKg: newStart) { error = p; return }
+        CampaignStore.rename(context, campaign, to: label)
+        if let w = sw, w != campaign.startWeightKg { _ = CampaignStore.setStartWeight(context, campaign, kg: w) }
+        if case .failure = CampaignStore.setTarget(context, campaign, kg: tg) { error = "This campaign has ended, so it can't be changed."; return }
         CampaignStore.setMeasurement(context, campaign, everyDays: every, photoPrompt: photos)
         dismiss()
     }
@@ -885,6 +864,7 @@ struct EditUpcomingForm: View {
     let campaign: Campaign
     let earliest: Date
 
+    @State private var label = ""
     @State private var start = Date()
     @State private var weeks = 8
     @State private var startWeight = ""
@@ -901,6 +881,11 @@ struct EditUpcomingForm: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("Name") {
+                    TextField(campaign.info.title, text: $label).submitLabel(.done)
+                }
+                .listRowBackground(theme.card)
+
                 Section {
                     DatePicker("Start date", selection: $start, in: earliest...max(farthest, earliest), displayedComponents: .date)
                     Stepper("Length: \(weeks) week\(weeks == 1 ? "" : "s")", value: $weeks, in: 1...104)
@@ -919,7 +904,7 @@ struct EditUpcomingForm: View {
             }
             .scrollContentBackground(.hidden)
             .background(theme.bg)
-            .navigationTitle("Edit \(campaign.info.name)")
+            .navigationTitle("Edit campaign")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -928,6 +913,7 @@ struct EditUpcomingForm: View {
             .onAppear {
                 guard !loaded else { return }
                 loaded = true
+                label = campaign.label ?? ""
                 start = max(campaign.start, earliest); weeks = campaign.plannedWeeks ?? 8; measureEvery = campaign.measureEveryDays; photoPrompt = campaign.photoPrompt
                 let u = WeightUnit(rawValue: unitRaw) ?? .kg
                 if let kg = campaign.startWeightKg { startWeight = String(format: "%.1f", u.fromKg(kg)) }
@@ -945,7 +931,7 @@ struct EditUpcomingForm: View {
         if !target.isEmpty && tk == nil { error = "Enter the target weight as a number."; return }
         if let p = CampaignRules.targetProblem(kind: campaign.info.kind, targetKg: tk, startKg: sw) { error = p; return }
         switch CampaignStore.reschedule(context, campaign, start: start, weeks: weeks, startWeightKg: sw, targetKg: tk, measureEveryDays: measureEvery, photoPrompt: photoPrompt) {
-        case .success: dismiss()
+        case .success: CampaignStore.rename(context, campaign, to: label); dismiss()
         case .failure(.invalidStartWeight): error = "Enter a starting weight that makes sense."
         case .failure(.invalidTarget): error = "Enter a target weight on the right side of your starting weight."
 
