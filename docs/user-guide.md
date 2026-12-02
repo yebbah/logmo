@@ -29,7 +29,7 @@ Tap **Not now** to put the card off until tomorrow.
 
 Open the **Log** tab. The date at the top shows today; tap it to pick another day, or use the arrows. You can log any past day, never a future one.
 
-- **Weight** in kg or lb (change in Settings).
+- **Weight** in kg or lb (change in Settings), shown to two decimal places.
 - **Food:** calories, protein, carbs and fat.
 - **Water** in ml, with quick buttons for +250, +500, +750 and +1,000.
 - **Steps.**

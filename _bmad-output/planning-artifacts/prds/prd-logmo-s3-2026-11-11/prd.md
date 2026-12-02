@@ -6,7 +6,7 @@ created: 2026-11-11
 updated: 2026-11-25
 ---
 
-# logmo: Product Requirements (v21.20)
+# logmo: Product Requirements (v21.21)
 
 ## Vision and outcome
 
@@ -486,4 +486,5 @@ These were in the earlier draft and are deliberately deferred. Open questions ar
 | D182 | The logo is replaced again with the artwork the user supplied (the same generator, a new source image) | Decided: the user supplied it |
 | D183 | The app icon, the in-app mark and the launch logo are the ring and wave (no wordmark) on a navy-to-blue gradient; the artwork's own ground is transparent, so the white tile of D177 and D182 was replaced | Decided: the user saw a white background on the icon and chose this option of four |
 | D184 | A campaign's card has one **Edit campaign** button (name, starting and target weight, measurements and photos) instead of separate Rename, Target, Start weight and Measurements buttons; an upcoming campaign's one button also holds its dates and length | Decided: the user asked to simplify the buttons |
+| D185 | The Log tab's weight field shows two decimal places (82.35 kg), and a weight that is unchanged from what is shown is not relabelled as typed by hand | Decided: the user asked for two decimal places |
 | D153 | A weight trend moving the wrong way keeps the verdict below "on track" | Assumption: the weight is what the campaign is for |

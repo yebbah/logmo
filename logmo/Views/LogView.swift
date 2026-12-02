@@ -45,7 +45,7 @@ struct DayDraft: Equatable {
 
     init(_ log: DayLog?, unit: WeightUnit) {
         guard let log else { return }
-        if let w = log.weightKg { weight = String(format: "%.1f", unit.fromKg(w)) }
+        if let w = log.weightKg { weight = String(format: "%.2f", unit.fromKg(w)) }
         calories = log.calories.map(String.init) ?? ""
         protein = log.proteinG.map(String.init) ?? ""
         fat = log.fatG.map(String.init) ?? ""
@@ -66,7 +66,9 @@ struct DayDraft: Equatable {
         let w = Double(weight.replacingOccurrences(of: ",", with: "."))
         let newKg = w.map(unit.toKg)
         // Don't relabel an unchanged value (e.g. from Health) as manual.
-        if newKg != log.weightKg {
+        let shownBefore = log.weightKg.map { String(format: "%.2f", unit.fromKg($0)) }
+        let shownNow = w.map { String(format: "%.2f", $0) }
+        if shownBefore != shownNow {
             log.weightKg = newKg
             log.weightSource = "manual"
         }

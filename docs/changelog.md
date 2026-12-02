@@ -1,6 +1,14 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (23)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (24)". The PRD version each build was made to is given next to it.
+
+## Build 24 (version 1.0.0), PRD v21.21, 2 December 2026
+
+**Changed**
+- **The Log tab's weight shows two decimal places** (for example 82.35 kg or 181.55 lb). A weight you didn't change is no longer marked as typed by hand.
+
+**Documentation**
+- PRD v21.21 (decision D185).
 
 ## Build 23 (version 1.0.0), PRD v21.20, 1 December 2026
 
