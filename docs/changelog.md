@@ -1,11 +1,16 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (26)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (27)". The PRD version each build was made to is given next to it.
+
+## Build 27 (version 1.0.0), PRD v21.23, 5 December 2026
+
+**Changed**
+- **Simulate the week has its own section.** It moved out from under Calories into **Plan the week**, below Calories and Steps, because it uses both.
 
 ## Build 26 (version 1.0.0), PRD v21.23, 5 December 2026
 
 **New**
-- **Simulate the week.** When you set a week's goals there is now a **Simulate the week** line under Calories. Type calories and steps for each day (for example more calories on the day you'll walk a lot) and it shows the week's average calories and steps, what you're estimated to burn, the week's balance and the weight change a week, and whether that suits a cut, a bulk or maintenance. **Use these averages** puts the averages into the calories goal and the steps goal. Nothing is saved until you use them. It needs a maintenance estimate (from about four weeks of logs, or your details in Settings).
+- **Simulate the week.** When you set a week's goals there is now a **Plan the week** section, below Calories and Steps, with **Simulate the week**. Type calories and steps for each day (for example more calories on the day you'll walk a lot) and it shows the week's average calories and steps, what you're estimated to burn, the week's balance and the weight change a week, and whether that suits a cut, a bulk or maintenance. **Use these averages** puts the averages into the calories goal and the steps goal. Nothing is saved until you use them. It needs a maintenance estimate (from about four weeks of logs, or your details in Settings).
 
 **Documentation**
 - PRD v21.23 (decision D187).

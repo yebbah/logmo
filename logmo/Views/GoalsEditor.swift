@@ -126,11 +126,6 @@ struct GoalsEditor: View {
                 Text("At or under").tag(true)
                 Text("At or over").tag(false)
             }
-            NavigationLink {
-                PlanSimulatorView(kind: campaign.kind, startCalories: Int(calories), startSteps: Int(steps)) { c, st in
-                    calories = String(c); steps = String(st); stepsAverage = true
-                }
-            } label: { Label("Simulate the week", systemImage: "slider.horizontal.3") }
         } header: { Text("Calories") } footer: {
             Text("Enter your daily goal, for example 1,800. It is judged on the week's average, so you can cycle: more on some days and less on others, as long as the week averages out (1,800 a day is 12,600 for the week). A finished week needs calories logged on all seven days to count as met.")
         }
@@ -161,6 +156,17 @@ struct GoalsEditor: View {
             Text(stepsAverage
                  ? "The week's average daily steps must reach the goal. One low day is fine if the others make up for it. A finished week needs steps logged on all seven days."
                  : "Every day's total must reach the goal. A day with no steps logged is not met.")
+        }
+        .listRowBackground(theme.card)
+
+        Section {
+            NavigationLink {
+                PlanSimulatorView(kind: campaign.kind, startCalories: Int(calories), startSteps: Int(steps)) { c, st in
+                    calories = String(c); steps = String(st); stepsAverage = true
+                }
+            } label: { Label("Simulate the week", systemImage: "slider.horizontal.3") }
+        } header: { Text("Plan the week") } footer: {
+            Text("Try calories and steps day by day, for example more calories on a day you'll walk a lot, and see the week's averages and the weight change they point to. Nothing is saved unless you use the averages.")
         }
         .listRowBackground(theme.card)
 
