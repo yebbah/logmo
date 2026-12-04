@@ -28,9 +28,6 @@ struct WeeklyReviewSheet: View {
     @State private var which: Which = .thisWeek
     @State private var polished: [Which: String] = [:]
     @State private var polishing = false
-    @State private var noteText = ""
-    @State private var priorityText = ""
-    @State private var noteWeek: Date?
 
     private var cal: Calendar { .current }
     private var today: Date { cal.startOfDay(for: Date()) }
@@ -88,10 +85,6 @@ struct WeeklyReviewSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .task(id: which) { await polish(review) }
-            .onAppear { loadNote() }
-            .onChange(of: which) { _, _ in loadNote() }
-            .onChange(of: noteText) { _, v in saveNote(v, priority: false) }
-            .onChange(of: priorityText) { _, v in saveNote(v, priority: true) }
         }
         .presentationDetents([.large])
     }
@@ -186,43 +179,11 @@ struct WeeklyReviewSheet: View {
     }
 
 
-    /// The person's own words: how the week went, and what matters most next week. Saved as they type; the next suggestion
-    /// (which gives both to Apple Intelligence on the phone) and the campaign's summary read them.
+    /// The person's own words: how the week went, and what matters most next week. The boxes live in their own view, so typing
+    /// doesn't redo this screen's calculations, and they save after a pause, when the week changes and when the screen closes.
     private var noteCard: some View {
-        Card(title: "Your notes") {
-            Text("How did the week go?").font(.subheadline.weight(.semibold))
-            TextField("Anything that explains it", text: $noteText, axis: .vertical).lineLimit(2...6)
-            Divider()
-            if hasNextWeek {
-                Text("What matters most next week?").font(.subheadline.weight(.semibold))
-                TextField("Your priority, in your own words", text: $priorityText, axis: .vertical).lineLimit(2...6)
-            } else {
-                Text("This is the campaign's last week, so there is no next week in it to set a priority for.").font(.footnote).foregroundStyle(theme.muted)
-            }
-            HStack {
-                Text(hasNextWeek ? "Both are used as context when you plan next week, and the first in this campaign's summary. They never change a goal." : "It is used in this campaign's summary. It never changes a goal.")
-                    .font(.caption).foregroundStyle(theme.muted)
-                Spacer(minLength: 8)
-                let longest = max(noteText.count, priorityText.count)
-                if longest > WeekNoteRules.maxLength - 80 { Text("\(longest) of \(WeekNoteRules.maxLength)").font(.caption2).foregroundStyle(theme.muted) }
-            }
-        }
-    }
-
-    private func loadNote() {
-        noteWeek = weekStart
-        noteText = savedNote ?? ""
-        priorityText = savedPriority ?? ""
-    }
-
-    private func saveNote(_ v: String, priority: Bool) {
-        guard noteWeek == weekStart else { return }                 // the week just changed: this is the new week's text being loaded
-        if v.count > WeekNoteRules.maxLength {
-            if priority { priorityText = String(v.prefix(WeekNoteRules.maxLength)) } else { noteText = String(v.prefix(WeekNoteRules.maxLength)) }
-            return
-        }
-        if priority { WeekNoteStore.save(context, campaignID: campaign.id, week: weekStart, priority: v) }
-        else { WeekNoteStore.save(context, campaignID: campaign.id, week: weekStart, text: v) }
+        NotesCard(campaignID: campaign.id, week: weekStart, hasNextWeek: hasNextWeek, note: savedNote ?? "", priority: savedPriority ?? "")
+            .id(weekStart)
     }
 
     private var nextCard: some View {
@@ -265,5 +226,71 @@ struct WeeklyReviewSheet: View {
         let answer = await SuggestSheet.withTimeout(seconds: 20) { await AIAdvisor.polishReview(r) }
         polishing = false
         if let text = answer.value { polished[key] = text }
+    }
+}
+
+
+/// The two note boxes of the weekly review. Text is held here, and written to the store a moment after the last keystroke.
+private struct NotesCard: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.theme) private var theme
+    let campaignID: UUID
+    let week: Date
+    let hasNextWeek: Bool
+    @State private var noteText: String
+    @State private var priorityText: String
+    @State private var saved: (note: String, priority: String)
+    @State private var pending: Task<Void, Never>?
+    @Environment(\.scenePhase) private var scenePhase
+
+    init(campaignID: UUID, week: Date, hasNextWeek: Bool, note: String, priority: String) {
+        self.campaignID = campaignID; self.week = week; self.hasNextWeek = hasNextWeek
+        _noteText = State(initialValue: note); _priorityText = State(initialValue: priority)
+        _saved = State(initialValue: (note, priority))
+    }
+
+    var body: some View {
+        Card(title: "Your notes") {
+            Text("How did the week go?").font(.subheadline.weight(.semibold))
+            TextField("Anything that explains it", text: $noteText, axis: .vertical).lineLimit(2...6)
+            Divider()
+            if hasNextWeek {
+                Text("What matters most next week?").font(.subheadline.weight(.semibold))
+                TextField("Your priority, in your own words", text: $priorityText, axis: .vertical).lineLimit(2...6)
+            } else {
+                Text("This is the campaign's last week, so there is no next week in it to set a priority for.").font(.footnote).foregroundStyle(theme.muted)
+            }
+            HStack {
+                Text(hasNextWeek ? "Both are used as context when you plan next week, and the first in this campaign's summary. They never change a goal." : "It is used in this campaign's summary. It never changes a goal.")
+                    .font(.caption).foregroundStyle(theme.muted)
+                Spacer(minLength: 8)
+                let longest = max(noteText.count, priorityText.count)
+                if longest > WeekNoteRules.maxLength - 80 { Text("\(longest) of \(WeekNoteRules.maxLength)").font(.caption2).foregroundStyle(theme.muted) }
+            }
+        }
+        .onChange(of: noteText) { _, v in
+            if v.count > WeekNoteRules.maxLength { noteText = String(v.prefix(WeekNoteRules.maxLength)); return }
+            schedule()
+        }
+        .onChange(of: priorityText) { _, v in
+            if v.count > WeekNoteRules.maxLength { priorityText = String(v.prefix(WeekNoteRules.maxLength)); return }
+            schedule()
+        }
+        .onDisappear { pending?.cancel(); flush() }
+        .onChange(of: scenePhase) { _, p in if p != .active { pending?.cancel(); flush() } }
+    }
+
+    private func schedule() {
+        pending?.cancel()
+        pending = Task {
+            try? await Task.sleep(for: .milliseconds(1200))
+            if !Task.isCancelled { flush() }
+        }
+    }
+
+    private func flush() {
+        if noteText != saved.note { WeekNoteStore.save(context, campaignID: campaignID, week: week, text: noteText) }
+        if priorityText != saved.priority { WeekNoteStore.save(context, campaignID: campaignID, week: week, priority: priorityText) }
+        saved = (noteText, priorityText)
     }
 }

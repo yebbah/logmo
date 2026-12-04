@@ -1,6 +1,14 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (24)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (25)". The PRD version each build was made to is given next to it.
+
+## Build 25 (version 1.0.0), PRD v21.22, 4 December 2026
+
+**Changed**
+- **Typing in the weekly review is quicker.** The two note boxes used to save after every character, and each save made the whole review work out its figures again. They now keep what you type to themselves and save about a second after you stop, when you switch week, when you close the review and when you leave the app.
+
+**Documentation**
+- PRD v21.22 (decision D186).
 
 ## Build 24 (version 1.0.0), PRD v21.21, 2 December 2026
 
