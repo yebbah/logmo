@@ -6,7 +6,7 @@ created: 2026-11-11
 updated: 2026-11-25
 ---
 
-# logmo: Product Requirements (v21.22)
+# logmo: Product Requirements (v21.23)
 
 ## Vision and outcome
 
@@ -488,4 +488,5 @@ These were in the earlier draft and are deliberately deferred. Open questions ar
 | D184 | A campaign's card has one **Edit campaign** button (name, starting and target weight, measurements and photos) instead of separate Rename, Target, Start weight and Measurements buttons; an upcoming campaign's one button also holds its dates and length | Decided: the user asked to simplify the buttons |
 | D185 | The Log tab's weight field shows two decimal places (82.35 kg), and a weight that is unchanged from what is shown is not relabelled as typed by hand | Decided: the user asked for two decimal places |
 | D186 | In the weekly review the two note boxes keep their text in their own view and save a moment (about a second) after the last keystroke, when the week changes, when the screen closes and when the app leaves the foreground, rather than on every keystroke | Decided: the user found typing there slow |
+| D187 | **Simulate the week**: from the goals editor, enter calories and steps for each day and see the weekly averages, the estimated burn, the week's balance and the weight change per week, judged against the campaign's kind; "Use these averages" fills the calories and steps (weekly average) goals. Burn is the maintenance estimate at the recent step average, adjusted by about 0.04 kcal per step for a 70 kg body, scaling with weight. Nothing is stored | Decided: the user missed the workbook's what-if for planning surplus on more active days |
 | D153 | A weight trend moving the wrong way keeps the verdict below "on track" | Assumption: the weight is what the campaign is for |

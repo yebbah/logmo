@@ -126,6 +126,11 @@ struct GoalsEditor: View {
                 Text("At or under").tag(true)
                 Text("At or over").tag(false)
             }
+            NavigationLink {
+                PlanSimulatorView(kind: campaign.kind, startCalories: Int(calories), startSteps: Int(steps)) { c, st in
+                    calories = String(c); steps = String(st); stepsAverage = true
+                }
+            } label: { Label("Simulate the week", systemImage: "slider.horizontal.3") }
         } header: { Text("Calories") } footer: {
             Text("Enter your daily goal, for example 1,800. It is judged on the week's average, so you can cycle: more on some days and less on others, as long as the week averages out (1,800 a day is 12,600 for the week). A finished week needs calories logged on all seven days to count as met.")
         }
