@@ -90,7 +90,8 @@ enum AppleHealth {
             for d in await periodDays(start, end) { edit(d) { $0.periodDay = true } }
         }
         if topics.contains(.workouts) {
-            for (d, m) in await strengthMinutes(start, end) { edit(d) { $0.strengthMinutes = m } }
+            for (d, m) in await workoutMinutes(start, end, [.traditionalStrengthTraining, .functionalStrengthTraining]) { edit(d) { $0.strengthMinutes = m } }
+            for (d, m) in await workoutMinutes(start, end, [.running]) { edit(d) { $0.runMinutes = m } }
         }
         return byDay.values.sorted { $0.day < $1.day }
     }
@@ -226,13 +227,12 @@ enum AppleHealth {
         }
     }
 
-    /// Minutes of strength training recorded each day.
-    private static func strengthMinutes(_ start: Date, _ end: Date) async -> [Date: Int] {
+    /// Minutes of workouts of these kinds recorded each day (strength training, or running indoors and out).
+    private static func workoutMinutes(_ start: Date, _ end: Date, _ kinds: [HKWorkoutActivityType]) async -> [Date: Int] {
         let cal = Calendar.current
         let from = cal.startOfDay(for: start)
         let to = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: end))!
-        let types = NSCompoundPredicate(orPredicateWithSubpredicates: [
-            HKQuery.predicateForWorkouts(with: .traditionalStrengthTraining), HKQuery.predicateForWorkouts(with: .functionalStrengthTraining)])
+        let types = NSCompoundPredicate(orPredicateWithSubpredicates: kinds.map { HKQuery.predicateForWorkouts(with: $0) })
         let when = HKQuery.predicateForSamples(withStart: from, end: to)
         return await withCheckedContinuation { cont in
             let q = HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: NSCompoundPredicate(andPredicateWithSubpredicates: [types, when]),
@@ -315,6 +315,7 @@ enum HealthSync {
             let changed = HealthMerge.merge(h, into: &values, imported: &imported, overridden: &overridden, enabled: enabled, overwriting: overwrite)
             var workout = false
             if topics.contains(.workouts), let m = h.strengthMinutes, log.healthWorkoutMinutes != m { log.healthWorkoutMinutes = m; workout = true }
+            if topics.contains(.workouts), let m = h.runMinutes, log.healthRunMinutes != m { log.healthRunMinutes = m; workout = true }
             var derived = false
             func setIf<T: Equatable>(_ on: Bool, _ new: T?, _ cur: T?, _ assign: (T?) -> Void) {
                 if on, let new, new != cur { assign(new); derived = true }

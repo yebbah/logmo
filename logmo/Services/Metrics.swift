@@ -35,6 +35,7 @@ struct DaySnapshot: Equatable {
     var hrv: Int? = nil                  // from Apple Health, ms
     var sleepMinutes: Int? = nil         // asleep time from Apple Health
     var strengthMinutes: Int? = nil      // minutes of strength training Apple Health recorded
+    var runMinutes: Int? = nil           // minutes of running Apple Health recorded
     var remark: String? = nil            // the person's own note about the day
 }
 

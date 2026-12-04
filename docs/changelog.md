@@ -1,6 +1,14 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (27)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (28)". The PRD version each build was made to is given next to it.
+
+## Build 28 (version 1.0.0), PRD v21.24, 6 December 2026
+
+**New**
+- **Count runs as workouts, per campaign.** A new switch in a campaign's settings (when you make it, in **Edit campaign** while it runs, and in an upcoming campaign's **Edit campaign**; not once it has ended). When it is on, runs Apple Health recorded (indoors or out) are treated like a strength workout: the Log screen offers to rate that day ("Health recorded a run"), and the weekly review adds the running minutes to Training. Leave it off for a lifting-only campaign. It changes no goal and no streak. It is off for every existing campaign.
+
+**Documentation**
+- PRD v21.24 (decision D188).
 
 ## Build 27 (version 1.0.0), PRD v21.23, 5 December 2026
 

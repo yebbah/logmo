@@ -189,6 +189,7 @@ enum ReviewRules {
         let lift = cur.filter { $0.ratings["performance"] != nil }.count, prevLift = prev.filter { $0.ratings["performance"] != nil }.count
         let perf = avg(cur.compactMap { $0.ratings["performance"] }), prevPerf = avg(prev.compactMap { $0.ratings["performance"] })
         let minutes = cur.compactMap(\.strengthMinutes).reduce(0, +), prevMinutes = prev.compactMap(\.strengthMinutes).reduce(0, +)
+        let runMin = c.countRuns ? cur.compactMap(\.runMinutes).reduce(0, +) : 0, prevRunMin = c.countRuns ? prev.compactMap(\.runMinutes).reduce(0, +) : 0
         var tText = ""
         var tMark: WhyItem.Kind = .info
         if let g = goals?.workoutDaysWeekly {
@@ -198,6 +199,7 @@ enum ReviewRules {
         }
         if let p = perf { tText += " Training performance averaged \(String(format: "%.1f", p))" + (prevPerf.map { abs(p - $0) >= 0.1 ? " (\(p >= $0 ? "up" : "down") \(String(format: "%.1f", abs(p - $0))))" : "" } ?? "") + "." }
         if minutes > 0 { tText += " Apple Health recorded \(minutes) minutes of strength work" + (prevMinutes > 0 ? ", \(minutes >= prevMinutes ? "\(minutes - prevMinutes) more" : "\(prevMinutes - minutes) fewer") than last week." : ".") }
+        if runMin > 0 { tText += " Apple Health recorded \(runMin) minutes of running" + (prevRunMin > 0 ? ", \(runMin >= prevRunMin ? "\(runMin - prevRunMin) more" : "\(prevRunMin - runMin) fewer") than last week." : ".") }
         metrics.append(ReviewMetric(id: "training", title: "Training", value: "\(lift) lifting \(lift == 1 ? "day" : "days")", previous: prev.isEmpty ? nil : "last week \(prevLift)", mark: tMark,
                                     text: tText.trimmingCharacters(in: .whitespaces).isEmpty ? "No training days were rated this week." : tText.trimmingCharacters(in: .whitespaces)))
 

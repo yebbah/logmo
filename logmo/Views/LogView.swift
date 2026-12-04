@@ -681,19 +681,20 @@ struct LogView: View {
             }
             .listRowBackground(theme.card)
         }
-        if let log = existing(date), let minutes = log.healthWorkoutMinutes, !log.healthPromptDismissed,
-           draft.ratings[.performance] == nil, !draft.performanceNA {
+        if let log = existing(date), !log.healthPromptDismissed, draft.ratings[.performance] == nil, !draft.performanceNA,
+           let w = HealthWorkouts.summary(strength: log.healthWorkoutMinutes, run: log.healthRunMinutes,
+                                          countRuns: CampaignRules.campaign(for: date, in: cache.infos)?.countRuns == true) {
             Section {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .top, spacing: 10) {
                         Image(systemName: "heart.fill").foregroundStyle(Color.pink)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Health recorded a strength workout").font(.subheadline.weight(.semibold))
-                            Text("\(minutes) minutes. Rate this day's training performance?").font(.caption).foregroundStyle(theme.muted)
+                            Text(w.title).font(.subheadline.weight(.semibold))
+                            Text("\(w.minutes) minutes. Rate this day's training performance?").font(.caption).foregroundStyle(theme.muted)
                         }
                     }
                     HStack(spacing: 10) {
-                        Button("Not a lifting day") {
+                        Button(w.hasRun ? "Not a training day" : "Not a lifting day") {
                             draft.performanceNA = true; draft.ratings[.performance] = nil
                             log.healthPromptDismissed = true; try? context.save()
                         }.buttonStyle(.bordered).frame(maxWidth: .infinity)

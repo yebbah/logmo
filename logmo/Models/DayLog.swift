@@ -74,6 +74,7 @@ final class DayLog {
     var importedFields: String = ""       // fields currently holding a value from Apple Health (HealthField names)
     var overriddenFields: String = ""     // Health fields the user typed over: Health no longer touches them
     var healthWorkoutMinutes: Int?        // minutes of strength training Health recorded that day
+    var healthRunMinutes: Int?            // minutes of running Health recorded that day (counted as a workout when the campaign says so)
     var healthPromptDismissed: Bool = false   // the "rate today's training?" question was answered
     var healthSleepMinutes: Int?          // asleep time Health recorded; scored into the sleep rating
     var healthSleepAwakeMinutes: Int?     // awake time during the night, when Health has it
@@ -149,7 +150,7 @@ final class DayLog {
         return DaySnapshot(date: day, weightKg: weightKg, logged: loggedTrackers,
                            complete: completeTrackers, calories: calories, proteinG: proteinG,
                            carbsG: carbsG, fatG: fatG, waterMl: waterMl, steps: steps, ratings: r, performanceNA: performanceNA, onPeriod: onPeriod == true, isSick: isSick == true,
-                           restingHR: healthRestingHR, hrv: healthHRV, sleepMinutes: healthSleepMinutes, strengthMinutes: healthWorkoutMinutes, remark: remarks)
+                           restingHR: healthRestingHR, hrv: healthHRV, sleepMinutes: healthSleepMinutes, strengthMinutes: healthWorkoutMinutes, runMinutes: healthRunMinutes, remark: remarks)
     }
 
     var healthValues: HealthFieldValues {

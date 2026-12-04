@@ -17,7 +17,7 @@ enum HealthTopic: String, CaseIterable, Identifiable {
         case .steps: "Steps"
         case .water: "Water"
         case .food: "Food"
-        case .workouts: "Strength workouts"
+        case .workouts: "Workouts"
         case .sleep: "Sleep hours"
         case .cycle: "Cycle"
         case .recovery: "Resting heart rate and HRV"
@@ -30,7 +30,7 @@ enum HealthTopic: String, CaseIterable, Identifiable {
         case .steps: "The day's step total"
         case .water: "Needs an app that writes water to Health"
         case .food: "Calories, protein, carbs and fat. Needs a nutrition app that writes to Health"
-        case .workouts: "Suggests a lifting day; you decide what to rate"
+        case .workouts: "Strength workouts suggest a lifting day, and runs do too in a campaign that counts them; you decide what to rate"
         case .sleep: "Scored 1 to 5 from the hours you slept, and filled in as your sleep rating (you can change it)"
         case .cycle: "Menstrual flow fills \"on your period\". Needs cycle tracking switched on"
         case .recovery: "Recovery context for the weekly suggestion, and your stress and fatigue ratings, estimated from your HRV, resting heart rate and sleep against your own usual (you can change them)"
@@ -62,6 +62,7 @@ struct HealthDay: Equatable {
     var carbsG: Int?
     var fatG: Int?
     var strengthMinutes: Int?
+    var runMinutes: Int?
     var sleepMinutes: Int?
     var sleepAwakeMinutes: Int?
     var sleepDeepMinutes: Int?
@@ -76,7 +77,7 @@ struct HealthDay: Equatable {
     var periodDay: Bool?                       // Health recorded menstrual flow that day
 
     var isEmpty: Bool {
-        weightKg == nil && steps == nil && waterMl == nil && calories == nil && proteinG == nil && carbsG == nil && fatG == nil && strengthMinutes == nil
+        weightKg == nil && steps == nil && waterMl == nil && calories == nil && proteinG == nil && carbsG == nil && fatG == nil && strengthMinutes == nil && runMinutes == nil
             && sleepMinutes == nil && sleepScore == nil && stressScore == nil && fatigueScore == nil && restingHR == nil && hrv == nil && bodyFatPercent == nil && leanKg == nil && periodDay != true
     }
 }
@@ -208,4 +209,21 @@ enum HealthMerge {
 
     /// The fields to import for the topics the user switched on.
     static func enabledFields(_ topics: Set<HealthTopic>) -> Set<HealthField> { Set(topics.flatMap(\.fields)) }
+}
+
+/// What Apple Health recorded for training on a day, as far as the campaign counts it: strength work always, runs only when
+/// the campaign says runs are part of its training (for example a marathon or Hyrox build, not a bodybuilding one).
+enum HealthWorkouts {
+    struct Summary: Equatable { var minutes: Int; var title: String; var hasRun: Bool }
+
+    static func summary(strength: Int?, run: Int?, countRuns: Bool) -> Summary? {
+        let s = (strength ?? 0) > 0 ? strength! : 0
+        let r = countRuns && (run ?? 0) > 0 ? run! : 0
+        switch (s > 0, r > 0) {
+        case (true, true): return Summary(minutes: s + r, title: "Health recorded a strength workout and a run", hasRun: true)
+        case (true, false): return Summary(minutes: s, title: "Health recorded a strength workout", hasRun: false)
+        case (false, true): return Summary(minutes: r, title: "Health recorded a run", hasRun: true)
+        default: return nil
+        }
+    }
 }

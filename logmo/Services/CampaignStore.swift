@@ -73,7 +73,7 @@ enum CampaignStore {
 
     @discardableResult
     static func start(_ context: ModelContext, kind: CampaignKind, targetKg: Double?, start: Date,
-                      weeks: Int, label: String? = nil, startWeightKg: Double?, measureEveryDays: Int = 0, photoPrompt: Bool = false,
+                      weeks: Int, label: String? = nil, startWeightKg: Double?, measureEveryDays: Int = 0, photoPrompt: Bool = false, countRuns: Bool = false,
                       today: Date = Date()) -> Result<Void, CampaignError> {
         // Every real campaign starts with a weight, so the trend always has a known starting point.
         guard CampaignRules.isPlausibleStartWeight(startWeightKg) else { return .failure(.invalidStartWeight) }
@@ -96,6 +96,7 @@ enum CampaignStore {
             var new = plan.new
             new.measureEveryDays = measureEveryDays
             new.photoPrompt = photoPrompt
+            new.countRuns = countRuns
             context.insert(Campaign(new))
             seedGoals(context, for: new, from: source)
             try? context.save()
@@ -158,10 +159,21 @@ enum CampaignStore {
         all(context).first { !$0.isDefault && $0.end == nil && CampaignRules.isUpcoming($0.info, today: today) }
     }
 
+    /// Whether runs Apple Health recorded count as workouts in a campaign. Changeable while it runs or before it starts, not once it has ended.
+    @discardableResult
+    static func setCountRuns(_ context: ModelContext, _ campaign: Campaign, _ on: Bool, today: Date = Date()) -> Result<Void, CampaignError> {
+        let cal = Calendar.current
+        guard !campaign.isDefault, CampaignRules.lastDay(campaign.info).map({ $0 >= cal.startOfDay(for: today) }) ?? true else { return .failure(.notEditable) }
+        campaign.countRuns = on
+        campaign.updatedAt = Date()
+        try? context.save()
+        return .success(())
+    }
+
     /// Change when an upcoming campaign starts and how long it runs. Only a campaign that hasn't started can change.
     @discardableResult
     static func reschedule(_ context: ModelContext, _ campaign: Campaign, start: Date, weeks: Int, startWeightKg: Double? = nil, targetKg: Double? = nil,
-                           measureEveryDays: Int? = nil, photoPrompt: Bool? = nil, today: Date = Date()) -> Result<Void, CampaignError> {
+                           measureEveryDays: Int? = nil, photoPrompt: Bool? = nil, countRuns: Bool? = nil, today: Date = Date()) -> Result<Void, CampaignError> {
         let cal = Calendar.current
         guard !campaign.isDefault, campaign.end == nil, CampaignRules.isUpcoming(campaign.info, today: today) else { return .failure(.notEditable) }
         guard weeks >= 1 else { return .failure(.invalidWeeks) }
@@ -182,6 +194,7 @@ enum CampaignStore {
         if let t = targetKg { campaign.targetWeightKg = t }
         if let m = measureEveryDays { campaign.measureEveryDays = m }
         if let p = photoPrompt { campaign.photoPrompt = p }
+        if let r = countRuns { campaign.countRuns = r }
         campaign.updatedAt = Date()
         seedGoals(context, for: campaign.info, from: source)         // its goals are copied again for the new weeks
         try? context.save()
