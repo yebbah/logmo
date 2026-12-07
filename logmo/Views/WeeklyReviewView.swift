@@ -69,6 +69,7 @@ struct WeeklyReviewSheet: View {
                         }.pickerStyle(.segmented)
                     }
                     summaryCard(r)
+                    daysCard
                     if let p = weekPriority { priorityCard(p) }
                     if r.verdict != .notEnoughData {
                         metricsCard(r)
@@ -122,6 +123,43 @@ struct WeeklyReviewSheet: View {
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
         .background(theme.card, in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    /// Each day of the week with whether it complied and, when it didn't, why. Worked out from the logs and the goals of that day.
+    private var daysCard: some View {
+        let cal = Calendar.current
+        let from = max(weekStart, campaign.start)
+        let to = min(cal.date(byAdding: .day, value: 6, to: weekStart)!, campaign.end ?? .distantFuture, today)
+        let snaps = logs.map(\.snapshot)
+        let timeline = GoalTimeline(weekGoals, campaigns: campaigns.map(\.info))
+        let req = RequiredTrackers.parse(requiredRaw)
+        var rows: [(day: Date, reasons: [String])] = []
+        var d = from
+        while d <= to {
+            rows.append((d, Metrics.dayMissReasons(snaps, day: d, today: today, required: req, goals: timeline.goals(forDay: d))))
+            d = cal.date(byAdding: .day, value: 1, to: d)!
+        }
+        return Group {
+            if !rows.isEmpty {
+                Card(title: "Day by day") {
+                    ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                        let isToday = row.day == today
+                        HStack(alignment: .top, spacing: 10) {
+                            Image(systemName: row.reasons.isEmpty ? "checkmark.circle.fill" : (isToday ? "circle.dotted" : "xmark.circle.fill"))
+                                .foregroundStyle(row.reasons.isEmpty ? theme.good : (isToday ? theme.muted : theme.bad))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(row.day.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))).font(.subheadline.weight(.semibold))
+                                if row.reasons.isEmpty { Text("Complied").font(.caption).foregroundStyle(theme.muted) }
+                                else { Text((isToday ? "Still open: " : "") + row.reasons.joined(separator: " · ")).font(.caption).foregroundStyle(theme.muted).fixedSize(horizontal: false, vertical: true) }
+                            }
+                            Spacer(minLength: 0)
+                        }
+                    }
+                    Text("A day complies when what you require is fully logged and its goals are met. The week's calorie, steps and workout goals are judged over the whole week, so missing one marks every day of that week. Which trackers are required is set in Settings on each phone.")
+                        .font(.caption2).foregroundStyle(theme.muted)
+                }
+            }
+        }
     }
 
     private func priorityCard(_ p: String) -> some View {

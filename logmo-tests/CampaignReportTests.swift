@@ -99,4 +99,32 @@ final class ComplianceStripTests: XCTestCase {
         let c = Metrics.compliance(days, from: day(2), to: day(5), today: day(5), required: Set(Tracker.allCases), timeline: tl, calendar: cal)
         XCTAssertEqual(strip.filter { $0 == .complied }.count, c.compliedDays)       // the strip and the count agree
     }
+
+    func testEveryRedDayHasAReasonAndEveryGreenDayHasNone() {
+        // Mon 2 Nov 2026 is a Monday. Protein goal 140; Tuesday short on protein, Wednesday not logged at all.
+        let goals = GoalSet(proteinDaily: 140)
+        let tl = GoalTimeline(byWeek: [day(2): goals])
+        let days = [full(2), full(3, protein: 100), full(5)]
+        let req = Set(Tracker.allCases)
+        let strip = Metrics.complianceStrip(days, from: day(2), to: day(5), today: day(6), required: req, timeline: tl, calendar: cal)
+        for (i, mark) in strip.enumerated() {
+            let why = Metrics.dayMissReasons(days, day: day(2 + i), today: day(6), required: req, goals: goals, calendar: cal)
+            XCTAssertEqual(why.isEmpty, mark == .complied, "day \(2 + i): \(why)")
+        }
+        XCTAssertEqual(Metrics.dayMissReasons(days, day: day(3), today: day(6), required: req, goals: goals, calendar: cal), ["Protein goal not reached"])
+        XCTAssertEqual(Metrics.dayMissReasons(days, day: day(4), today: day(6), required: req, goals: goals, calendar: cal), ["Nothing was logged"])
+    }
+
+    func testAMissedWeekCalorieGoalExplainsWhyEveryDayIsRed() {
+        // The finished week averaged 2,000 a day against a goal of 12,000 a week (about 1,714): every day says the week's goal was missed.
+        let goals = GoalSet(caloriesWeekly: 12000)
+        let tl = GoalTimeline(byWeek: [day(2): goals])
+        let days = (2...8).map { full($0) }
+        let req = Set(Tracker.allCases)
+        let strip = Metrics.complianceStrip(days, from: day(2), to: day(8), today: day(10), required: req, timeline: tl, calendar: cal)
+        XCTAssertEqual(strip, Array(repeating: .missed, count: 7))
+        for n in 2...7 {
+            XCTAssertTrue(Metrics.dayMissReasons(days, day: day(n), today: day(10), required: req, goals: goals, calendar: cal).contains("The week's calorie goal was missed"))
+        }
+    }
 }

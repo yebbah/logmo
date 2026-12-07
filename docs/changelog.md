@@ -1,6 +1,15 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (28)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (29)". The PRD version each build was made to is given next to it.
+
+## Build 29 (version 1.0.0), PRD v21.25, 7 December 2026
+
+**New**
+- **Open any past week in the Weekly plan.** Past weeks are still locked, but each has a **View the week** button that opens its weekly review, read-only for the goals, the way the campaign history does.
+- **Day by day.** The weekly review now lists each day of the week with a tick or a cross and, for a cross, why: nothing logged, a required tracker not fully logged, a daily goal missed (weigh-in, protein, steps, water), or the week's calorie, steps or workout goal missed. A week goal missed marks every day of that week, which is why a whole week can look red; the list now says so.
+
+**Documentation**
+- PRD v21.25 (decision D189).
 
 ## Build 28 (version 1.0.0), PRD v21.24, 6 December 2026
 

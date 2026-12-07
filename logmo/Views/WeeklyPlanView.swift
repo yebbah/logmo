@@ -126,6 +126,7 @@ struct WeekRowCard: View {
     var plain = false                  // no card of its own, for use inside another card
     var onEdit: (() -> Void)? = nil
     var onKeep: (() -> Void)? = nil
+    var onView: (() -> Void)? = nil      // open the week's review, read-only for a week that is over
 
     private var range: String {
         let end = Calendar.current.date(byAdding: .day, value: 6, to: row.weekStart)!
@@ -190,6 +191,10 @@ struct WeekRowCard: View {
             if row.phase == .past {
                 Label("Locked", systemImage: "lock.fill").font(.caption2).foregroundStyle(theme.muted)
             }
+            if let onView, row.days > 0 {
+                Button(action: onView) { Label(row.phase == .past ? "View the week" : "Review so far", systemImage: "list.clipboard").font(.subheadline.weight(.semibold)) }
+                    .buttonStyle(.borderless)
+            }
             if onEdit != nil || onKeep != nil {
                 HStack(spacing: 14) {
                     if let onKeep, !row.isSet, row.goals != nil {
@@ -248,8 +253,10 @@ struct WeeklyPlanView: View {
     @State private var suggesting = false
     @State private var pendingEdit: EditTarget?        // "Edit first": opened once the suggestion sheet has dismissed
     @State private var reviewing = false
+    @State private var viewing: ViewTarget?              // a past week opened to read
     @State private var suggestAfterReview = false
 
+    struct ViewTarget: Identifiable { var week: Date; var id: Date { week } }
     struct EditTarget: Identifiable { var week: Date; var prefill: GoalSet? = nil; var id: Date { week } }
 
     private var today: Date { Calendar.current.startOfDay(for: Date()) }
@@ -307,8 +314,8 @@ struct WeeklyPlanView: View {
                 }
                 if !past.isEmpty {
                     sectionTitle("Past weeks")
-                    ForEach(Array(past)) { r in WeekRowCard(row: r, priority: focus(r, .priority), priorityCarried: carried(r), note: focus(r, .note)) }
-                    Text("Past weeks are locked, because changing one would change its result and your streaks. \"n of 7 days\" is how many days complied under that week's goals.")
+                    ForEach(Array(past)) { r in WeekRowCard(row: r, priority: focus(r, .priority), priorityCarried: carried(r), note: focus(r, .note), onView: { viewing = ViewTarget(week: r.weekStart) }) }
+                    Text("Past weeks are locked, because changing one would change its result and your streaks, but you can open any of them to see how it went, day by day. \"n of 7 days\" is how many days complied under that week's goals.")
                         .font(.caption2).foregroundStyle(theme.muted).padding(.horizontal, 2)
                 }
             }
@@ -323,6 +330,7 @@ struct WeeklyPlanView: View {
             if UserDefaults.standard.bool(forKey: "suggestOnAppear") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { suggesting = true } }
             #endif
         }
+        .sheet(item: $viewing) { t in WeeklyReviewSheet(campaign: campaign, fixedWeek: t.week) }
         .sheet(item: $editing) { t in GoalsSheet(campaign: campaign, week: t.week, prefill: t.prefill) }
         .sheet(isPresented: $suggesting, onDismiss: {
             if let p = pendingEdit { pendingEdit = nil; editing = p }

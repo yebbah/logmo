@@ -103,6 +103,7 @@ The Dashboard opens with **which week you are in** ("Week 4 of 8") and this week
 ### Weekly plan
 Open it from the Campaigns tab or the Goals card. This week comes first, then **Plan ahead** (the next four weeks), then **Past weeks**.
 - You can change this week and the next four. **Past weeks are locked**, because changing one would change its result and your streaks.
+- **You can still open a past week to read it:** **View the week** opens that week's review and a **Day by day** list showing, for every day, whether it complied and, if not, why (nothing logged, a required tracker not fully logged, a daily goal missed, or the week's calorie, steps or workout goal missed). A week-level goal that was missed marks every day of that week red, so a whole red week usually means one of those weekly goals, not seven bad days. Which trackers count as required is a setting on each phone (Settings), so two phones with different settings or different logs can show different colours for the same week.
 - Each week says **Set by you** or **Carried over**. New weeks start as a copy of the week before; **Same as before** confirms it and **Edit** changes it. Changes from the week before are highlighted.
 - The Dashboard asks you to confirm carried-over goals, and on Sundays to plan the next week.
 

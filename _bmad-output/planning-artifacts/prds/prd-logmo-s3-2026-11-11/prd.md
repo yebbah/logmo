@@ -6,7 +6,7 @@ created: 2026-11-11
 updated: 2026-11-25
 ---
 
-# logmo: Product Requirements (v21.24)
+# logmo: Product Requirements (v21.25)
 
 ## Vision and outcome
 
@@ -490,4 +490,5 @@ These were in the earlier draft and are deliberately deferred. Open questions ar
 | D186 | In the weekly review the two note boxes keep their text in their own view and save a moment (about a second) after the last keystroke, when the week changes, when the screen closes and when the app leaves the foreground, rather than on every keystroke | Decided: the user found typing there slow |
 | D187 | **Simulate the week**: from the goals editor, enter calories and steps for each day and see the weekly averages, the estimated burn, the week's balance and the weight change per week, judged against the campaign's kind; "Use these averages" fills the calories and steps (weekly average) goals. Burn is the maintenance estimate at the recent step average, adjusted by about 0.04 kcal per step for a 70 kg body, scaling with weight. Nothing is stored | Decided: the user missed the workbook's what-if for planning surplus on more active days |
 | D188 | A campaign has a **Count runs as workouts** setting (off by default), set when it is made and changeable while it runs or before it starts, not after it has ended. Apple Health runs (indoors and out) are always read and kept; when the campaign counts them they offer to rate the day ("Not a training day" replaces "Not a lifting day" when a run is part of it) and the weekly review adds the running minutes. It changes no goal and no streak | Decided: training for a Hyrox or marathon includes running, a bodybuilding campaign may not |
+| D189 | Past weeks in a campaign's Weekly plan can be opened to read (**View the week**): the weekly review for that week, plus a **Day by day** list saying for every day whether it complied and, when it did not, why (nothing logged, a required tracker not fully logged, a daily goal missed, or the week's calorie, steps or workout goal missed, which marks every day of the week). Goals stay locked. The rules for compliance are unchanged | Decided: two phones showed different strips and the cause was not visible; past weeks were not viewable |
 | D153 | A weight trend moving the wrong way keeps the verdict below "on track" | Assumption: the weight is what the campaign is for |

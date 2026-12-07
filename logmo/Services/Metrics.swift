@@ -398,6 +398,32 @@ enum Metrics {
 
     enum DayCompliance: Equatable { case complied, missed, open }
 
+    /// Why a day did not comply, in words; empty when it did. The same rules as the strip, so a red day can always be explained:
+    /// nothing logged, a required tracker not completed, a daily goal missed, or the week's calorie, steps or workout goal missed
+    /// (which marks every day of that week).
+    static func dayMissReasons(_ days: [DaySnapshot], day d: Date, today: Date, required: Set<Tracker>, goals: GoalSet?,
+                               calendar cal: Calendar = .current) -> [String] {
+        let map = byDay(days, cal)
+        let day = cal.startOfDay(for: d)
+        guard let s = map[day], !s.logged.isEmpty else { return ["Nothing was logged"] }
+        var out: [String] = []
+        let missing = Tracker.allCases.filter { required.contains($0) && !s.complete.contains($0) }
+        if !missing.isEmpty { out.append("Not fully logged: " + missing.map { $0.title.lowercased() }.joined(separator: ", ")) }
+        let ws = weekStart(of: day, calendar: cal)
+        if weekCalorieOK(map, weekStart: ws, goals: goals, today: today, calendar: cal) == false { out.append("The week's calorie goal was missed") }
+        if weekStepsOK(map, weekStart: ws, goals: goals, today: today, calendar: cal) == false { out.append("The week's steps goal was missed") }
+        let w = workoutWeek(days, weekStart: ws, goals: goals, today: today, calendar: cal)
+        if w.target != nil, w.outcome == .missed { out.append("The week's workout days goal was missed") }
+        if goals?.hasDailyGoals == true {
+            let g = dayGoalStatus(s, goals: goals)
+            if g.weight == false { out.append("No weigh-in") }
+            if g.protein == false { out.append("Protein goal not reached") }
+            if g.steps == false { out.append("Steps goal not reached") }
+            if g.water == false { out.append("Water goal not reached") }
+        }
+        return out
+    }
+
     /// One entry per day, oldest first. Today is `open` until it complies; every other day is complied or missed.
     static func complianceStrip(_ days: [DaySnapshot], from: Date, to: Date, today: Date, required: Set<Tracker>,
                                 timeline: GoalTimeline, calendar cal: Calendar = .current) -> [DayCompliance] {
