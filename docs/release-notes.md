@@ -28,7 +28,7 @@ logmo is a personal iPhone app to log weight, food, water, steps and a daily che
 - **Dashboard** (follows a campaign filter: current, overall, or any past campaign): campaign card, Goals card (today and this week), recent performance, weigh-ins and trend chart, rate of change, steps and calories, biofeedback bars. Full-screen landscape charts.
 - **Weight trend** with adjustable smoothing, optional biofeedback overlay, and red dots for period days and yellow dots for sick days.
 - **Streaks tab:** logging, daily-goals and weekly-goals streaks (current and best), compliance, daily goals for the last 7 days, and weekly goals history.
-- **Compliance** that counts required trackers fully logged, daily goals met and the week's goals on track.
+- **Compliance** that counts required trackers fully logged, daily goals met; the week's goals are judged for the week.
 
 ### Campaigns
 - **No automatic campaign.** Every campaign has a start and an end that you set, maintenance included; days outside any campaign belong to none, and the app asks you to start one when none covers today.

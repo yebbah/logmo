@@ -155,7 +155,20 @@ struct WeeklyReviewSheet: View {
                             Spacer(minLength: 0)
                         }
                     }
-                    Text("A day complies when what you require is fully logged and its goals are met. The week's calorie, steps and workout goals are judged over the whole week, so missing one marks every day of that week. Which trackers are required is set in Settings on each phone.")
+                    if let g = timeline.goals(forWeekStarting: weekStart), g.hasWeeklyGoals {
+                        let o = Metrics.weeklyOutcome(snaps, weekStart: weekStart, goals: g, today: today)
+                        Divider()
+                        HStack(spacing: 10) {
+                            Image(systemName: o == .met ? "checkmark.circle.fill" : (o == .missed ? "xmark.circle.fill" : "circle.dotted"))
+                                .foregroundStyle(o == .met ? theme.good : (o == .missed ? theme.bad : theme.muted))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("The week's goals").font(.subheadline.weight(.semibold))
+                                Text(o == .met ? "Met" : (o == .missed ? "Missed: see how the week went above" : "Still in progress")).font(.caption).foregroundStyle(theme.muted)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                    }
+                    Text("A day complies when what you require is fully logged and its daily goals are met. The week's calorie, steps average and workout goals are judged for the week as a whole (below), not against any one day. Which trackers are required is set in Settings on each phone.")
                         .font(.caption2).foregroundStyle(theme.muted)
                 }
             }

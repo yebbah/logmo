@@ -87,7 +87,7 @@ final class PlanRulesTests: XCTestCase {
         XCTAssertEqual(rows[1].goals, g)                                                          // …and shows the carried-over goals
         XCTAssertNil(rows[0].previous); XCTAssertEqual(rows[1].previous, g)
         XCTAssertEqual(rows[0].days, 7); XCTAssertEqual(rows[0].compliedDays, 7)
-        XCTAssertEqual(rows[1].days, 7); XCTAssertEqual(rows[1].compliedDays, 0)                  // the workout target was missed, so no day of that week complies
+        XCTAssertEqual(rows[1].days, 7); XCTAssertEqual(rows[1].compliedDays, 5)                  // the workout target was missed (the week), the two low-protein days (days)
         XCTAssertEqual(rows[0].outcome, .met); XCTAssertNil(rows[0].reason)
         XCTAssertEqual(rows[1].outcome, .missed); XCTAssertEqual(rows[1].reason, "1 of 3 workouts")
     }

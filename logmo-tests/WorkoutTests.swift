@@ -111,9 +111,11 @@ final class WorkoutTests: XCTestCase {
         // Wed 4 Nov: 3 workouts needed; Mon n/a, Tue n/a, Wed today unanswered → 0 + (Wed..Sun = 5) ≥ 3, on track
         let ok = [fullDay(2, perf: nil, na: true), fullDay(3, perf: nil, na: true), fullDay(4, perf: 4)]
         XCTAssertEqual(Metrics.compliance(ok, today: day(4), windowDays: 3, required: req, timeline: tl, calendar: cal).compliedDays, 3)
-        // Sat 7 Nov: only Sat, Sun left and none done → 0 + 2 < 3: every day of the week is out
+        // Sat 7 Nov: only Sat, Sun left and none done, so the week's workout goal is out of reach. That is the week's miss;
+        // the days themselves (fully logged, no daily goals) still comply.
         let bad = (2...6).map { fullDay($0, perf: nil, na: true) }
-        XCTAssertEqual(Metrics.compliance(bad, today: day(7), windowDays: 6, required: req, timeline: tl, calendar: cal).compliedDays, 0)
+        XCTAssertEqual(Metrics.compliance(bad, today: day(7), windowDays: 6, required: req, timeline: tl, calendar: cal).compliedDays, 5)
+        XCTAssertEqual(Metrics.workoutWeek(bad, weekStart: day(2), goals: GoalSet(workoutDaysWeekly: 3), today: day(7), calendar: cal).outcome, .missed)
     }
     func testComplianceUsesWeeklyAverageStepsOnceTheWeekIsFinished() {
         let tl = GoalTimeline(byWeek: [day(2): GoalSet(stepsDaily: 10000, stepsIsWeeklyAverage: true)])
@@ -121,8 +123,9 @@ final class WorkoutTests: XCTestCase {
         let week = (2...8).map { fullDay($0) }                  // 9,000 steps a day against a 10,000 average goal
         // Open week: it can still average out, so nothing is penalised yet.
         XCTAssertEqual(Metrics.compliance(Array(week.prefix(3)), today: day(4), windowDays: 3, required: req, timeline: tl, calendar: cal).compliedDays, 3)
-        // Finished week short of the average: no day complies.
-        XCTAssertEqual(Metrics.compliance(week, today: day(9), windowDays: 8, required: req, timeline: tl, calendar: cal).compliedDays, 0)
+        // Finished week short of the average: the week misses its steps goal; its days are not marked down for it.
+        XCTAssertEqual(Metrics.compliance(week, today: day(9), windowDays: 8, required: req, timeline: tl, calendar: cal).compliedDays, 7)
+        XCTAssertEqual(Metrics.weeklyOutcome(week, weekStart: day(2), goals: GoalSet(stepsDaily: 10000, stepsIsWeeklyAverage: true), today: day(9), calendar: cal), .missed)
     }
 }
 

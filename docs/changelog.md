@@ -6,7 +6,10 @@ Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `proje
 
 **New**
 - **Open any past week in the Weekly plan.** Past weeks are still locked, but each has a **View the week** button that opens its weekly review, read-only for the goals, the way the campaign history does.
-- **Day by day.** The weekly review now lists each day of the week with a tick or a cross and, for a cross, why: nothing logged, a required tracker not fully logged, a daily goal missed (weigh-in, protein, steps, water), or the week's calorie, steps or workout goal missed. A week goal missed marks every day of that week, which is why a whole week can look red; the list now says so.
+- **Day by day.** The weekly review now lists each day of the week with a tick or a cross and, for a cross, why: nothing logged, a required tracker not fully logged, a daily goal missed (weigh-in, protein, steps, water), or the week's calorie, steps or workout goal missed. The week's own goals (calories, steps as a weekly average, workout days) are shown as their own line under the days.
+
+**Changed**
+- **A day is judged on its own.** A missed weekly goal (calories, steps average or workout days) no longer turns every day of that week red. The day strip, the compliance share and the "n of 7 days" count use only what you require logged and the daily goals; the weekly goals count at week level only.
 
 **Documentation**
 - PRD v21.25 (decision D189).

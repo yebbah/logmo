@@ -372,10 +372,9 @@ enum Metrics {
 
     // MARK: Compliance
 
-    /// Complied = every required tracker fully logged, every daily goal met, and the week-level
-    /// goals on track: the week's average calories (`calorieOK`), its average steps when that goal
-    /// is a weekly average (`stepsOK`), and its workout days still reachable or reached (`workoutOK`).
-    /// nil means that goal doesn't exist.
+    /// Complied = every required tracker fully logged and every daily goal met. The week-level goals (average calories, average
+    /// steps, workout days) are judged for the week, not for a day, so the day strip never uses them; the optional `calorieOK`,
+    /// `stepsOK` and `workoutOK` are kept for callers that want a day judged with them (nil means that goal doesn't exist).
     static func dayComplied(_ s: DaySnapshot?, required: Set<Tracker>, goals: GoalSet?,
                             calorieOK: Bool? = nil, stepsOK: Bool? = nil, workoutOK: Bool? = nil) -> Bool {
         guard let s, !s.logged.isEmpty else { return false }
@@ -388,19 +387,15 @@ enum Metrics {
     /// Whether one day complies, with the week-level goals of its week taken into account.
     private static func isComplied(day d: Date, days: [DaySnapshot], map: [Date: DaySnapshot], required: Set<Tracker>,
                                    goals: GoalSet?, today: Date, calendar cal: Calendar) -> Bool {
-        let ws = weekStart(of: d, calendar: cal)
-        let workout = workoutWeek(days, weekStart: ws, goals: goals, today: today, calendar: cal)
-        return dayComplied(map[d], required: required, goals: goals,
-                           calorieOK: weekCalorieOK(map, weekStart: ws, goals: goals, today: today, calendar: cal),
-                           stepsOK: weekStepsOK(map, weekStart: ws, goals: goals, today: today, calendar: cal),
-                           workoutOK: workout.target == nil ? nil : workout.outcome != .missed)
+        // A day is judged on its own: what you require logged and the daily goals. The week's calorie, steps-average and workout
+        // goals are judged for the week, never against a single day.
+        return dayComplied(map[d], required: required, goals: goals)
     }
 
     enum DayCompliance: Equatable { case complied, missed, open }
 
     /// Why a day did not comply, in words; empty when it did. The same rules as the strip, so a red day can always be explained:
-    /// nothing logged, a required tracker not completed, a daily goal missed, or the week's calorie, steps or workout goal missed
-    /// (which marks every day of that week).
+    /// nothing logged, a required tracker not completed, or a daily goal missed. The week's own goals are never a reason for a day.
     static func dayMissReasons(_ days: [DaySnapshot], day d: Date, today: Date, required: Set<Tracker>, goals: GoalSet?,
                                calendar cal: Calendar = .current) -> [String] {
         let map = byDay(days, cal)
@@ -409,11 +404,6 @@ enum Metrics {
         var out: [String] = []
         let missing = Tracker.allCases.filter { required.contains($0) && !s.complete.contains($0) }
         if !missing.isEmpty { out.append("Not fully logged: " + missing.map { $0.title.lowercased() }.joined(separator: ", ")) }
-        let ws = weekStart(of: day, calendar: cal)
-        if weekCalorieOK(map, weekStart: ws, goals: goals, today: today, calendar: cal) == false { out.append("The week's calorie goal was missed") }
-        if weekStepsOK(map, weekStart: ws, goals: goals, today: today, calendar: cal) == false { out.append("The week's steps goal was missed") }
-        let w = workoutWeek(days, weekStart: ws, goals: goals, today: today, calendar: cal)
-        if w.target != nil, w.outcome == .missed { out.append("The week's workout days goal was missed") }
         if goals?.hasDailyGoals == true {
             let g = dayGoalStatus(s, goals: goals)
             if g.weight == false { out.append("No weigh-in") }

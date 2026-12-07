@@ -76,7 +76,7 @@ The three streaks (logging, daily goals, weekly goals) are **not campaign-specif
 
 On the **Streaks** tab:
 - **Streaks** count consecutive days: logging, daily goals met, and weekly goals met. Today not being logged yet doesn't break a streak.
-- **Compliance** is the share of days you did everything: the trackers you require fully logged, the daily goals met (weigh-in included), and the week's goals on track. Today counts and turns green when everything for it is done.
+- **Compliance** is the share of days you did everything: the trackers you require fully logged, the daily goals met (weigh-in included). The week's own goals (calories, weekly steps average, workout days) are judged for the week, not for single days. Today counts and turns green when everything for it is done.
 - **Daily goals, last 7 days** and **Weekly goals** show a tick, a cross, or a hollow circle. A hollow circle is today (still open), a week still open, or a day before you started logging.
 
 Choose which trackers count as required in **Settings → Required for a complete day**.
@@ -103,7 +103,7 @@ The Dashboard opens with **which week you are in** ("Week 4 of 8") and this week
 ### Weekly plan
 Open it from the Campaigns tab or the Goals card. This week comes first, then **Plan ahead** (the next four weeks), then **Past weeks**.
 - You can change this week and the next four. **Past weeks are locked**, because changing one would change its result and your streaks.
-- **You can still open a past week to read it:** **View the week** opens that week's review and a **Day by day** list showing, for every day, whether it complied and, if not, why (nothing logged, a required tracker not fully logged, a daily goal missed, or the week's calorie, steps or workout goal missed). A week-level goal that was missed marks every day of that week red, so a whole red week usually means one of those weekly goals, not seven bad days. Which trackers count as required is a setting on each phone (Settings), so two phones with different settings or different logs can show different colours for the same week.
+- **You can still open a past week to read it:** **View the week** opens that week's review and a **Day by day** list showing, for every day, whether it complied and, if not, why (nothing logged, a required tracker not fully logged, or a daily goal missed). The week's own goals (calories, steps as a weekly average, workout days) are judged for the week and shown as their own line under the days: missing one never turns a day red. Which trackers count as required is a setting on each phone (Settings), so two phones with different settings or different logs can show different colours for the same week.
 - Each week says **Set by you** or **Carried over**. New weeks start as a copy of the week before; **Same as before** confirms it and **Edit** changes it. Changes from the week before are highlighted.
 - The Dashboard asks you to confirm carried-over goals, and on Sundays to plan the next week.
 
@@ -218,7 +218,7 @@ It's an estimate, not a measurement, and not medical advice. If it looks wrong, 
 
 **The app won't open.** If you installed it yourself with a free Apple account, it stops opening after 7 days. Don't delete it: reinstall over it and your data stays. If it was deleted, restore your latest backup.
 
-**Why is a day marked missed?** A day needs a weigh-in, the daily goals met (protein, steps, water as set), the required trackers fully logged, and the week's goals on track. Open the Log for that day to see what's missing.
+**Why is a day marked missed?** A day needs a weigh-in, the daily goals met (protein, steps, water as set), and the required trackers fully logged. (The week's calorie, steps-average and workout goals are judged for the week, not for a day.) Open the Log for that day to see what's missing.
 
 **Why did my streak drop?** A day without a weigh-in or with a goal missed ends the daily-goals streak. Today not yet logged doesn't.
 

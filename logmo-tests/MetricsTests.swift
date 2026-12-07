@@ -162,10 +162,11 @@ final class MetricsTests: XCTestCase {
         // Finished week (2–8 Nov) that cycles: Monday 2,800 and Tuesday 1,200, the rest 2,000. Average 2,000: every day complies.
         let cycling = [full(2, kcal: 2800), full(3, kcal: 1200)] + (4...8).map { full($0, kcal: 2000) }
         XCTAssertEqual(comp(cycling, today: 9, window: 8).compliedDays, 7)
-        // Same week averaging 2,100: the week is over target, so no day in it complies, even the ones under 2,000.
+        // Same week averaging 2,100: the week is over target. That is the week's miss; its days are judged on their own and still comply.
         let over = (2...8).map { full($0, kcal: 2100) }
         let c = comp(over, today: 9, window: 8)
-        XCTAssertEqual(c.compliedDays, 0)
+        XCTAssertEqual(c.compliedDays, 7)
+        XCTAssertEqual(Metrics.weekStatus(over, weekStart: day(2), goals: goals, today: day(9), calendar: cal).outcome, .missed)
         XCTAssertEqual(c.goalDays, 7)              // the daily goals (protein, steps, water) were all met
     }
     func testAnOpenWeekIsNotPenalisedForAHighDayYet() {
@@ -175,8 +176,9 @@ final class MetricsTests: XCTestCase {
         }
         // Monday 2,800 against a 2,000/day goal, Tuesday is today: the week can still average out.
         XCTAssertEqual(comp([full(2, kcal: 2800), full(3, kcal: 2000)], today: 3).compliedDays, 2)
-        // But once the week's total is past 14,000 it can't come back under, so those days miss at once.
-        XCTAssertEqual(comp([full(2, kcal: 15000), full(3, kcal: 2000)], today: 3).compliedDays, 0)
+        // Once the week's total is past 14,000 the week can't come back under: the week is missed, the days are not marked down for it.
+        XCTAssertEqual(comp([full(2, kcal: 15000), full(3, kcal: 2000)], today: 3).compliedDays, 2)
+        XCTAssertEqual(Metrics.weekStatus([full(2, kcal: 15000), full(3, kcal: 2000)], weekStart: day(2), goals: goals, today: day(3), calendar: cal).outcome, .missed)
     }
     func testAtOrOverCaloriesAreOnlyJudgedWhenTheWeekIsFinished() {
         var g = goals; g.caloriesAtOrUnder = false
@@ -184,7 +186,9 @@ final class MetricsTests: XCTestCase {
         let req = Set(Tracker.allCases)
         let low = (2...8).map { full($0, kcal: 1500) }
         XCTAssertEqual(Metrics.compliance(Array(low.prefix(2)), today: day(3), windowDays: 2, required: req, timeline: tl, calendar: cal).compliedDays, 2)
-        XCTAssertEqual(Metrics.compliance(low, today: day(9), windowDays: 8, required: req, timeline: tl, calendar: cal).compliedDays, 0)
+        // The finished week is under an at-or-over goal, so the week misses; the seven logged days still comply (day 9 has nothing).
+        XCTAssertEqual(Metrics.compliance(low, today: day(9), windowDays: 8, required: req, timeline: tl, calendar: cal).compliedDays, 7)
+        XCTAssertEqual(Metrics.weekStatus(low, weekStart: day(2), goals: g, today: day(9), calendar: cal).outcome, .missed)
     }
     func testNoCalorieGoalMeansCaloriesDontAffectCompliance() {
         let g = GoalSet(proteinDaily: 140)

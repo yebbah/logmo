@@ -115,16 +115,15 @@ final class ComplianceStripTests: XCTestCase {
         XCTAssertEqual(Metrics.dayMissReasons(days, day: day(4), today: day(6), required: req, goals: goals, calendar: cal), ["Nothing was logged"])
     }
 
-    func testAMissedWeekCalorieGoalExplainsWhyEveryDayIsRed() {
-        // The finished week averaged 2,000 a day against a goal of 12,000 a week (about 1,714): every day says the week's goal was missed.
+    func testAMissedWeeklyGoalDoesNotMarkTheDaysRed() {
+        // The finished week averaged 2,000 a day against a goal of 12,000 a week (about 1,714): the week misses, the days still comply.
         let goals = GoalSet(caloriesWeekly: 12000)
         let tl = GoalTimeline(byWeek: [day(2): goals])
         let days = (2...8).map { full($0) }
         let req = Set(Tracker.allCases)
         let strip = Metrics.complianceStrip(days, from: day(2), to: day(8), today: day(10), required: req, timeline: tl, calendar: cal)
-        XCTAssertEqual(strip, Array(repeating: .missed, count: 7))
-        for n in 2...7 {
-            XCTAssertTrue(Metrics.dayMissReasons(days, day: day(n), today: day(10), required: req, goals: goals, calendar: cal).contains("The week's calorie goal was missed"))
-        }
+        XCTAssertEqual(strip, Array(repeating: .complied, count: 7))
+        XCTAssertEqual(Metrics.weeklyOutcome(days, weekStart: day(2), goals: goals, today: day(10), calendar: cal), .missed)
+        for n in 2...8 { XCTAssertTrue(Metrics.dayMissReasons(days, day: day(n), today: day(10), required: req, goals: goals, calendar: cal).isEmpty) }
     }
 }
