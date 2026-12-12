@@ -1,6 +1,14 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (29)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (30)". The PRD version each build was made to is given next to it.
+
+## Build 30 (version 1.0.0), PRD v21.26, 13 December 2026
+
+**New**
+- **Weight on the Steps and calories chart.** The Dashboard card (now **Steps, calories and weight**) draws your weight trend as a line and your weigh-ins as dots over the bars, so you can see how weight moves with steps and calories. A **Show weight** switch turns it off, and a new tile shows how far the trend moved in the past 7 days. The weight has its own scale (the card says the range it covers), so read how it moves against the bars, not how high it sits. It is in the full-screen view too.
+
+**Documentation**
+- PRD v21.26 (decision D190).
 
 ## Build 29 (version 1.0.0), PRD v21.25, 7 December 2026
 

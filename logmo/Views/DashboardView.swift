@@ -89,7 +89,7 @@ struct DashboardView: View {
                         WeeklyRateCard(trend: trend, scope: scope, unit: unit).id("weekly")
                         MeasurementsChartCard(entries: dashboardMeasurements(selected, infos, scope), kind: selected?.kind).id("measurements")
                         BodyCompositionCard(logs: logs, scope: scope, unit: unit).id("body")
-                        StepsCaloriesCard(snaps: snaps, scope: scope).id("steps")
+                        StepsCaloriesCard(snaps: snaps, scope: scope, trend: trend).id("steps")
                         BiofeedbackBarsCard(snaps: snaps, scope: scope).id("bio")
                     }
                     .padding()

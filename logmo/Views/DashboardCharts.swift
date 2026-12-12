@@ -256,9 +256,13 @@ struct WeightChartCard: View {
 
 struct StepsCaloriesCard: View {
     @Environment(\.theme) private var theme
+    @AppStorage(SettingsKey.unit) private var unitRaw = WeightUnit.kg.rawValue
+    @AppStorage("stepsCaloriesWeight") private var showWeight = true
     let snaps: [DaySnapshot]
     let scope: DateScope
+    var trend: [TrendPoint] = []
     @State private var full = false
+    private var unit: WeightUnit { WeightUnit(rawValue: unitRaw) ?? .kg }
 
     private struct Bar: Identifiable { var id: String; var day: Date; var metric: String; var value: Double }
 
@@ -279,31 +283,60 @@ struct StepsCaloriesCard: View {
             if let c = map[d]?.calories { bars.append(Bar(id: "c\(d.timeIntervalSince1970)", day: d, metric: "Calories", value: Double(c) * factor)) }
         }
 
-        return Card(title: "Steps and calories", trailing: { if !bars.isEmpty { ExpandButton { full = true } } }) {
-            HStack(spacing: 24) {
+        // The weight line: the trend for each day of the window, and the weigh-ins as dots, on a scale of their own.
+        let dayTrend = trend.filter { $0.date >= from && $0.date <= scope.end }
+        let wRange = WeightOverlay.range(dayTrend.flatMap { [$0.trendKg] + ($0.weightKg.map { [$0] } ?? []) })
+        let overlay = showWeight ? wRange.map { WeightLine(points: dayTrend, range: $0, yMax: yMax) } : nil
+        let weekChange = WeightOverlay.change(trend, end: scope.end, days: 7)
+
+        return Card(title: "Steps, calories and weight", trailing: { if !bars.isEmpty { ExpandButton { full = true } } }) {
+            HStack(spacing: 16) {
                 tile(week.calories.map { "\(Int($0.rounded()).formatted()) cals" } ?? "—", "Average calories, past 7 days")
                 tile(week.steps.map { "\(Int($0.rounded()).formatted()) steps" } ?? "—", "Average steps, past 7 days")
+                if let w = weekChange { tile(String(format: "%+.2f %@", unit.fromKg(w), unit.rawValue), "Weight trend, past 7 days") }
             }
             if bars.isEmpty {
                 Text("No steps or calories logged in this period.").foregroundStyle(theme.muted)
             } else {
-                chart(bars, yMax, factor).chartHeight(200)
-                Text("Left axis: steps. Right axis: calories. Last 14 days.").font(.caption).foregroundStyle(theme.muted)
+                if wRange != nil { Toggle("Show weight", isOn: $showWeight).font(.subheadline) }
+                chart(bars, yMax, factor, overlay).chartHeight(200)
+                Text("Left axis: steps. Right axis: calories. Last 14 days." + (overlay != nil ? " The line is your weight trend and the dots are weigh-ins, on a scale of their own (\(weightRangeText(dayTrend))): read how it moves against the bars, not how high it sits." : ""))
+                    .font(.caption).foregroundStyle(theme.muted)
             }
         }
         .landscapeCover(isPresented: $full) {
-            FullScreenFrame(title: "Steps and calories") { chart(bars, yMax, factor).chartHeight(nil) }
+            FullScreenFrame(title: "Steps, calories and weight") { chart(bars, yMax, factor, overlay).chartHeight(nil) }
         }
         #if DEBUG
         .onAppear { debugExpand("steps", $full) }
         #endif
     }
 
-    private func chart(_ bars: [Bar], _ yMax: Double, _ factor: Double) -> some View {
-        Chart(bars) { b in
-            BarMark(x: .value("Day", b.day, unit: .day), y: .value("Value", b.value))
-                .position(by: .value("Metric", b.metric))
-                .foregroundStyle(by: .value("Metric", b.metric))
+    private struct WeightLine { var points: [TrendPoint]; var range: (lo: Double, hi: Double); var yMax: Double }
+
+    private func weightRangeText(_ pts: [TrendPoint]) -> String {
+        guard let a = pts.first, let b = pts.last else { return "" }
+        return String(format: "trend %.1f → %.1f %@", unit.fromKg(a.trendKg), unit.fromKg(b.trendKg), unit.rawValue)
+    }
+
+    private func chart(_ bars: [Bar], _ yMax: Double, _ factor: Double, _ overlay: WeightLine?) -> some View {
+        Chart {
+            ForEach(bars) { b in
+                BarMark(x: .value("Day", b.day, unit: .day), y: .value("Value", b.value))
+                    .position(by: .value("Metric", b.metric))
+                    .foregroundStyle(by: .value("Metric", b.metric))
+            }
+            if let o = overlay {
+                ForEach(o.points) { p in
+                    LineMark(x: .value("Day", p.date, unit: .day), y: .value("Weight trend", WeightOverlay.position(p.trendKg, in: o.range, yMax: o.yMax)),
+                             series: .value("S", "weight"))
+                        .foregroundStyle(Color.primary.opacity(0.85)).interpolationMethod(.monotone).lineStyle(StrokeStyle(lineWidth: 2.5))
+                    if let w = p.weightKg {
+                        PointMark(x: .value("Day", p.date, unit: .day), y: .value("Weigh-in", WeightOverlay.position(w, in: o.range, yMax: o.yMax)))
+                            .foregroundStyle(Color.primary.opacity(0.85)).symbolSize(26)
+                    }
+                }
+            }
         }
         .chartForegroundStyleScale(["Steps": theme.accent.opacity(0.55), "Calories": theme.accent])
         .chartYScale(domain: 0...(yMax * 1.05))
@@ -318,8 +351,8 @@ struct StepsCaloriesCard: View {
 
     private func tile(_ value: String, _ caption: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(.system(size: 22, weight: .bold, design: .rounded))
-            Text(caption).font(.caption2).foregroundStyle(theme.muted)
+            Text(value).font(.system(size: 22, weight: .bold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6)
+            Text(caption).font(.caption2).foregroundStyle(theme.muted).lineLimit(2).fixedSize(horizontal: false, vertical: true)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -6,7 +6,7 @@ created: 2026-11-11
 updated: 2026-11-25
 ---
 
-# logmo: Product Requirements (v21.25)
+# logmo: Product Requirements (v21.26)
 
 ## Vision and outcome
 
@@ -136,7 +136,7 @@ Rules:
 5. **Weigh-ins and trend** chart (FR-7), the chart only.
 6. **Weekly rate of change**, a **bar graph** straight after the weigh-ins chart: one bar per week (Monday to Sunday, labelled by its Monday) of how far the trend weight moved from the end of the week before, with its value, the week in progress paler, and "N/A" where nothing earlier exists or the trend restarted; the latest change in large type above it. It replaced the earlier table and the daily bar chart; each week's numbers stay in the weekly plan (FR-17).
 6b. **Body measurements** (FR-27): a line per measured site and the change since the first reading.
-7. **Steps and calories:** last 14 days as grouped bars (steps on the left axis, calories on the right) and the past-7-day averages.
+7. **Steps, calories and weight:** last 14 days as grouped bars (steps on the left axis, calories on the right) and the past-7-day averages, with the **weight trend** drawn as a line and the weigh-ins as dots over the bars, so weight can be read against steps and calories (a **Show weight** switch, on by default, and a tile for the trend's change over the past 7 days). The weight has a scale of its own, stretched over most of the chart's height with at least half a kilo of spread so a small wobble is not exaggerated, and the card says what range it covers; the chart is for how weight moves against the bars, not for reading its height.
 8. **Biofeedback, last 7 days:** one small bar chart per rating with its 7-day average and which direction is better: higher for sleep and training performance, lower for fatigue, stress, hunger and soreness, and none for appetite. Days without a rating have no bar.
 
 **FR-13. Streaks tab (never filtered by campaign).** Everything here is about now or about all time. Top to bottom:
@@ -491,4 +491,5 @@ These were in the earlier draft and are deliberately deferred. Open questions ar
 | D187 | **Simulate the week**: from the goals editor, enter calories and steps for each day and see the weekly averages, the estimated burn, the week's balance and the weight change per week, judged against the campaign's kind; "Use these averages" fills the calories and steps (weekly average) goals. Burn is the maintenance estimate at the recent step average, adjusted by about 0.04 kcal per step for a 70 kg body, scaling with weight. Nothing is stored | Decided: the user missed the workbook's what-if for planning surplus on more active days |
 | D188 | A campaign has a **Count runs as workouts** setting (off by default), set when it is made and changeable while it runs or before it starts, not after it has ended. Apple Health runs (indoors and out) are always read and kept; when the campaign counts them they offer to rate the day ("Not a training day" replaces "Not a lifting day" when a run is part of it) and the weekly review adds the running minutes. It changes no goal and no streak | Decided: training for a Hyrox or marathon includes running, a bodybuilding campaign may not |
 | D189 | Past weeks in a campaign's Weekly plan can be opened to read (**View the week**): the weekly review for that week, plus a **Day by day** list saying for every day whether it complied and, when it did not, why (nothing logged, a required tracker not fully logged, or a daily goal missed), with the week's own goals shown as a separate line. **A day is judged on its own: the week's calorie, steps-average and workout goals no longer mark its days non-compliant**; they are judged for the week (the week's outcome). This changes the day strip, the compliance share and the "n of 7 days" counts. Goals stay locked | Decided: two phones showed different strips and the cause was not visible; past weeks were not viewable |
+| D190 | The Dashboard's Steps and calories chart also shows the weight trend (line) and weigh-ins (dots) on a scale of their own, with a Show weight switch and a 7-day trend change tile | Decided: the user wanted to see weight against steps and calories to find correlations |
 | D153 | A weight trend moving the wrong way keeps the verdict below "on track" | Assumption: the weight is what the campaign is for |
