@@ -17,7 +17,15 @@ struct GoalBook: Equatable {
 
     func goals(forDay d: Date, calendar cal: Calendar = .current) -> GoalSet? {
         guard let c = CampaignRules.campaign(for: d, in: campaigns, calendar: cal) else { return nil }
-        return latest(c.id, upTo: Metrics.weekStart(of: d, calendar: cal))
+        return tagged(latest(c.id, upTo: Metrics.weekStart(of: d, calendar: cal)), c)
+    }
+
+    /// A campaign that doesn't track weight marks its goals so no weigh-in is required or counted; with no goals set it still gets
+    /// an (otherwise empty) set to carry that.
+    private func tagged(_ g: GoalSet?, _ c: CampaignInfo) -> GoalSet? {
+        guard !c.trackWeight else { return g }
+        var x = g ?? GoalSet(); x.weighIn = false
+        return x
     }
 
     /// The campaign a week's goals belong to: the one containing its Monday, else the first
@@ -30,7 +38,7 @@ struct GoalBook: Equatable {
 
     func goals(forWeekStarting ws: Date, calendar cal: Calendar = .current) -> GoalSet? {
         guard let c = owner(ofWeek: ws, calendar: cal) else { return nil }
-        return latest(c.id, upTo: ws)
+        return tagged(latest(c.id, upTo: ws), c)
     }
 }
 

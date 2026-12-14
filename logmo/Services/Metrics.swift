@@ -52,6 +52,7 @@ struct GoalSet: Equatable {
     var workoutDaysWeekly: Int?              // target workout days per week (days with a training performance rating)
     var carbsDaily: Int?                     // guidance only: shown, never judged as met or missed
     var fatDaily: Int?                       // guidance only
+    var weighIn: Bool = true                 // false when the campaign does not track weight: no weigh-in is required or counted
 
     /// Steps goal when it is judged day by day.
     var dailyStepsGoal: Int? { stepsIsWeeklyAverage ? nil : stepsDaily }
@@ -259,7 +260,7 @@ enum Metrics {
         return DayGoalStatus(protein: check(s?.proteinG, goals.proteinDaily),
                              steps: check(s?.steps, goals.dailyStepsGoal),
                              water: check(s?.waterMl, goals.waterDailyMl),
-                             weight: goals.hasDailyGoals ? (s?.weightKg != nil) : nil)   // a weigh-in counts as a daily goal
+                             weight: goals.hasDailyGoals && goals.weighIn ? (s?.weightKg != nil) : nil)   // a weigh-in counts as a daily goal
     }
 
     /// Average daily calories (over logged days) against the goal ÷ 7, compared as
@@ -372,13 +373,18 @@ enum Metrics {
 
     // MARK: Compliance
 
+    /// The trackers a day needs: the ones you require, without the weigh-in when the day's campaign doesn't track weight.
+    static func required(_ required: Set<Tracker>, goals: GoalSet?) -> Set<Tracker> {
+        goals?.weighIn == false ? required.subtracting([.weight]) : required
+    }
+
     /// Complied = every required tracker fully logged and every daily goal met. The week-level goals (average calories, average
     /// steps, workout days) are judged for the week, not for a day, so the day strip never uses them; the optional `calorieOK`,
     /// `stepsOK` and `workoutOK` are kept for callers that want a day judged with them (nil means that goal doesn't exist).
     static func dayComplied(_ s: DaySnapshot?, required: Set<Tracker>, goals: GoalSet?,
                             calorieOK: Bool? = nil, stepsOK: Bool? = nil, workoutOK: Bool? = nil) -> Bool {
         guard let s, !s.logged.isEmpty else { return false }
-        guard required.isSubset(of: s.complete) else { return false }
+        guard Metrics.required(required, goals: goals).isSubset(of: s.complete) else { return false }
         if calorieOK == false || stepsOK == false || workoutOK == false { return false }
         if goals?.hasDailyGoals == true { return dayGoalStatus(s, goals: goals).allMet }
         return true
@@ -402,7 +408,8 @@ enum Metrics {
         let day = cal.startOfDay(for: d)
         guard let s = map[day], !s.logged.isEmpty else { return ["Nothing was logged"] }
         var out: [String] = []
-        let missing = Tracker.allCases.filter { required.contains($0) && !s.complete.contains($0) }
+        let need = Metrics.required(required, goals: goals)
+        let missing = Tracker.allCases.filter { need.contains($0) && !s.complete.contains($0) }
         if !missing.isEmpty { out.append("Not fully logged: " + missing.map { $0.title.lowercased() }.joined(separator: ", ")) }
         if goals?.hasDailyGoals == true {
             let g = dayGoalStatus(s, goals: goals)

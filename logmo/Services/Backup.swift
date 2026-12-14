@@ -47,6 +47,7 @@ struct BackupFile: Codable, Equatable {
         var measureEveryDays: Int?           // body measurement cadence (absent in older backups)
         var photoPrompt: Bool?               // progress photo prompt on (absent in older backups)
         var countRuns: Bool?                 // runs count as workouts (absent in older backups)
+        var trackWeight: Bool?               // weight tracked in this campaign (absent in older backups: true)
     }
 }
 
@@ -76,7 +77,7 @@ enum Backup {
         f.campaigns = try context.fetch(FetchDescriptor<Campaign>(sortBy: [SortDescriptor(\.number)])).map {
             .init(id: $0.id, number: $0.number, kindRaw: $0.kindRaw, isDefault: $0.isDefault, targetWeightKg: $0.targetWeightKg,
                   start: $0.start, plannedWeeks: $0.plannedWeeks, end: $0.end, endedEarly: $0.endedEarly,
-                  label: $0.label, updatedAt: $0.updatedAt, startWeightKg: $0.startWeightKg, measureEveryDays: $0.measureEveryDays, photoPrompt: $0.photoPrompt, countRuns: $0.countRuns)
+                  label: $0.label, updatedAt: $0.updatedAt, startWeightKg: $0.startWeightKg, measureEveryDays: $0.measureEveryDays, photoPrompt: $0.photoPrompt, countRuns: $0.countRuns, trackWeight: $0.trackWeight)
         }
         for k in BackupFile.settingKeys {
             if let v = UserDefaults.standard.object(forKey: k) { f.settings[k] = "\(v)" }
@@ -128,7 +129,7 @@ enum Backup {
         for r in f.campaigns {
             let c = Campaign(CampaignInfo(id: r.id, number: r.number, kind: CampaignKind(rawValue: r.kindRaw) ?? .maintenance,
                                           isDefault: r.isDefault, targetWeightKg: r.targetWeightKg, start: r.start,
-                                          plannedWeeks: r.plannedWeeks, end: r.end, endedEarly: r.endedEarly, label: r.label, startWeightKg: r.startWeightKg, measureEveryDays: r.measureEveryDays ?? 0, photoPrompt: r.photoPrompt ?? false, countRuns: r.countRuns ?? false))
+                                          plannedWeeks: r.plannedWeeks, end: r.end, endedEarly: r.endedEarly, label: r.label, startWeightKg: r.startWeightKg, measureEveryDays: r.measureEveryDays ?? 0, photoPrompt: r.photoPrompt ?? false, countRuns: r.countRuns ?? false, trackWeight: r.trackWeight ?? true))
             c.updatedAt = r.updatedAt
             context.insert(c)
         }

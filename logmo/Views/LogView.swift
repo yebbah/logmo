@@ -203,7 +203,7 @@ struct LogView: View {
     /// Which required trackers are complete for this day, so it's clear what is still missing. Green: done (and the day's goal
     /// reached, where there is one). Amber: started but not complete or the goal isn't reached yet. Grey: nothing logged.
     @ViewBuilder private var completenessStrip: some View {
-        let required = Tracker.allCases.filter(RequiredTrackers.parse(requiredRaw).contains)
+        let required = Tracker.allCases.filter(Metrics.required(RequiredTrackers.parse(requiredRaw), goals: goals).contains)
         let due = measurementsDue || photosDue
         if !required.isEmpty || due {
             let states = Dictionary(uniqueKeysWithValues: required.map { ($0, draft.state($0, goals: goals)) })

@@ -269,7 +269,8 @@ enum SuggestionRules {
         let maintenance = Maintenance.estimate(snaps, through: end, smoothingDays: smoothingDays, seeds: seeds, profile: profile, calendar: cal)
         let trendKg = Metrics.weightTrend(snaps, through: end, smoothingDays: smoothingDays, seeds: seeds, calendar: cal).last?.trendKg
 
-        let met = days.filter { Metrics.dayGoalStatus(map[$0], goals: current).allMet }.count
+        var currentGoals = current; currentGoals?.weighIn = c.trackWeight
+        let met = days.filter { Metrics.dayGoalStatus(map[$0], goals: currentGoals).allMet }.count
         var measureFacts: MeasureFacts?
         let mine = MeasureRules.entries(measurements, in: c, through: end, calendar: cal)
         if mine.count >= 2 {

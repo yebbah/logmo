@@ -12,6 +12,7 @@ enum DailyReminderRules {
     /// Is a reminder still needed for this day? With daily goals set: until they are all met (the weigh-in
     /// included). With none: until every required tracker is complete (or, if none is required, anything is logged).
     static func needsReminder(day: DaySnapshot?, goals: GoalSet?, required: Set<Tracker>) -> Bool {
+        let required = Metrics.required(required, goals: goals)
         if goals?.hasDailyGoals == true { return !Metrics.dayGoalStatus(day, goals: goals).allMet }
         if required.isEmpty { return day?.logged.isEmpty ?? true }
         return !required.allSatisfy { day?.complete.contains($0) ?? false }

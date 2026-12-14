@@ -609,6 +609,7 @@ struct NewCampaignForm: View {
     @State private var measureEvery = 0
     @State private var photoPrompt = false
     @State private var countRuns = false
+    @State private var trackWeight = true
     @State private var error: String?
 
     private var unit: WeightUnit { WeightUnit(rawValue: unitRaw) ?? .kg }
@@ -650,6 +651,9 @@ struct NewCampaignForm: View {
                          + "Ends \(plannedEnd.formatted(date: .abbreviated, time: .omitted)). You can end it early at any time; it stays in your history.")
                 }
                 .listRowBackground(theme.card)
+
+                Section { TrackWeightToggle(on: $trackWeight) } footer: { Text(TrackWeightToggle.footer) }
+                    .listRowBackground(theme.card)
 
                 Section { CountRunsToggle(on: $countRuns) } footer: { Text(CountRunsToggle.footer) }
                     .listRowBackground(theme.card)
@@ -693,7 +697,7 @@ struct NewCampaignForm: View {
         let sw = Double(startWeight.replacingOccurrences(of: ",", with: ".")).map(unit.toKg)
         guard CampaignRules.isPlausibleStartWeight(sw) else { error = "Enter your starting weight. The trend needs a starting point."; return }
         if let p = CampaignRules.targetProblem(kind: kind, targetKg: kg, startKg: sw) { error = p; return }
-        switch CampaignStore.start(context, kind: kind, targetKg: kg, start: start, weeks: weeks, label: label, startWeightKg: sw, measureEveryDays: measureEvery, photoPrompt: photoPrompt, countRuns: countRuns) {
+        switch CampaignStore.start(context, kind: kind, targetKg: kg, start: start, weeks: weeks, label: label, startWeightKg: sw, measureEveryDays: measureEvery, photoPrompt: photoPrompt, countRuns: countRuns, trackWeight: trackWeight) {
         case .success: dismiss()
         case .failure(.campaignRunning): error = "A campaign is already planned. Change or cancel it first."
         case .failure(.startsBeforeCurrent): error = "The start date must be after the running campaign's planned end, or after the current campaign began."
@@ -782,6 +786,7 @@ struct EditCampaignSheet: View {
     @State private var every = 0
     @State private var photos = false
     @State private var countRuns = false
+    @State private var trackWeight = true
     @State private var error: String?
     @State private var loaded = false
 
@@ -815,6 +820,9 @@ struct EditCampaignSheet: View {
                 }
                 .listRowBackground(theme.card)
 
+                Section { TrackWeightToggle(on: $trackWeight) } footer: { Text(TrackWeightToggle.footer) }
+                    .listRowBackground(theme.card)
+
                 Section { CountRunsToggle(on: $countRuns) } footer: { Text(CountRunsToggle.footer) }
                     .listRowBackground(theme.card)
 
@@ -835,7 +843,7 @@ struct EditCampaignSheet: View {
                 label = info.label ?? ""
                 if let kg = info.startWeightKg { startWeight = String(format: "%.1f", unit.fromKg(kg)) }
                 if let kg = info.targetWeightKg { target = String(format: "%.1f", unit.fromKg(kg)) }
-                every = campaign.measureEveryDays; photos = campaign.photoPrompt; countRuns = campaign.countRuns
+                every = campaign.measureEveryDays; photos = campaign.photoPrompt; countRuns = campaign.countRuns; trackWeight = campaign.trackWeight
             }
         }
         .presentationDetents([.large])
@@ -858,6 +866,7 @@ struct EditCampaignSheet: View {
         if case .failure = CampaignStore.setTarget(context, campaign, kg: tg) { error = "This campaign has ended, so it can't be changed."; return }
         CampaignStore.setMeasurement(context, campaign, everyDays: every, photoPrompt: photos)
         CampaignStore.setCountRuns(context, campaign, countRuns)
+        CampaignStore.setTrackWeight(context, campaign, trackWeight)
         dismiss()
     }
 }
@@ -881,6 +890,7 @@ struct EditUpcomingForm: View {
     @State private var measureEvery = 0
     @State private var photoPrompt = false
     @State private var countRuns = false
+    @State private var trackWeight = true
     @State private var error: String?
     @State private var loaded = false
 
@@ -911,6 +921,9 @@ struct EditUpcomingForm: View {
                 }
                 .listRowBackground(theme.card)
 
+                Section { TrackWeightToggle(on: $trackWeight) } footer: { Text(TrackWeightToggle.footer) }
+                    .listRowBackground(theme.card)
+
                 Section { CountRunsToggle(on: $countRuns) } footer: { Text(CountRunsToggle.footer) }
                     .listRowBackground(theme.card)
                 if let error { Text(error).foregroundStyle(theme.bad).listRowBackground(theme.card) }
@@ -927,7 +940,7 @@ struct EditUpcomingForm: View {
                 guard !loaded else { return }
                 loaded = true
                 label = campaign.label ?? ""
-                start = max(campaign.start, earliest); weeks = campaign.plannedWeeks ?? 8; measureEvery = campaign.measureEveryDays; photoPrompt = campaign.photoPrompt; countRuns = campaign.countRuns
+                start = max(campaign.start, earliest); weeks = campaign.plannedWeeks ?? 8; measureEvery = campaign.measureEveryDays; photoPrompt = campaign.photoPrompt; countRuns = campaign.countRuns; trackWeight = campaign.trackWeight
                 let u = WeightUnit(rawValue: unitRaw) ?? .kg
                 if let kg = campaign.startWeightKg { startWeight = String(format: "%.1f", u.fromKg(kg)) }
                 if let kg = campaign.targetWeightKg { target = String(format: "%.1f", u.fromKg(kg)) }
@@ -943,7 +956,7 @@ struct EditUpcomingForm: View {
         let tk = Double(target.replacingOccurrences(of: ",", with: ".")).map(u.toKg)
         if !target.isEmpty && tk == nil { error = "Enter the target weight as a number."; return }
         if let p = CampaignRules.targetProblem(kind: campaign.info.kind, targetKg: tk, startKg: sw) { error = p; return }
-        switch CampaignStore.reschedule(context, campaign, start: start, weeks: weeks, startWeightKg: sw, targetKg: tk, measureEveryDays: measureEvery, photoPrompt: photoPrompt, countRuns: countRuns) {
+        switch CampaignStore.reschedule(context, campaign, start: start, weeks: weeks, startWeightKg: sw, targetKg: tk, measureEveryDays: measureEvery, photoPrompt: photoPrompt, countRuns: countRuns, trackWeight: trackWeight) {
         case .success: CampaignStore.rename(context, campaign, to: label); dismiss()
         case .failure(.invalidStartWeight): error = "Enter a starting weight that makes sense."
         case .failure(.invalidTarget): error = "Enter a target weight on the right side of your starting weight."

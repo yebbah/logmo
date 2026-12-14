@@ -1,6 +1,14 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (30)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (31)". The PRD version each build was made to is given next to it.
+
+## Build 31 (version 1.0.0), PRD v21.27, 14 December 2026
+
+**New**
+- **Track weight, per campaign.** A new **Track weight** switch (on by default) when you make a campaign and in **Edit campaign** while it runs or before it starts (locked once it has ended). Switch it off for a campaign where weight isn't the point: a weigh-in is then not required for a day to comply, is not a daily goal, and is not asked for in Still to log or the daily reminder. Weight you do enter still shows in your charts. The starting weight, the target, the trend and the weekly suggestion work as before.
+
+**Documentation**
+- PRD v21.27 (decision D191).
 
 ## Build 30 (version 1.0.0), PRD v21.26, 13 December 2026
 

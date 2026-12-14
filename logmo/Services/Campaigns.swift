@@ -32,6 +32,7 @@ struct CampaignInfo: Identifiable, Equatable, Hashable {
     var measureEveryDays: Int = 0      // body measurements: 0 off, else every 7, 14 or 28 days from the start (see MeasureCadence)
     var photoPrompt: Bool = false      // on the same days, ask "Have you taken your progress photos?"
     var countRuns: Bool = false        // runs Apple Health recorded count as workouts (prompt to rate the day, shown in the review)
+    var trackWeight: Bool = true       // false: a weigh-in is not required and not a daily goal in this campaign (weight is still charted if logged)
 
     /// The standard name, used when there is no label.
     var title: String { "Campaign \(number) · \(kind.title)\(isDefault ? " (default)" : "")" }
