@@ -17,7 +17,11 @@ struct ShareWeekCard: View {
 
     @State private var text = ""
     @State private var copied = false
+    #if DEBUG
+    @State private var showText = UserDefaults.standard.bool(forKey: "sharePreview")      // -sharePreview YES opens the preview at once
+    #else
     @State private var showText = false
+    #endif
 
     private var options: WeekExportOptions {
         WeekExportOptions(style: WeekExportOptions.Style(rawValue: styleRaw) ?? .coach, weeks: weeks, includeRecovery: includeRecovery,
@@ -48,15 +52,20 @@ struct ShareWeekCard: View {
                 ShareLink(item: text) { Label("Share", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity) }
                     .buttonStyle(.bordered).disabled(text.isEmpty)
             }
-            DisclosureGroup(isExpanded: $showText) {
-                Text(text).font(.system(.caption2, design: .monospaced)).textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            } label: {
-                Text("Preview (\(text.count.formatted()) characters)").font(.caption).foregroundStyle(theme.muted)
+            Button { showText = true } label: {
+                HStack {
+                    Label("Preview", systemImage: "doc.text.magnifyingglass")
+                    Spacer()
+                    Text("\(text.count.formatted()) characters").font(.caption).foregroundStyle(theme.muted)
+                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
+                }
+                .padding(12).background(theme.muted.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
             }
+            .buttonStyle(.plain).disabled(text.isEmpty)
             Text("Nothing is sent by logmo. Once you paste it, it is shared with that assistant under its own privacy terms.")
                 .font(.caption2).foregroundStyle(theme.muted)
         }
+        .sheet(isPresented: $showText) { WeekExportPreviewSheet(text: text) }
         .task(id: TaskKey(week: weekKey, options: options)) { text = build(options) }
     }
 

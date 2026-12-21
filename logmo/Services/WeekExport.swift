@@ -84,7 +84,7 @@ enum WeekExport {
         // 2. Context.
         let thisStart = starts.last!
         var ctx = ["## Context",
-                   "- Campaign: \(c.name) (\(c.kind.title))" + ", week \(CampaignRules.weekNumber(c, today: thisStart, calendar: cal))" + (c.plannedWeeks.map { " of \($0)" } ?? ""),
+                   "- Campaign: \(c.name)" + (c.name.contains(c.kind.title) ? "" : " (\(c.kind.title))") + ", week \(CampaignRules.weekNumber(c, today: thisStart, calendar: cal))" + (c.plannedWeeks.map { " of \($0)" } ?? ""),
                    "- Weeks shown: \(starts.first!.formatted(rangeFmt)) to \(days(thisStart).last.map { $0.formatted(rangeFmt) } ?? thisStart.formatted(rangeFmt))" + (days(thisStart).count < 7 ? " (the latest week is still in progress: \(days(thisStart).count) day\(days(thisStart).count == 1 ? "" : "s") so far)" : "")]
         let band = SuggestionRules.targetBand(c.kind)
         ctx.append("- Aim: weight trend moving \(String(format: "%+.2f", band.lowerBound))% to \(String(format: "%+.2f", band.upperBound))% of body weight per week")

@@ -79,3 +79,24 @@ final class WeekExportTests: XCTestCase {
         XCTAssertTrue(export([s, snap(1, kg: 80)], today: 3, week: 0).contains("missed: Not fully logged: food"))
     }
 }
+
+final class WeekExportPreviewTests: XCTestCase {
+    func testSplitsHeadingsParagraphsBulletsAndTables() {
+        let t = "Intro line one\nline two\n\n## Goals\n- Calories: 14000\n- Protein: 150 g\n\n## Table\n| A | B |\n|---|---|\n| 1 | 2 |\n| 3 |  |"
+        let b = WeekExportPreview.blocks(t)
+        XCTAssertEqual(b, [.paragraph("Intro line one line two"), .heading("Goals"), .bullets(["Calories: 14000", "Protein: 150 g"]),
+                           .heading("Table"), .table(header: ["A", "B"], rows: [["1", "2"], ["3", ""]])])
+    }
+
+    func testARealExportParsesIntoTablesPerWeek() {
+        let c = CampaignInfo(number: 1, kind: .cut, start: Date(timeIntervalSince1970: 1_800_000_000), plannedWeeks: 4, startWeightKg: 80)
+        let cal = Calendar.current
+        let day0 = cal.startOfDay(for: c.start)
+        let snaps = (0..<7).map { n -> DaySnapshot in var s = DaySnapshot(date: cal.date(byAdding: .day, value: n, to: day0)!, weightKg: 80, logged: [.weight], complete: [.weight]); s.calories = 2000; return s }
+        let text = WeekExport.text(campaign: c, snaps: snaps, timeline: GoalTimeline([], campaigns: [c]), trend: [], maintenance: nil, measurements: [], notes: [],
+                                   week: day0, today: cal.date(byAdding: .day, value: 6, to: day0)!, required: [.weight], useLb: false, options: WeekExportOptions())
+        let tables = WeekExportPreview.blocks(text).filter { if case .table = $0 { return true } else { return false } }
+        XCTAssertGreaterThanOrEqual(tables.count, 3)
+        if case let .table(h, rows) = tables.last! { XCTAssertTrue(rows.allSatisfy { $0.count == h.count }) } else { XCTFail() }
+    }
+}

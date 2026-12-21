@@ -1,6 +1,11 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (32)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (33)". The PRD version each build was made to is given next to it.
+
+## Build 33 (version 1.0.0), PRD v21.28, 21 December 2026
+
+**Changed**
+- **A readable preview for "Ask an AI about this week".** **Preview** now opens a full-screen page instead of a block of raw text: sections with headings, lists in cards, and the tables laid out with rows you can read and scroll sideways. **Copy** and **Share** are at the top of it. What gets pasted is unchanged. The campaign line no longer says "Cut (Cut)".
 
 ## Build 32 (version 1.0.0), PRD v21.28, 21 December 2026
 
