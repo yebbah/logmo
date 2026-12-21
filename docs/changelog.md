@@ -1,6 +1,16 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (33)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (34)". The PRD version each build was made to is given next to it.
+
+## Build 34 (version 1.0.0), PRD v21.29, 21 December 2026
+
+**Added**
+- **iCloud Drive backup.** Settings → iCloud Drive backup: choose a folder in Files (in iCloud Drive) once, then **Back up now**, or switch on **Back up automatically** to save `logmo-backup.json` there about once a day when you leave the app. The last backup time and any problem show in the section. Restore with **Restore from a backup** and pick the file.
+
+**Fixed**
+- The Ask an AI choices (tone, weeks, what to include) are now in the full backup.
+- A garbled sentence at the bottom of the weekly review now reads properly.
+- PRD v21.29 (decision D193); the PRD's front matter version is current again.
 
 ## Build 33 (version 1.0.0), PRD v21.28, 21 December 2026
 

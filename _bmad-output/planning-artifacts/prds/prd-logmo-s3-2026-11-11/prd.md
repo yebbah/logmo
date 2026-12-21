@@ -1,12 +1,12 @@
 ---
 title: logmo iPhone App
 status: approved
-version: 21.2
+version: 21.29
 created: 2026-11-11
-updated: 2026-11-25
+updated: 2026-12-21
 ---
 
-# logmo: Product Requirements (v21.28)
+# logmo: Product Requirements (v21.29)
 
 ## Vision and outcome
 
@@ -177,6 +177,8 @@ The three streaks (logging, daily goals, weekly goals) are **not campaign-specif
 **FR-19. Launch.** The launch screen shows the logo on a plain background from the first moment, with no white flash. The landing screen then shows the logo, "logmo" and the tagline as one block centred slightly above the middle, and the version at the bottom, for three seconds in all, and fades into the Dashboard. The Dashboard is built behind it, so the landing is on screen immediately. Tapping the landing skips the wait.
 
 **FR-20. Full backup and restore.** Settings → Backup has **Save a full backup** (one JSON file with every log, every weekly goal (including whether it was set or carried over), every campaign and the user's settings (units, trend smoothing, required trackers, theme, cycle tracking, weekly reminder, biofeedback overlay, campaign filter, the cycle and sick switches), through the share sheet, for Files or iCloud Drive) and **Restore from a backup**, which asks first and then replaces everything on the phone. A file that isn't a logmo backup is refused with a message. Nothing is sent anywhere by the app. Cloud sync stays a later phase.
+
+  **iCloud Drive backup.** Settings → Backup → **iCloud Drive backup**: the user **chooses a folder** once (in Files, normally in iCloud Drive; the choice is remembered on that phone and is not in the backup). **Back up now** writes `logmo-backup.json` into it, replacing the previous copy. With **Back up automatically** on (off by default), the app writes it when it goes to the background if the last backup is more than 20 hours old (at most about once a day). The section shows the folder and when the last backup was made; a failure (folder gone, iCloud signed out) is shown there in plain words and never loses data. The file is the same full backup as above, restored the same way. logmo uses no iCloud account entitlement and no server: it only writes a file into a folder the user picked, and iCloud Drive syncs it.
 
 **FR-21. Delete all data.** Settings → Delete all data removes every log, goal and campaign, one by one, and checks the save; if it fails an alert says so. Afterwards the app is as new: no campaign (nothing is created for the user), the Dashboard back on *Current campaign* saying "No campaign running", the setup card (FR-22) showing again. Nothing from the old data remains on any screen.
 
@@ -494,4 +496,5 @@ These were in the earlier draft and are deliberately deferred. Open questions ar
 | D190 | The Dashboard's Steps and calories chart also shows the weight trend (line) and weigh-ins (dots) on a scale of their own, with a Show weight switch and a 7-day trend change tile | Decided: the user wanted to see weight against steps and calories to find correlations |
 | D191 | A campaign has a **Track weight** setting (on by default; in the new-campaign form and in Edit campaign for a running or upcoming campaign, locked once it has ended). With it off, a weigh-in is not a required tracker for that campaign's days, is not a daily goal, and is not asked for (Log's still-to-log list and the daily reminder). Weight you enter still shows in the charts; the starting weight, target, trend and the weekly suggestion are unchanged | Decided: the user wanted weight tracking optional per campaign (goals and compliance only, answered in the question) |
 | D192 | The weekly review has an **Ask an AI about this week** card: it turns the week shown and the three before it (or the week only) into plain Markdown, with an instruction on top (Coach, Blunt, Supportive or Numbers only), to **Copy** or **Share** and paste into Claude, ChatGPT or any assistant. It holds the campaign, goals, the weeks side by side, weekly check-in averages, every day with what it missed, measurements and the user's own notes. Sleep/heart-rate/HRV, notes and period days are each switchable; period days are off unless chosen. logmo sends nothing itself | Decided: Apple Intelligence's assessment of the week was not good enough; text beats a screenshot because numbers arrive exactly and can be reused (the user chose this week plus the last 3) |
+| D193 | iCloud backup is a **user-chosen folder** with a remembered bookmark, written by the app (on demand, and about daily when switched on), not an iCloud container or CloudKit | Decided: the free developer account has no iCloud entitlement; a folder in iCloud Drive gives the same result with no server and keeps the file visible in Files |
 | D153 | A weight trend moving the wrong way keeps the verdict below "on track" | Assumption: the weight is what the campaign is for |

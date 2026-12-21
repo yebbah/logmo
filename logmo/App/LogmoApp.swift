@@ -91,6 +91,7 @@ struct RootView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             Task {
+                if phase == .background { CloudBackup.backUpIfDue(context) }
                 if phase == .active { await HealthSync.sync(context) }          // refresh from Health whenever the app comes forward
                 await DailyReminder.refresh(context)                              // today's goals may have changed
             }

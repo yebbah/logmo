@@ -31,6 +31,11 @@ struct SettingsView: View {
     @Query private var campaigns: [Campaign]
     @Query private var weekGoals: [WeekGoal]
     @State private var pickBackup = false
+    @State private var pickFolder = false
+    @AppStorage(CloudBackup.Key.folderName) private var cloudFolder = ""
+    @AppStorage(CloudBackup.Key.auto) private var cloudAuto = false
+    @AppStorage(CloudBackup.Key.last) private var cloudLast = 0.0
+    @AppStorage(CloudBackup.Key.error) private var cloudError = ""
     @State private var pendingRestore: BackupFile?
 
     @Query(sort: \DayLog.day) private var logs: [DayLog]
@@ -221,6 +226,22 @@ struct SettingsView: View {
                     Text("Data lives only on this iPhone. The full backup is everything in one file: every log, weekly goals, campaigns and your settings (units, theme, required trackers, reminder, cycle). Keep it in Files or iCloud Drive; restoring replaces what is on the phone. The three CSV exports are for spreadsheets: daily logs (with each day's campaign and goals), campaigns, and weekly goals.")
                 }
                 .listRowBackground(theme.card)
+                Section {
+                    Button { pickFolder = true } label: { Label(cloudFolder.isEmpty ? "Choose a folder in iCloud Drive" : "Folder: \(cloudFolder)", systemImage: "folder.badge.gearshape") }
+                    if !cloudFolder.isEmpty {
+                        Button {
+                            CloudBackup.backUpNow(context)
+                        } label: { Label("Back up now", systemImage: "icloud.and.arrow.up") }
+                        Toggle("Back up automatically (about once a day)", isOn: $cloudAuto)
+                        Text(cloudLast > 0 ? "Last backup: \(Date(timeIntervalSince1970: cloudLast).formatted(date: .abbreviated, time: .shortened))" : "No backup made yet.")
+                            .font(.footnote).foregroundStyle(theme.muted)
+                        Button("Stop using this folder", role: .destructive) { CloudBackup.forget() }
+                    }
+                    if !cloudError.isEmpty { Text(cloudError).font(.footnote).foregroundStyle(theme.warn) }
+                } header: { Text("iCloud Drive backup") } footer: {
+                    Text("Pick a folder in Files (in iCloud Drive) once. logmo saves logmo-backup.json there, replacing the last copy, and iCloud Drive syncs it. Nothing goes to any server. To restore, use Restore from a backup and pick that file.")
+                }
+                .listRowBackground(theme.card)
                 AboutSection()
                     .listRowBackground(theme.card)
                 Section {
@@ -241,6 +262,11 @@ struct SettingsView: View {
             }
             }
             .navigationTitle("Settings")
+            .fileImporter(isPresented: $pickFolder, allowedContentTypes: [.folder]) { result in
+                guard case .success(let url) = result else { return }
+                do { try CloudBackup.remember(url); CloudBackup.backUpNow(context) }
+                catch { deleteError = "That folder can't be used: \(error.localizedDescription)" }
+            }
             .fileImporter(isPresented: $pickBackup, allowedContentTypes: [.json]) { result in
                 guard case .success(let url) = result else { return }
                 let scoped = url.startAccessingSecurityScopedResource()

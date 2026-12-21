@@ -2,7 +2,7 @@
 
 For the owner and anyone who maintains logmo. It covers how the app is built, how it runs on a phone, how to release and recover it, and what is known to be limited. Product behaviour is specified in the PRD (`_bmad-output/planning-artifacts/prds/prd-logmo-s3-2026-11-11/prd.md`); this guide does not repeat it.
 
-Version of this guide: matches PRD v21.28 and app version 1.0.0 (build 33).
+Version of this guide: matches PRD v21.29 and app version 1.0.0 (build 34).
 
 ---
 
@@ -121,7 +121,7 @@ xcodebuild test -project logmo.xcodeproj -scheme logmo \
   CODE_SIGNING_ALLOWED=NO GENERATE_INFOPLIST_FILE=YES
 ```
 
-All tests must pass before anything is merged (250 at this version). They cover the pure rules and the SwiftData stores (in-memory containers), not the screens.
+All tests must pass before anything is merged (359 at this version). They cover the pure rules and the SwiftData stores (in-memory containers), not the screens.
 
 ### Install on the iPhone
 
@@ -146,7 +146,7 @@ Compiled only in Debug (`#if DEBUG`): launch arguments such as `-demo-data` (in-
 5. Fast-forward merge to `main` (`git merge --ff-only`), push `main`.
 6. Build and install on the phone (section 3).
 7. Raise `CURRENT_PROJECT_VERSION` by one for every push to `main` and add the build to `docs/changelog.md`.
-8. Bump `MARKETING_VERSION` in `project.yml` when a release should show a new version in Settings → About and on the landing screen (it is still 1.0.0, build 33).
+8. Bump `MARKETING_VERSION` in `project.yml` when a release should show a new version in Settings → About and on the landing screen (it is still 1.0.0, build 34).
 
 Mock-ups for screen changes are made first on the design canvas and agreed before building.
 
@@ -159,6 +159,7 @@ Mock-ups for screen changes are made first on the design canvas and agreed befor
 
 ### Backup and restore
 - **Settings → Backup → Save a full backup** writes `logmo-backup.json`: every log, weekly goal, campaign and the settings. Keep it in Files or iCloud Drive.
+- **Settings → iCloud Drive backup** (`CloudBackup`): the person picks a folder in Files once; a security-scoped bookmark is kept in UserDefaults (this phone only, not in the backup). `backUpNow` writes `logmo-backup.json` there with `NSFileCoordinator`; `backUpIfDue` runs when the app goes to the background, if the switch is on and the last backup is over 20 hours old. No iCloud entitlement is needed (the free account has none), so there is no container or CloudKit.
 - **Restore from a backup** replaces everything on the phone after a confirmation. Older backups (without settings) restore the data and leave settings alone.
 - CSV exports (daily logs with campaign and goals, campaigns, weekly goals) are for spreadsheets only and cannot be restored.
 

@@ -204,6 +204,7 @@ It's an estimate, not a measurement, and not medical advice. If it looks wrong, 
 
 **Settings → Backup**
 - **Save a full backup:** one file with all your logs, weekly goals, campaigns and settings. Keep it in Files or iCloud Drive. Do this regularly.
+- **iCloud Drive backup:** choose a folder in Files (in iCloud Drive) once, then tap **Back up now**, or switch on **Back up automatically** to save a fresh copy about once a day. To restore, use **Restore from a backup** and pick `logmo-backup.json` from that folder.
 - **Restore from a backup:** replaces everything on the phone with the file's contents, after asking.
 - **Export (CSV):** daily logs (with each day's campaign and goals), campaigns, and weekly goals, for spreadsheets. These can't be restored.
 

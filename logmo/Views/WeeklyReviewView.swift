@@ -260,7 +260,7 @@ struct WeeklyReviewSheet: View {
                     .buttonStyle(.borderedProminent)
             }
             Button("Done") { dismiss() }.frame(maxWidth: .infinity)
-            Text("The review is worked out from your logs each time, and your note is the only things kept are your two notes. It doesn't change your goals.").font(.caption).foregroundStyle(theme.muted)
+            Text("The review is worked out from your logs each time. The only things kept are your two notes. It doesn't change your goals.").font(.caption).foregroundStyle(theme.muted)
         }
     }
 
