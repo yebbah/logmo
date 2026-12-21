@@ -6,7 +6,7 @@ created: 2026-11-11
 updated: 2026-11-25
 ---
 
-# logmo: Product Requirements (v21.27)
+# logmo: Product Requirements (v21.28)
 
 ## Vision and outcome
 
@@ -493,4 +493,5 @@ These were in the earlier draft and are deliberately deferred. Open questions ar
 | D189 | Past weeks in a campaign's Weekly plan can be opened to read (**View the week**): the weekly review for that week, plus a **Day by day** list saying for every day whether it complied and, when it did not, why (nothing logged, a required tracker not fully logged, or a daily goal missed), with the week's own goals shown as a separate line. **A day is judged on its own: the week's calorie, steps-average and workout goals no longer mark its days non-compliant**; they are judged for the week (the week's outcome). This changes the day strip, the compliance share and the "n of 7 days" counts. Goals stay locked | Decided: two phones showed different strips and the cause was not visible; past weeks were not viewable |
 | D190 | The Dashboard's Steps and calories chart also shows the weight trend (line) and weigh-ins (dots) on a scale of their own, with a Show weight switch and a 7-day trend change tile | Decided: the user wanted to see weight against steps and calories to find correlations |
 | D191 | A campaign has a **Track weight** setting (on by default; in the new-campaign form and in Edit campaign for a running or upcoming campaign, locked once it has ended). With it off, a weigh-in is not a required tracker for that campaign's days, is not a daily goal, and is not asked for (Log's still-to-log list and the daily reminder). Weight you enter still shows in the charts; the starting weight, target, trend and the weekly suggestion are unchanged | Decided: the user wanted weight tracking optional per campaign (goals and compliance only, answered in the question) |
+| D192 | The weekly review has an **Ask an AI about this week** card: it turns the week shown and the three before it (or the week only) into plain Markdown, with an instruction on top (Coach, Blunt, Supportive or Numbers only), to **Copy** or **Share** and paste into Claude, ChatGPT or any assistant. It holds the campaign, goals, the weeks side by side, weekly check-in averages, every day with what it missed, measurements and the user's own notes. Sleep/heart-rate/HRV, notes and period days are each switchable; period days are off unless chosen. logmo sends nothing itself | Decided: Apple Intelligence's assessment of the week was not good enough; text beats a screenshot because numbers arrive exactly and can be reused (the user chose this week plus the last 3) |
 | D153 | A weight trend moving the wrong way keeps the verdict below "on track" | Assumption: the weight is what the campaign is for |

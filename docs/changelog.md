@@ -1,6 +1,14 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (31)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (32)". The PRD version each build was made to is given next to it.
+
+## Build 32 (version 1.0.0), PRD v21.28, 21 December 2026
+
+**New**
+- **Ask an AI about this week.** A new card at the bottom of the weekly review turns your week (or this week plus the three before it) into plain text, with a short instruction on top, ready to paste into Claude, ChatGPT or any assistant. Tap **Copy** or **Share**, or open **Preview** to read exactly what will be pasted. It holds your campaign and goals, the weeks side by side, weekly check-in averages, every day (food, steps, water, weight, workouts, check-ins, and why a day missed), measurements, and your notes. Pick a style (Coach, Blunt, Supportive or Numbers only). Sleep hours, resting heart rate and HRV, your notes and daily remarks, and period days can each be left out; period days are off unless you switch them on. logmo sends nothing itself.
+
+**Documentation**
+- PRD v21.28 (decision D192).
 
 ## Build 31 (version 1.0.0), PRD v21.27, 14 December 2026
 

@@ -77,6 +77,7 @@ struct WeeklyReviewSheet: View {
                         if !r.notes.isEmpty { notesCard(r) }
                     }
                     noteCard
+                    ShareWeekCard(trackCycle: trackCycle, build: exportText, weekKey: weekStart)
                     nextCard
                 }
                 .padding()
@@ -173,6 +174,20 @@ struct WeeklyReviewSheet: View {
                 }
             }
         }
+    }
+
+    /// The week shown, and the weeks before it, as text for an AI assistant.
+    private func exportText(_ o: WeekExportOptions) -> String {
+        let infos = campaigns.map(\.info)
+        let snaps = logs.map(\.snapshot)
+        let seeds = CampaignRules.trendSeeds(infos)
+        let end = min(cal.date(byAdding: .day, value: 6, to: weekStart)!, today)
+        return WeekExport.text(campaign: campaign, snaps: snaps, timeline: GoalTimeline(weekGoals, campaigns: infos),
+                               trend: Metrics.weightTrend(snaps, through: today, smoothingDays: smoothing, seeds: seeds),
+                               maintenance: Maintenance.estimate(snaps, through: end, smoothingDays: smoothing, seeds: seeds, profile: MaintenanceProfile.load()),
+                               measurements: logs.compactMap { l in l.measures.isEmpty ? nil : MeasureEntry(day: l.day, values: l.measures.values) },
+                               notes: weekNotes.map(\.info), week: weekStart, today: today, required: RequiredTrackers.parse(requiredRaw),
+                               useLb: unit == .lb, smoothingDays: smoothing, options: o)
     }
 
     private func priorityCard(_ p: String) -> some View {
