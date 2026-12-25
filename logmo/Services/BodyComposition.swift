@@ -8,10 +8,14 @@ enum BodyComposition {
         var weightKg: Double?
         var fatPercent: Double?
         var leanKg: Double?
+        var onPeriod = false
+        var isSick = false
     }
     struct Point: Equatable, Identifiable {
         var date: Date
         var kg: Double
+        var onPeriod = false          // weigh-in dots only
+        var isSick = false
         var id: Date { date }
     }
     struct Series: Equatable {
@@ -32,7 +36,7 @@ enum BodyComposition {
         for r in readings.sorted(by: { $0.date < $1.date }) {
             let d = cal.startOfDay(for: r.date)
             guard d >= lo && d <= hi else { continue }
-            if let w = r.weightKg { s.weighIns.append(Point(date: d, kg: w)) }
+            if let w = r.weightKg { s.weighIns.append(Point(date: d, kg: w, onPeriod: r.onPeriod, isSick: r.isSick)) }
             if let l = r.leanKg { s.lean.append(Point(date: d, kg: l)) }
             if let f = r.fatPercent, let w = r.weightKg ?? trendByDay[d] { s.fat.append(Point(date: d, kg: f / 100 * w)) }
         }
@@ -42,7 +46,7 @@ enum BodyComposition {
     /// The weigh-ins as change from the first trend point, so each dot sits against the trend line it belongs to.
     static func weighInChanges(_ s: Series) -> [Point] {
         guard let base = s.weight.first?.kg else { return [] }
-        return s.weighIns.map { Point(date: $0.date, kg: $0.kg - base) }
+        return s.weighIns.map { Point(date: $0.date, kg: $0.kg - base, onPeriod: $0.onPeriod, isSick: $0.isSick) }
     }
 
     /// Each point minus the first one: how far the line has moved since it began.

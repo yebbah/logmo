@@ -145,7 +145,7 @@ final class DayLog {
     }
 
     var bodyReading: BodyComposition.Reading {
-        .init(date: day, weightKg: weightKg, fatPercent: healthBodyFat, leanKg: healthLeanKg)
+        .init(date: day, weightKg: weightKg, fatPercent: healthBodyFat, leanKg: healthLeanKg, onPeriod: onPeriod == true, isSick: isSick == true)
     }
 
     var snapshot: DaySnapshot {

@@ -576,8 +576,8 @@ struct BodyCompositionCard: View {
                 }
                 let series = BodyComposition.series(readings: logs.map(\.bodyReading), trend: trend, from: scope.start, to: scope.end)
                 if series.hasBody {
-                    BodyChangeChart(series: series, unit: unit).chartHeight(190)
-                    BodyChangeLegend(series: series)
+                    BodyChangeChart(series: series, unit: unit, showWeighIns: true).chartHeight(190)
+                    BodyChangeLegend(series: series, showWeighIns: true)
                 }
                 Text("From Apple Health. Lean mass stands in for muscle (Health has no muscle mass); fat mass is body fat % times your weight. Change is since the first reading in this period, so you can see whether a cut or bulk is fat or muscle.")
                     .font(.caption).foregroundStyle(theme.muted)
@@ -598,16 +598,27 @@ struct BodyCompositionCard: View {
 /// Weight (trend), lean mass and fat mass as the change since each line's first reading, on one scale.
 struct BodyChangeChart: View {
     @Environment(\.theme) private var theme
+    @AppStorage(SettingsKey.trackCycle) private var trackCycle = false
+    @AppStorage(SettingsKey.trackSick) private var trackSick = false
     let series: BodyComposition.Series
     let unit: WeightUnit
+    var showWeighIns = false
+
+    private func dotColor(_ p: BodyComposition.Point) -> Color {
+        p.isSick && trackSick ? theme.sick : (p.onPeriod && trackCycle ? theme.bad : theme.muted)
+    }
 
     var body: some View {
         let w = BodyComposition.changes(series.weight), l = BodyComposition.changes(series.lean), f = BodyComposition.changes(series.fat)
         Chart {
             RuleMark(y: .value("Start", 0)).foregroundStyle(theme.muted.opacity(0.4)).lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
             line(w, "Weight", theme.accent, dots: false)
-            ForEach(BodyComposition.weighInChanges(series)) { p in
-                PointMark(x: .value("Date", p.date), y: .value("Weigh-in", unit.fromKg(p.kg))).foregroundStyle(theme.accent).symbolSize(34)
+            if showWeighIns {
+                ForEach(BodyComposition.weighInChanges(series)) { p in
+                    let marked = (p.isSick && trackSick) || (p.onPeriod && trackCycle)
+                    PointMark(x: .value("Date", p.date), y: .value("Weigh-in", unit.fromKg(p.kg)))
+                        .foregroundStyle(dotColor(p)).symbolSize(marked ? 60 : 28)
+                }
             }
             line(l, "Lean mass", theme.good)
             line(f, "Fat mass", theme.warn)
@@ -627,14 +638,22 @@ struct BodyChangeChart: View {
 
 struct BodyChangeLegend: View {
     @Environment(\.theme) private var theme
+    @AppStorage(SettingsKey.trackCycle) private var trackCycle = false
+    @AppStorage(SettingsKey.trackSick) private var trackSick = false
     let series: BodyComposition.Series
+    var showWeighIns = false
+    private func dot(_ c: Color, _ t: String) -> some View { HStack(spacing: 6) { Circle().fill(c).frame(width: 8, height: 8); Text(t) } }
     var body: some View {
-        HStack(spacing: 14) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 10, alignment: .leading)], alignment: .leading, spacing: 6) {
             item(theme.accent, "Weight")
-            HStack(spacing: 6) { Circle().fill(theme.accent).frame(width: 8, height: 8); Text("Weigh-ins") }
+            if showWeighIns {
+                dot(theme.muted, "Weigh-ins")
+                if trackCycle && series.weighIns.contains(where: \.onPeriod) { dot(theme.bad, "Period") }
+                if trackSick && series.weighIns.contains(where: \.isSick) { dot(theme.sick, "Sick") }
+            }
             if !series.lean.isEmpty { item(theme.good, "Lean mass") }
             if !series.fat.isEmpty { item(theme.warn, "Fat mass") }
-        }.font(.caption).foregroundStyle(theme.muted)
+        }.font(.caption).foregroundStyle(theme.muted).lineLimit(1)
     }
     private func item(_ c: Color, _ t: String) -> some View { HStack(spacing: 6) { Capsule().fill(c).frame(width: 16, height: 4); Text(t) } }
 }

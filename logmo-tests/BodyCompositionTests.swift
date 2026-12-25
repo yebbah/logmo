@@ -25,6 +25,9 @@ final class BodyCompositionTests: XCTestCase {
         let r = [BodyComposition.Reading(date: day(0), weightKg: 81, fatPercent: nil, leanKg: nil)]
         let s = BodyComposition.series(readings: r, trend: trend, from: day(0), to: day(1))
         assertClose(BodyComposition.weighInChanges(s).map(\.kg), [1.0])      // 81 against a trend that started at 80
+        let marked = [BodyComposition.Reading(date: day(0), weightKg: 81, fatPercent: nil, leanKg: nil, onPeriod: true, isSick: false)]
+        let m = BodyComposition.weighInChanges(BodyComposition.series(readings: marked, trend: trend, from: day(0), to: day(1)))
+        XCTAssertTrue(m[0].onPeriod); XCTAssertFalse(m[0].isSick)
     }
 
     func testChangesAreFromTheFirstPoint() {

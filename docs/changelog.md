@@ -9,7 +9,7 @@ Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `proje
 - PRD housekeeping: the version at the top is current, requirements and decisions are in order.
 - The user guide now says a weigh-in is not required in a campaign with Track weight off.
 - New tests fail if the PRD, the change log, `project.yml` and the guides name different versions or builds.
-- The weight line on the Body composition chart (Dashboard, and Streaks with the switch on) now has a dot for each weigh-in.
+- The Dashboard's Body composition chart now has a dot for each weigh-in, grey like the weigh-ins chart, red on period days and yellow on sick days (while those are tracked). The Streaks chart has no dots.
 - PRD v21.31 (decisions D194, D196).
 
 ## Build 35 (version 1.0.0), PRD v21.30, 25 December 2026
