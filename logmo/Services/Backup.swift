@@ -18,7 +18,7 @@ struct BackupFile: Codable, Equatable {
     static let settingKeys = [SettingsKey.unit, SettingsKey.smoothing, SettingsKey.required, SettingsKey.bioOverlay,
                               SettingsKey.bioShown, MaintenanceProfile.sexKey, MaintenanceProfile.ageKey, MaintenanceProfile.heightKey, MaintenanceProfile.activityKey, SettingsKey.theme, SettingsKey.trackCycle, SettingsKey.trackSick, SettingsKey.dailyReminderOn, SettingsKey.dailyReminderMinutes, SettingsKey.reminderOn,
                               SettingsKey.reminderWeekday, SettingsKey.reminderMinutes, SettingsKey.pace, SettingsKey.ignoreLimits, "campaignFilter",
-                              SettingsKey.shareStyle, SettingsKey.shareWeeks, SettingsKey.shareRecovery, SettingsKey.shareCycle, SettingsKey.shareNotes]
+                              SettingsKey.shareStyle, SettingsKey.shareWeeks, SettingsKey.shareRecovery, SettingsKey.shareCycle, SettingsKey.shareNotes, SettingsKey.journeyBody]
 
     struct LogRecord: Codable, Equatable {
         var id: UUID; var day: Date; var updatedAt: Date

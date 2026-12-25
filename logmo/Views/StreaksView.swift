@@ -34,7 +34,7 @@ struct StreaksView: View {
                                                           required: required, timeline: timeline)).id("compliance")
                         dailyHistoryCard(snaps, timeline)
                         weeklyHistoryCard(snaps, timeline)
-                        OverallJourneyCard(trend: trend).id("journey")
+                        OverallJourneyCard(trend: trend, logs: logs).id("journey")
                     }
                     .padding()
                 }

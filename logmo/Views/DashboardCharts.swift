@@ -475,10 +475,18 @@ struct PerformanceCard: View {
 struct OverallJourneyCard: View {
     @Environment(\.theme) private var theme
     @AppStorage(SettingsKey.unit) private var unitRaw = WeightUnit.kg.rawValue
+    @AppStorage(SettingsKey.journeyBody) private var showBody = false
     let trend: [TrendPoint]
+    var logs: [DayLog] = []
     @State private var full = false
 
     private var unit: WeightUnit { WeightUnit(rawValue: unitRaw) ?? .kg }
+    /// Lean and fat mass over the whole journey, when Health has supplied any.
+    private var bodySeries: BodyComposition.Series? {
+        guard let first = trend.first?.date, let last = trend.last?.date else { return nil }
+        let s = BodyComposition.series(readings: logs.map(\.bodyReading), trend: trend, from: first, to: last)
+        return s.hasBody ? s : nil
+    }
 
     var body: some View {
         Card(title: "Overall weight journey", trailing: { if !trend.isEmpty { ExpandButton { full = true } } }) {
@@ -491,16 +499,31 @@ struct OverallJourneyCard: View {
                 }
                 Text("\(fmt(unit.fromKg(first.trendKg))) → \(fmt(unit.fromKg(last.trendKg))) \(unit.rawValue), across all campaigns")
                     .font(.caption).foregroundStyle(theme.muted)
-                chart.chartHeight(170)
-                legend
+                if let b = bodySeries {
+                    Toggle("Show lean and fat mass", isOn: $showBody)
+                    if showBody {
+                        BodyChangeChart(series: b, unit: unit).chartHeight(170)
+                        BodyChangeLegend(series: b)
+                        Text("Each line is the change since its own first reading. Lean mass stands in for muscle.").font(.caption2).foregroundStyle(theme.muted)
+                    }
+                }
+                if !(showBody && bodySeries != nil) {
+                    chart.chartHeight(170)
+                    legend
+                }
             } else {
                 Text("Log your first weight to start your journey.").foregroundStyle(theme.muted)
             }
         }
         .landscapeCover(isPresented: $full) {
             FullScreenFrame(title: "Overall weight journey") {
-                chart.chartHeight(nil)
-                legend
+                if showBody, let b = bodySeries {
+                    BodyChangeChart(series: b, unit: unit).chartHeight(nil)
+                    BodyChangeLegend(series: b)
+                } else {
+                    chart.chartHeight(nil)
+                    legend
+                }
             }
         }
         #if DEBUG
@@ -539,6 +562,7 @@ struct BodyCompositionCard: View {
     let logs: [DayLog]
     let scope: DateScope
     let unit: WeightUnit
+    var trend: [TrendPoint] = []
 
     var body: some View {
         let inScope = logs.filter { $0.day >= scope.start && $0.day <= scope.end }.sorted { $0.day < $1.day }
@@ -550,7 +574,12 @@ struct BodyCompositionCard: View {
                     if let last = fat.last { tile(String(format: "%.1f%%", last), "Body fat", change: fat.count > 1 ? last - fat[0] : nil, suffix: "%") }
                     if let last = lean.last { tile(String(format: "%.1f %@", last, unit.rawValue), "Lean mass", change: lean.count > 1 ? last - lean[0] : nil, suffix: " \(unit.rawValue)") }
                 }
-                Text("From Apple Health. Change is since the first reading in this period, so you can see whether a cut or bulk is fat or muscle.")
+                let series = BodyComposition.series(readings: logs.map(\.bodyReading), trend: trend, from: scope.start, to: scope.end)
+                if series.hasBody {
+                    BodyChangeChart(series: series, unit: unit).chartHeight(190)
+                    BodyChangeLegend(series: series)
+                }
+                Text("From Apple Health. Lean mass stands in for muscle (Health has no muscle mass); fat mass is body fat % times your weight. Change is since the first reading in this period, so you can see whether a cut or bulk is fat or muscle.")
                     .font(.caption).foregroundStyle(theme.muted)
             }
         }
@@ -564,6 +593,46 @@ struct BodyCompositionCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
+}
+
+/// Weight (trend), lean mass and fat mass as the change since each line's first reading, on one scale.
+struct BodyChangeChart: View {
+    @Environment(\.theme) private var theme
+    let series: BodyComposition.Series
+    let unit: WeightUnit
+
+    var body: some View {
+        let w = BodyComposition.changes(series.weight), l = BodyComposition.changes(series.lean), f = BodyComposition.changes(series.fat)
+        Chart {
+            RuleMark(y: .value("Start", 0)).foregroundStyle(theme.muted.opacity(0.4)).lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+            line(w, "Weight", theme.accent)
+            line(l, "Lean mass", theme.good)
+            line(f, "Fat mass", theme.warn)
+        }
+        .chartYAxisLabel("change, \(unit.rawValue)")
+        .chartYScale(domain: .automatic(includesZero: true))
+    }
+
+    @ChartContentBuilder private func line(_ pts: [BodyComposition.Point], _ name: String, _ color: Color) -> some ChartContent {
+        ForEach(pts) { p in
+            LineMark(x: .value("Date", p.date), y: .value(name, unit.fromKg(p.kg)), series: .value("S", name))
+                .foregroundStyle(color).interpolationMethod(.monotone).lineStyle(StrokeStyle(lineWidth: 2.2))
+            if pts.count < 12 { PointMark(x: .value("Date", p.date), y: .value(name, unit.fromKg(p.kg))).foregroundStyle(color).symbolSize(26) }
+        }
+    }
+}
+
+struct BodyChangeLegend: View {
+    @Environment(\.theme) private var theme
+    let series: BodyComposition.Series
+    var body: some View {
+        HStack(spacing: 14) {
+            item(theme.accent, "Weight")
+            if !series.lean.isEmpty { item(theme.good, "Lean mass") }
+            if !series.fat.isEmpty { item(theme.warn, "Fat mass") }
+        }.font(.caption).foregroundStyle(theme.muted)
+    }
+    private func item(_ c: Color, _ t: String) -> some View { HStack(spacing: 6) { Capsule().fill(c).frame(width: 16, height: 4); Text(t) } }
 }
 
 /// Estimated maintenance calories (TDEE), laid out like the workbook: the estimate now, your goal and what you eat against it,

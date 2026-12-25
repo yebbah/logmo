@@ -12,6 +12,8 @@ struct PlanSimulatorView: View {
     @Query(sort: \Campaign.number) private var campaigns: [Campaign]
 
     let kind: CampaignKind
+    /// The week being planned (its Monday); days of it before today start from what was logged.
+    var weekStart: Date? = nil
     let startCalories: Int?
     let startSteps: Int?
     /// Called with the averages when the person chooses to use them.
@@ -21,6 +23,7 @@ struct PlanSimulatorView: View {
     @State private var steps: [String] = Array(repeating: "", count: 7)
     @State private var basis: Basis?
     @State private var loaded = false
+    @State private var prefilled: [Int] = []       // indexes of the days filled from the logs
 
     struct Basis { var maintenance: Int; var baselineSteps: Int; var weightKg: Double }
     private var unit: WeightUnit { WeightUnit(rawValue: unitRaw) ?? .kg }
@@ -43,6 +46,10 @@ struct PlanSimulatorView: View {
                 HStack(spacing: 10) {
                     Button("Same every day") { spread() }.buttonStyle(.bordered)
                     Spacer()
+                }
+                if !prefilled.isEmpty {
+                    Text("\(prefilled.map { names[$0] }.joined(separator: ", ")) \(prefilled.count == 1 ? "is" : "are") filled from what you logged. Change any day to try something else.")
+                        .font(.footnote).foregroundStyle(theme.accent)
                 }
             }
             .listRowBackground(theme.card)
@@ -133,5 +140,13 @@ struct PlanSimulatorView: View {
             basis = Basis(maintenance: m.kcalPerDay, baselineSteps: baseline, weightKg: w)
         }
         if let c = startCalories, let s = startSteps { cal = Array(repeating: String(c), count: 7); steps = Array(repeating: String(s), count: 7) }
+        if let w = weekStart {
+            let done = PlanSimulator.logged(snaps, weekStart: w, today: today)
+            for (i, d) in done.enumerated() where d.calories != nil || d.steps != nil {
+                if let c = d.calories { cal[i] = String(c) }
+                if let s = d.steps { steps[i] = String(s) }
+                prefilled.append(i)
+            }
+        }
     }
 }

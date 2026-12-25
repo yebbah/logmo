@@ -141,6 +141,7 @@ enum SettingsKey {
     static let dailyReminderOn = "dailyReminderOn"
     static let dailyReminderMinutes = "dailyReminderMinutes"
     static let ignoreLimits = "suggestionIgnoreLimits"   // true: the weekly suggestion may go past its usual safety limits (explicitly turned on)
+    static let journeyBody = "journeyBodyOn"           // Streaks: the overall journey also shows lean and fat mass
     static let shareStyle = "shareWeekStyle"            // the tone chosen for the "ask an AI" text
     static let shareWeeks = "shareWeekWeeks"            // 1 (this week only) or 4 (this week and the three before)
     static let shareRecovery = "shareWeekRecovery"

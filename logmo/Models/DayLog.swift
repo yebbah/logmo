@@ -144,6 +144,10 @@ final class DayLog {
         return s
     }
 
+    var bodyReading: BodyComposition.Reading {
+        .init(date: day, weightKg: weightKg, fatPercent: healthBodyFat, leanKg: healthLeanKg)
+    }
+
     var snapshot: DaySnapshot {
         var r: [String: Int] = [:]
         for k in Rating.allCases { if let v = rating(k) { r[k.rawValue] = v } }

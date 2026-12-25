@@ -161,7 +161,7 @@ struct GoalsEditor: View {
 
         Section {
             NavigationLink {
-                PlanSimulatorView(kind: campaign.kind, startCalories: Int(calories), startSteps: Int(steps)) { c, st in
+                PlanSimulatorView(kind: campaign.kind, weekStart: weekStart, startCalories: Int(calories), startSteps: Int(steps)) { c, st in
                     calories = String(c); steps = String(st); stepsAverage = true
                 }
             } label: { Label("Simulate the week", systemImage: "slider.horizontal.3") }

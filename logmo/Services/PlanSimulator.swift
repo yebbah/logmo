@@ -32,6 +32,17 @@ enum PlanSimulator {
                       kgPerWeek: Double(week) / (Maintenance.kcalPerKgPerWeekAsDaily * 7))
     }
 
+    /// What was logged on each of the seven days of the week starting `weekStart`, for the days before `today` only
+    /// (today is still being logged). nil where nothing was logged or the day isn't over.
+    static func logged(_ snaps: [DaySnapshot], weekStart: Date, today: Date, calendar cal: Calendar = .current) -> [(calories: Int?, steps: Int?)] {
+        let t = cal.startOfDay(for: today)
+        return (0..<7).map { i in
+            guard let d = cal.date(byAdding: .day, value: i, to: cal.startOfDay(for: weekStart)), d < t,
+                  let s = snaps.first(where: { cal.isDate($0.date, inSameDayAs: d) }) else { return (nil, nil) }
+            return ((s.calories ?? 0) > 0 ? s.calories : nil, (s.steps ?? 0) > 0 ? s.steps : nil)
+        }
+    }
+
     /// The same calories and steps on all seven days.
     static func even(calories: Int, steps: Int) -> [Day] { Array(repeating: Day(calories: calories, steps: steps), count: 7) }
 

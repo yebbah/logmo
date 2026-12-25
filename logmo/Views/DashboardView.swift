@@ -88,7 +88,7 @@ struct DashboardView: View {
                                         smoothing: smoothing, timeline: timeline).id("weight")
                         WeeklyRateCard(trend: trend, scope: scope, unit: unit).id("weekly")
                         MeasurementsChartCard(entries: dashboardMeasurements(selected, infos, scope), kind: selected?.kind).id("measurements")
-                        BodyCompositionCard(logs: logs, scope: scope, unit: unit).id("body")
+                        BodyCompositionCard(logs: logs, scope: scope, unit: unit, trend: trend).id("body")
                         StepsCaloriesCard(snaps: snaps, scope: scope, trend: trend).id("steps")
                         BiofeedbackBarsCard(snaps: snaps, scope: scope).id("bio")
                     }

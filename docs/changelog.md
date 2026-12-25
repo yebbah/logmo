@@ -1,6 +1,14 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (34)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (35)". The PRD version each build was made to is given next to it.
+
+## Build 35 (version 1.0.0), PRD v21.30, 25 December 2026
+
+**Added**
+- **Body composition chart on the Dashboard.** The Body composition card now has a chart of your weight, lean mass and fat mass, each as the change since its first reading in the period, so you can see whether a cut is fat or muscle. Lean mass stands in for muscle (Apple Health has no muscle mass); fat mass is body fat % times your weight.
+- **Lean and fat mass on Streaks.** The Overall weight journey has a **Show lean and fat mass** switch (off by default) that adds the same lines. The switch is in the backup.
+- **Simulate the week starts from what you logged.** Days of that week before today are pre-filled with their logged calories and steps; today, later days and unlogged days start from the week's goals.
+- PRD v21.30 (decisions D194, D195).
 
 ## Build 34 (version 1.0.0), PRD v21.29, 21 December 2026
 
