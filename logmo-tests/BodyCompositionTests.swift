@@ -20,6 +20,13 @@ final class BodyCompositionTests: XCTestCase {
         XCTAssertTrue(s.hasBody)
     }
 
+    func testWeighInsAreChangesFromTheTrendStart() {
+        let trend = [TrendPoint(date: day(0), weightKg: 81, trendKg: 80), TrendPoint(date: day(1), weightKg: nil, trendKg: 79.8)]
+        let r = [BodyComposition.Reading(date: day(0), weightKg: 81, fatPercent: nil, leanKg: nil)]
+        let s = BodyComposition.series(readings: r, trend: trend, from: day(0), to: day(1))
+        assertClose(BodyComposition.weighInChanges(s).map(\.kg), [1.0])      // 81 against a trend that started at 80
+    }
+
     func testChangesAreFromTheFirstPoint() {
         let c = BodyComposition.changes([.init(date: day(0), kg: 16), .init(date: day(5), kg: 15.2)])
         assertClose(c.map(\.kg), [0, -0.8])

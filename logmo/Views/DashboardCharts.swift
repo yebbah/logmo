@@ -605,7 +605,10 @@ struct BodyChangeChart: View {
         let w = BodyComposition.changes(series.weight), l = BodyComposition.changes(series.lean), f = BodyComposition.changes(series.fat)
         Chart {
             RuleMark(y: .value("Start", 0)).foregroundStyle(theme.muted.opacity(0.4)).lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
-            line(w, "Weight", theme.accent)
+            line(w, "Weight", theme.accent, dots: false)
+            ForEach(BodyComposition.weighInChanges(series)) { p in
+                PointMark(x: .value("Date", p.date), y: .value("Weigh-in", unit.fromKg(p.kg))).foregroundStyle(theme.accent).symbolSize(34)
+            }
             line(l, "Lean mass", theme.good)
             line(f, "Fat mass", theme.warn)
         }
@@ -613,11 +616,11 @@ struct BodyChangeChart: View {
         .chartYScale(domain: .automatic(includesZero: true))
     }
 
-    @ChartContentBuilder private func line(_ pts: [BodyComposition.Point], _ name: String, _ color: Color) -> some ChartContent {
+    @ChartContentBuilder private func line(_ pts: [BodyComposition.Point], _ name: String, _ color: Color, dots: Bool = true) -> some ChartContent {
         ForEach(pts) { p in
             LineMark(x: .value("Date", p.date), y: .value(name, unit.fromKg(p.kg)), series: .value("S", name))
                 .foregroundStyle(color).interpolationMethod(.monotone).lineStyle(StrokeStyle(lineWidth: 2.2))
-            if pts.count < 12 { PointMark(x: .value("Date", p.date), y: .value(name, unit.fromKg(p.kg))).foregroundStyle(color).symbolSize(26) }
+            if dots && pts.count < 12 { PointMark(x: .value("Date", p.date), y: .value(name, unit.fromKg(p.kg))).foregroundStyle(color).symbolSize(26) }
         }
     }
 }
@@ -628,6 +631,7 @@ struct BodyChangeLegend: View {
     var body: some View {
         HStack(spacing: 14) {
             item(theme.accent, "Weight")
+            HStack(spacing: 6) { Circle().fill(theme.accent).frame(width: 8, height: 8); Text("Weigh-ins") }
             if !series.lean.isEmpty { item(theme.good, "Lean mass") }
             if !series.fat.isEmpty { item(theme.warn, "Fat mass") }
         }.font(.caption).foregroundStyle(theme.muted)

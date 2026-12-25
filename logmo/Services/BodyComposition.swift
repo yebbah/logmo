@@ -16,6 +16,7 @@ enum BodyComposition {
     }
     struct Series: Equatable {
         var weight: [Point] = []      // the weight trend
+        var weighIns: [Point] = []    // the weigh-ins themselves
         var lean: [Point] = []
         var fat: [Point] = []
         var hasBody: Bool { !lean.isEmpty || !fat.isEmpty }
@@ -31,10 +32,17 @@ enum BodyComposition {
         for r in readings.sorted(by: { $0.date < $1.date }) {
             let d = cal.startOfDay(for: r.date)
             guard d >= lo && d <= hi else { continue }
+            if let w = r.weightKg { s.weighIns.append(Point(date: d, kg: w)) }
             if let l = r.leanKg { s.lean.append(Point(date: d, kg: l)) }
             if let f = r.fatPercent, let w = r.weightKg ?? trendByDay[d] { s.fat.append(Point(date: d, kg: f / 100 * w)) }
         }
         return s
+    }
+
+    /// The weigh-ins as change from the first trend point, so each dot sits against the trend line it belongs to.
+    static func weighInChanges(_ s: Series) -> [Point] {
+        guard let base = s.weight.first?.kg else { return [] }
+        return s.weighIns.map { Point(date: $0.date, kg: $0.kg - base) }
     }
 
     /// Each point minus the first one: how far the line has moved since it began.
