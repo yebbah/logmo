@@ -1,6 +1,15 @@
 # logmo: Change log by build
 
-Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (35)". The PRD version each build was made to is given next to it.
+Each push to `main` gets a new build number (`CURRENT_PROJECT_VERSION` in `project.yml`); the version (`MARKETING_VERSION`) stays 1.0.0 until a release is named. The build shows in Settings → About as "Version 1.0.0 (36)". The PRD version each build was made to is given next to it.
+
+## Build 36 (version 1.0.0), PRD v21.31, 25 December 2026
+
+**Documentation and checks** (no change to what the app does)
+- The PRD's requirements now describe everything the app does: two-decimal weight, Track weight, Count runs as workouts, View the week and Day by day, the weekly review's notes, Ask an AI about this week and its preview, and Simulate the week. Before, five of these existed only as rows in the decision log.
+- PRD housekeeping: the version at the top is current, requirements and decisions are in order.
+- The user guide now says a weigh-in is not required in a campaign with Track weight off.
+- New tests fail if the PRD, the change log, `project.yml` and the guides name different versions or builds.
+- PRD v21.31 (decision D196).
 
 ## Build 35 (version 1.0.0), PRD v21.30, 25 December 2026
 

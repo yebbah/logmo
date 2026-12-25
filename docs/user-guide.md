@@ -66,13 +66,13 @@ Goals are set **per week**, and each campaign keeps its own. Open them from the 
 | **Workout days a week** | A workout day is a day with a training performance rating. Mark rest days n/a. Judged for the week |
 | **Carbs and fat** | Guidance only. They show as hints and in the plan, and are never marked met or missed |
 
-A **weigh-in counts as a daily goal.** A day isn't complete unless you weighed in.
+A **weigh-in counts as a daily goal**, so a day isn't complete unless you weighed in, **unless the campaign has Track weight switched off** (section 6), in which case a weigh-in is neither required nor asked for.
 
 A week with an unlogged day can't be "met", and missing values are never treated as zero.
 
 ## 5. Streaks and compliance
 
-The three streaks (logging, daily goals, weekly goals) are **not campaign-specific**: they count across all your campaigns. The daily goals streak needs a weigh-in and every daily goal you set; a day outside any campaign, or a week with no weekly goals or no campaign, breaks the goals streaks. A goals streak judges each day or week against the goals of the campaign it belonged to, so it carries on when you start a new campaign.
+The three streaks (logging, daily goals, weekly goals) are **not campaign-specific**: they count across all your campaigns. The daily goals streak needs a weigh-in (unless that campaign has Track weight off) and every daily goal you set; a day outside any campaign, or a week with no weekly goals or no campaign, breaks the goals streaks. A goals streak judges each day or week against the goals of the campaign it belonged to, so it carries on when you start a new campaign.
 
 On the **Streaks** tab:
 - **Streaks** count consecutive days: logging, daily goals met, and weekly goals met. Today not being logged yet doesn't break a streak.
@@ -221,9 +221,9 @@ It's an estimate, not a measurement, and not medical advice. If it looks wrong, 
 
 **The app won't open.** If you installed it yourself with a free Apple account, it stops opening after 7 days. Don't delete it: reinstall over it and your data stays. If it was deleted, restore your latest backup.
 
-**Why is a day marked missed?** A day needs a weigh-in, the daily goals met (protein, steps, water as set), and the required trackers fully logged. (The week's calorie, steps-average and workout goals are judged for the week, not for a day.) Open the Log for that day to see what's missing.
+**Why is a day marked missed?** A day needs a weigh-in (unless the campaign has Track weight off), the daily goals met (protein, steps, water as set), and the required trackers fully logged. (The week's calorie, steps-average and workout goals are judged for the week, not for a day.) Open the Log for that day to see what's missing.
 
-**Why did my streak drop?** A day without a weigh-in or with a goal missed ends the daily-goals streak. Today not yet logged doesn't.
+**Why did my streak drop?** A day without a weigh-in (when the campaign tracks weight) or with a goal missed ends the daily-goals streak. Today not yet logged doesn't.
 
 **Can I edit a past week's goals?** No. Past weeks and past campaigns are locked so results and streaks stay true.
 
